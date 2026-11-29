@@ -55,6 +55,7 @@ from openlp.core.ui.formattingtagform import FormattingTagForm
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.pluginform import PluginForm
 from openlp.core.ui.printserviceform import PrintServiceForm
+from openlp.core.common.healthcheck import run_health_checks
 from openlp.core.ui.boosted import repolish
 from openlp.core.ui.commandbar import build_command_bar, describe_save_state, describe_screen
 from openlp.core.ui.onboarding import start_onboarding_if_needed
@@ -71,6 +72,10 @@ from openlp.core.widgets.escapeguard import install_escape_guard
 from openlp.core.widgets.librarysearch import LibrarySearchPanel
 from openlp.core.widgets.toast import Toast
 from openlp.core.widgets.docks import MediaDockManager, OpenLPDockWidget
+
+
+# Wait until the window is on screen before telling the user about problems
+HEALTH_CHECK_DELAY_MS = 1500
 
 
 class Ui_MainWindow(object):
@@ -658,6 +663,27 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             if saved_plugin_id != -1:
                 self.media_tool_box.setCurrentIndex(saved_plugin_id)
 
+    def run_health_checks(self):
+        """
+        Tell the operator, without blocking, about problems that would spoil the service (see :mod:`healthcheck`).
+        """
+        try:
+            issues = run_health_checks(AppLocation.get_data_path(), ScreenList())
+        except Exception:
+            self.log_exception('The start up checks failed')
+            return []
+        for issue in issues:
+            self.log_warning('Start up check: {message}'.format(message=issue.message))
+        if issues:
+            # One toast at a time: show the most important problem, with a way to fix it
+            issue = issues[0]
+            if issue.key == 'screens':
+                self.notify(issue.message, translate('OpenLP.MainWindow', 'Screen settings'),
+                            lambda: self.settings_form.exec(translate('OpenLP.ScreensTab', 'Screens')))
+            else:
+                self.notify(issue.message)
+        return issues
+
     def on_shortcuts_overlay_triggered(self, checked=None):
         """
         Show every keyboard shortcut.
@@ -737,6 +763,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             self.service_manager_contents.load_last_file()
         if is_boosted_theme():
             self.onboarding_card = start_onboarding_if_needed(self)
+        QtCore.QTimer.singleShot(HEALTH_CHECK_DELAY_MS, self.run_health_checks)
         # This will store currently used layout preset so it remains enabled on next startup.
         # If any panel is enabled/disabled after preset is set, this setting is not saved.
         view_mode = self.settings.value('core/view mode')
