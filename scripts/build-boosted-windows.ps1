@@ -22,6 +22,11 @@ Get-ChildItem resources/i18n/*.ts | ForEach-Object {
 python -m PyInstaller --noconfirm --windowed --name 'OpenLP Boosted' --collect-all openlp --collect-all qtawesome --exclude-module PyQt5 --exclude-module PyQt6 run_openlp.py
 
 Copy-Item -Recurse openlp/plugins, openlp/i18n -Destination 'dist/OpenLP Boosted'
+foreach ($resource in @('core/display/html', 'core/lib/json', 'core/ui/fonts')) {
+    $target = Join-Path 'dist/OpenLP Boosted' (Split-Path $resource -Parent)
+    New-Item -ItemType Directory -Force $target | Out-Null
+    Copy-Item -Recurse "openlp/$resource" -Destination $target
+}
 Copy-Item openlp/.version, LICENSE, copyright.txt -Destination 'dist/OpenLP Boosted'
 
 $installer = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

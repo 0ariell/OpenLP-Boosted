@@ -22,6 +22,10 @@ install -d "$app/i18n" "$package/DEBIAN" "$package/usr/bin" "$package/usr/share/
     "$package/usr/share/icons/hicolor/256x256/apps"
 cp -a "$work/dist/openlp-boosted/." "$app/"
 cp -a openlp/plugins "$app/"
+for resource in core/display/html core/lib/json core/ui/fonts; do
+    install -d "$app/$(dirname "$resource")"
+    cp -a "openlp/$resource" "$app/$resource"
+done
 cp LICENSE copyright.txt "$app/"
 printf '%s\n' "$version+boosted.$revision" > "$app/.version"
 for translation in resources/i18n/*.ts; do
@@ -57,4 +61,4 @@ Description: OpenLP Boosted desktop presentation software
 CONTROL
 
 mkdir -p dist
-dpkg-deb --root-owner-group -Zxz -z3 --build "$package" "dist/OpenLP-Boosted-$release-Debian13-amd64.deb"
+dpkg-deb --root-owner-group -Zzstd -z8 --build "$package" "dist/OpenLP-Boosted-$release-Debian13-amd64.deb"
