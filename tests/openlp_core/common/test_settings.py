@@ -492,3 +492,24 @@ def test_escape_blanks_the_screen_by_default(settings):
     desktop = [sequence.toString() for sequence in settings.value('shortcuts/desktopScreen')]
     assert 'Esc' in blank
     assert 'Esc' not in desktop
+
+
+def test_every_shortcut_action_has_a_default(settings):
+    """
+    Every action created with ``can_shortcuts=True`` needs a 'shortcuts/<name>' default, otherwise OpenLP crashes when
+    the action is created. Scan the sources for literal action names.
+    """
+    import re
+    from openlp.core.common.applocation import AppLocation
+    source_root = AppLocation.get_directory(AppLocation.AppDir)
+    call = re.compile(r"(?:create_action|add_toolbar_action)\(\s*(?:[\w.]+,\s*)?'(\w+)'(?!\s*\+)(.*?)\)\s*$",
+                      re.S | re.M)
+    missing = []
+    for path in source_root.rglob('*.py'):
+        text = path.read_text(encoding='utf-8')
+        for match in call.finditer(text):
+            name, rest = match.group(1), match.group(2)
+            if 'can_shortcuts=True' in rest.split('\n\n')[0]:
+                if 'shortcuts/' + name not in settings.__default_settings__:
+                    missing.append('{path}: {name}'.format(path=path.name, name=name))
+    assert not missing, missing
