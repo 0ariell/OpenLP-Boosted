@@ -64,6 +64,21 @@ lecturas de estado siguen el acceso de lectura de la API en la red local.
   reproduce los medios consecutivos del servicio y se corta al llegar a otro tipo de ítem.
 - Los ajustes heredados en archivos INI se migran antes de que Qt cargue los valores antiguos.
 
+## Biblioteca y operación
+
+**Buscar contenido** (Ctrl+K) abre el buscador de la biblioteca. Elegí **Biblias** para ver la versión y
+seleccionar primero un libro y luego un capítulo en la lista de resultados. También podés escribir una
+referencia completa, como `Juan 3:16-18`, o palabras que aparezcan en una Biblia descargada. Si no tenés
+una Biblia disponible, **Importar Biblia** abre el asistente.
+
+En **Canciones**, buscá por título o letra. Seleccioná un resultado para **Vista previa**, **Agregar al
+servicio**, **Enviar en vivo** o **Editar**, según el tipo. **Gestionar** abre las herramientas de importación
+y organización. La misma búsqueda acepta `>` para encontrar comandos.
+
+La barra principal agrupa archivos y plantillas en **Servicio**, y los modos de trabajo en **Diseño**.
+**Mostrar** y **Negro** están disponibles junto a **Proyección**, que reúne las otras salidas. Las herramientas
+del ítem seleccionado se abren desde **Opciones del ítem** en el panel del servicio.
+
 ## Instalación
 
 Buscá la versión más reciente en [GitHub Releases](https://github.com/0ariell/OpenLp-boosted/releases).

@@ -782,12 +782,19 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                     or spare_space > 0 and not self.hide_menu.isVisible():
                 self.set_hide_mode_menu(narrow=False)
 
+    def use_command_bar_projection(self):
+        """Keep projection commands in the main toolbar when it is available."""
+        self.projection_in_command_bar = True
+        self.toolbar.set_widget_visible(NARROW_MENU + WIDE_MENU, False)
+
     def set_hide_mode_menu(self, narrow):
         """
         Set the wide or narrow hide mode menu
 
         :param compact: Use the narrow menu?
         """
+        if getattr(self, 'projection_in_command_bar', False) is True:
+            return
         self.toolbar.set_widget_visible(NARROW_MENU, narrow)
         self.toolbar.set_widget_visible(WIDE_MENU, False)
         if self.service_item and self.service_item.is_text():

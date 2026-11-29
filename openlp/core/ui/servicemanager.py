@@ -1298,25 +1298,50 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         if file_path:
             self.load_file(file_path)
 
-    def context_menu(self, point):
-        """
-        The Right click context menu from the Service item list
+    def use_compact_service_tools(self):
+        """Keep frequent actions visible and gather item editing in one menu."""
+        self.menu.addSeparator()
+        self.menu.addActions([self.move_top_action, self.move_up_action, self.move_down_action,
+                              self.move_bottom_action, self.expand_action, self.collapse_action])
+        for action in (self.move_top_action, self.move_up_action, self.move_down_action,
+                       self.move_bottom_action, self.delete_action, self.expand_action, self.collapse_action):
+            self.order_toolbar.removeAction(action)
+        for action in self.order_toolbar.actions():
+            if action.isSeparator():
+                self.order_toolbar.removeAction(action)
+        self.order_toolbar.insertAction(self.make_live_action, self.preview_action)
+        options = QtWidgets.QToolButton(self.order_toolbar)
+        options.setText(translate('OpenLP.ServiceManager', 'Item options'))
+        options.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        options.setMenu(self.menu)
+        self.order_toolbar.addWidget(options)
+        self.menu.aboutToShow.connect(
+            lambda: self.prepare_item_menu(self.service_manager_list.currentItem()))
+        self.service_manager_list.itemSelectionChanged.connect(
+            lambda: options.setEnabled(bool(self.service_manager_list.selectedItems())))
+        options.setEnabled(bool(self.service_manager_list.selectedItems()))
 
-        :param point: The location of the cursor.
-        """
+    def context_menu(self, point):
+        """Open the same item actions from the list or the toolbar."""
         item = self.service_manager_list.itemAt(point)
         if item is None:
             return
-        if item.parent():
-            pos = item.parent().data(0, QtCore.Qt.ItemDataRole.UserRole)
-        else:
-            pos = item.data(0, QtCore.Qt.ItemDataRole.UserRole)
+        self.prepare_item_menu(item)
+        self.menu.exec(self.service_manager_list.viewport().mapToGlobal(point))
+
+    def prepare_item_menu(self, item):
+        """Show only actions supported by the active service item."""
+        if item is None:
+            return
+        pos = get_parent_item_data(item)
+        if not isinstance(pos, int) or not 1 <= pos <= len(self.service_items):
+            return
         service_item = self.service_items[pos - 1]
         self.edit_action.setVisible(False)
         self.rename_action.setVisible(False)
         self.create_custom_action.setVisible(False)
         self.maintain_action.setVisible(False)
-        self.notes_action.setVisible(False)
+        self.notes_action.setVisible(item.parent() is None)
         self.time_action.setVisible(False)
         self.auto_start_action.setVisible(False)
         if service_item['service_item'].is_capable(ItemCapabilities.CanEdit) and service_item['service_item'].edit_id:
@@ -1325,8 +1350,6 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             self.rename_action.setVisible(True)
         if service_item['service_item'].is_capable(ItemCapabilities.CanMaintain):
             self.maintain_action.setVisible(True)
-        if item.parent() is None:
-            self.notes_action.setVisible(True)
         if service_item['service_item'].is_capable(ItemCapabilities.CanLoop) and  \
                 len(service_item['service_item'].get_frames()) > 1:
             self.auto_play_slides_menu.menuAction().setVisible(True)
@@ -1369,7 +1392,6 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                 theme_action = self.theme_menu.findChild(QtGui.QAction, service_item['service_item'].theme)
             if theme_action is not None:
                 theme_action.setChecked(True)
-        self.menu.exec(self.service_manager_list.mapToGlobal(point))
 
     def on_service_item_note_form(self):
         """

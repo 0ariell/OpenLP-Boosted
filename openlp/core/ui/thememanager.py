@@ -96,6 +96,11 @@ class Ui_ThemeManager(object):
         self.toolbar.addSeparator()
         add_list_view_mode_items_to_toolbar(self.toolbar, self)
         self.layout.addWidget(self.toolbar)
+        self.theme_filter = QtWidgets.QLineEdit(widget)
+        self.theme_filter.setPlaceholderText(translate('OpenLP.ThemeManager', 'Find a theme'))
+        self.theme_filter.setClearButtonEnabled(True)
+        self.theme_filter.textChanged.connect(self.filter_themes)
+        self.layout.addWidget(self.theme_filter)
         self.theme_widget = QtWidgets.QWidgetAction(self.toolbar)
         self.theme_widget.setObjectName('theme_widget')
         # create theme manager list
@@ -279,6 +284,20 @@ class ThemeManager(QtWidgets.QWidget, RegistryBase, Ui_ThemeManager, LogMixin, R
         self.rename_action.setVisible(visible)
         self.global_action.setVisible(visible)
         self.menu.exec(self.theme_list_widget.mapToGlobal(point))
+
+    def filter_themes(self, text):
+        """Find and select a theme without changing the theme list used by services."""
+        words = text.casefold().split()
+        first = None
+        for row in range(self.theme_list_widget.count()):
+            item = self.theme_list_widget.item(row)
+            visible = all(word in item.text().casefold() for word in words)
+            item.setHidden(not visible)
+            if visible and first is None:
+                first = item
+        current = self.theme_list_widget.currentItem()
+        if current is None or current.isHidden():
+            self.theme_list_widget.setCurrentItem(first)
 
     def on_update_global_theme(self):
         """
@@ -589,6 +608,8 @@ class ThemeManager(QtWidgets.QWidget, RegistryBase, Ui_ThemeManager, LogMixin, R
                 item_name.setData(QtCore.Qt.ItemDataRole.UserRole, text_name)
                 self.theme_list_widget.addItem(item_name)
                 self._theme_list[text_name] = self._get_theme_data(text_name)
+        if isinstance(getattr(self, 'theme_filter', None), QtWidgets.QLineEdit):
+            self.filter_themes(self.theme_filter.text())
         self._push_themes()
 
     def _push_themes(self):

@@ -82,7 +82,7 @@ class OnboardingCard(QtWidgets.QFrame):
         close.setObjectName('toast_close')
         close.setText('✕')
         close.setAutoRaise(True)
-        close.setToolTip(translate('OpenLP.Onboarding', 'Hide this checklist for good'))
+        close.setToolTip(translate('OpenLP.Onboarding', 'Close checklist'))
         close.clicked.connect(self.finish)
         header.addWidget(close)
         layout.addLayout(header)
@@ -101,7 +101,8 @@ class OnboardingCard(QtWidgets.QFrame):
         main_window.installEventFilter(self)
 
     def start(self):
-        self.refresh()
+        if all(self.refresh().values()):
+            return
         self._reposition()
         self.show()
         self.raise_()
@@ -147,13 +148,13 @@ class OnboardingCard(QtWidgets.QFrame):
         return False
 
 
-def start_onboarding_if_needed(main_window):
+def start_onboarding_if_needed(main_window, requested=False):
     """
     Show the checklist to users who have not done or closed it yet.
 
     :return OnboardingCard | None:
     """
-    if Registry().get('settings').value(SETTING):
+    if not requested and Registry().get('settings').value(SETTING):
         return None
     card = OnboardingCard(main_window)
     card.start()

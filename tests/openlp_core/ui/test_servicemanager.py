@@ -273,8 +273,8 @@ def test_build_context_menu(settings: Settings):
     # GIVEN: A new service manager instance and a default service item.
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -322,8 +322,8 @@ def test_build_song_context_menu(settings: Settings, state: State):
     Registry().register('renderer', mocked_renderer)
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -388,8 +388,8 @@ def test_build_bible_context_menu(settings: Settings, state: State):
     Registry().register('renderer', mocked_renderer)
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -454,8 +454,8 @@ def test_build_custom_context_menu(settings: Settings, state: State):
     Registry().register('renderer', mocked_renderer)
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -519,8 +519,8 @@ def test_build_image_context_menu(settings: Settings):
     Registry().register('renderer', MagicMock())
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -583,8 +583,8 @@ def test_build_media_context_menu(settings: Settings):
     Registry().register('renderer', MagicMock())
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -641,8 +641,8 @@ def test_build_presentation_pdf_context_menu(settings: Settings):
     Registry().register('renderer', MagicMock())
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)
@@ -695,8 +695,8 @@ def test_build_presentation_non_pdf_context_menu(settings: Settings):
     Registry().register('renderer', MagicMock())
     service_manager = ServiceManager(None)
     item = MagicMock()
-    item.parent.return_value = False
-    item.data.return_value = 0
+    item.parent.return_value = None
+    item.data.return_value = 1
     service_manager.service_manager_list = MagicMock()
     service_manager.service_manager_list.itemAt.return_value = item
     service_item = ServiceItem(None)

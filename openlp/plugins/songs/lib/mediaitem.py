@@ -980,6 +980,18 @@ class SongMediaItem(MediaManagerItem):
         # List must be empty at the end
         return not author_list
 
+    def search_library(self, text, limit):
+        """Browse saved songs or rank title matches before matching lyrics."""
+        query = clean_string(text)
+        songs = self.plugin.manager.session.query(Song).filter(Song.temporary.is_not(True))
+        if query:
+            title_match = Song.search_title.contains(query, autoescape=True)
+            lyrics_match = Song.search_lyrics.contains(query, autoescape=True)
+            songs = songs.filter(or_(title_match, lyrics_match)).order_by(title_match.desc())
+        songs = songs.order_by(Song.search_title, Song.id)
+        return [[song.id, song.title, ', '.join(author.display_name for author in song.authors)]
+                for song in songs.limit(limit)]
+
     @QtCore.Slot(str, bool, result=list)
     def search(self, string: str, show_error: bool = True) -> list[list[Any]]:
         """

@@ -715,40 +715,30 @@ QLabel#service_progress_label {{
 }}
 
 /* ---------- Library search ---------- */
-QToolButton#library_chip {{
-    border: 1px solid {t.border_strong};
-    border-radius: 12px;
-    padding: 3px 10px;
-    color: {t.text_muted};
-}}
-QToolButton#library_chip:checked {{
-    background: {t.accent_soft};
-    border-color: {t.accent};
-    color: {t.text};
+QLineEdit#library_search_edit {{
+    padding: 7px;
 }}
 QListWidget#library_results {{
-    background: transparent;
-    border: none;
-}}
-QListWidget#library_results::item {{
-    padding: 2px 0;
-}}
-QListWidget#library_results::item:hover {{
-    background: transparent;
-}}
-QFrame#library_card {{
     background: {t.surface};
     border: 1px solid {t.border};
     border-radius: 8px;
 }}
-QFrame#library_card:hover {{
-    border-color: {t.accent};
+QListWidget#library_results::item {{
+    padding: 8px;
+    border-bottom: 1px solid {t.border};
 }}
-QLabel#library_card_title {{
-    font-weight: 600;
+QListWidget#library_results::item:selected {{
+    background: {t.accent_soft};
+    color: {t.text};
+    border-left: 3px solid {t.accent};
 }}
-QLabel#library_card_subtitle, QLabel#library_results_status {{
+QLabel#library_results_status {{
     color: {t.text_muted};
+}}
+QPushButton#library_add_to_service:enabled {{
+    background: {t.accent};
+    color: {t.accent_text};
+    font-weight: 650;
 }}
 
 /* ---------- Shortcuts overlay ---------- */

@@ -404,23 +404,10 @@ def test_on_search_shortcut_triggered_shows_media_manager(main_window):
         mocked_media_manager_dock.setVisible.assert_called_with(True)
 
 
-def test_on_search_shortcut_triggered_focuses_widget(main_window):
-    """
-    Test that the focus is set on the widget when the search shortcut is triggered
-    """
-    # GIVEN: A build main window set up for testing
-    with patch.object(main_window, 'media_manager_dock') as mocked_media_manager_dock, \
-            patch.object(main_window, 'media_tool_box') as mocked_media_tool_box:
-        mocked_media_manager_dock.isVisible.return_value = True
-        mocked_widget = MagicMock()
-        mocked_media_tool_box.currentWidget.return_value = mocked_widget
-
-        # WHEN: The search shortcut is triggered
+def test_on_search_shortcut_triggered_focuses_library(main_window):
+    with patch.object(main_window.library_search, 'focus_search') as focus_search:
         main_window.on_search_shortcut_triggered()
-
-        # THEN: The media manager dock is made visible
-        assert 0 == mocked_media_manager_dock.setVisible.call_count
-        mocked_widget.on_focus.assert_called_with()
+        focus_search.assert_called_once_with()
 
 
 @patch('openlp.core.ui.mainwindow.FirstTimeForm')

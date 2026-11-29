@@ -96,6 +96,9 @@ def _format_result(plugin_name, row):
     elif plugin_name == 'bibles':
         # Show the reference as title and the start of the text as a subtitle
         title, subtitle = str(item_id), title
+        if len(row) > 2:
+            item_id = [row[2], item_id]
+            subtitle = f'{row[2]} · {subtitle}'
         if len(subtitle) > 120:
             subtitle = subtitle[:117] + '...'
     return QuickResult(plugin_name, item_id, title, subtitle)
@@ -112,27 +115,34 @@ def _plugin_title(plugin):
     return title if isinstance(title, str) and title else str(plugin.name)
 
 
-def search_all(text, plugin_manager=None, max_per_plugin=MAX_RESULTS_PER_PLUGIN):
+def search_all(text, plugin_manager=None, max_per_plugin=MAX_RESULTS_PER_PLUGIN, category=None, library=False):
     """
     Search every active plugin that supports searching.
 
     :param str text: The text to search for
     :param plugin_manager: The plugin manager to use (defaults to the registered one)
     :param int max_per_plugin: The maximum number of results to return for each plugin
+    :param str | None category: Limit the query to one content type
+    :param bool library: Use the library's browse and ranking behavior
     :return: A list of ``(plugin, [QuickResult, ...])`` tuples, only for plugins that found something
     """
     text = text.strip()
-    if len(text) < MIN_SEARCH_LENGTH:
+    if category is None and len(text) < MIN_SEARCH_LENGTH:
         return []
     plugin_manager = plugin_manager or Registry().get('plugin_manager')
     grouped = []
-    for name in SEARCH_PLUGINS:
+    for name in ((category,) if category else SEARCH_PLUGINS):
         plugin = plugin_manager.get_plugin_by_name(name)
         if not plugin or plugin.status != PluginStatus.Active or not plugin.media_item or \
                 not getattr(plugin.media_item, 'has_search', False):
             continue
         try:
-            rows = plugin.media_item.search(text, False) or []
+            if library and name == 'bibles':
+                rows = plugin.media_item.search_library(text, max_per_plugin, references_only=category is None)
+            elif library and name == 'songs':
+                rows = plugin.media_item.search_library(text, max_per_plugin)
+            else:
+                rows = plugin.media_item.search(text, False) or []
         except Exception:
             log.exception('Quick search failed for plugin %s', name)
             continue
@@ -251,6 +261,8 @@ def run_action(action, result, plugin_manager=None):
         media_item.go_live(result.item_id)
         return True
     item = media_item.create_item_from_id(result.item_id)
+    if not item:
+        return False
     if action == QuickAction.AddToService:
         media_item.add_to_service(item)
         return True

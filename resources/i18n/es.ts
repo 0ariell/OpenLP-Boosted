@@ -3440,6 +3440,10 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
         <source>Show all the keyboard shortcuts.</source>
         <translation>Muestra todos los atajos de teclado.</translation>
     </message>
+    <message>
+        <source>First service guide</source>
+        <translation>Guía del primer servicio</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.ServiceTab</name>
@@ -4106,6 +4110,18 @@ Cerrando esta instancia</translation>
         <location filename="../../openlp/core/common/i18n.py" line="451"/>
         <source>&amp;Save &amp;&amp; Close</source>
         <translation>&amp;Guardar y Cerrar</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>Editar como texto</translation>
+    </message>
+    <message>
+        <source>Credits and catalog</source>
+        <translation>Créditos y catálogo</translation>
+    </message>
+    <message>
+        <source>Song details</source>
+        <translation>Detalles de la canción</translation>
     </message>
 </context>
 <context>
@@ -6943,6 +6959,10 @@ Arrastrá canciones, pasajes bíblicos o medios desde la biblioteca, o buscá co
         <source>Untimed items: {count}</source>
         <translation>Ítems sin duración: {count}</translation>
     </message>
+    <message>
+        <source>Item options</source>
+        <translation>Opciones del ítem</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.SongProImport</name>
@@ -6970,6 +6990,10 @@ Arrastrá canciones, pasajes bíblicos o medios desde la biblioteca, o buscá co
     <message>
         <source>Workarounds, data location, projectors and other settings that most people never need to change.</source>
         <translation>Opciones de compatibilidad, ubicación de datos, proyectores y otros ajustes de uso ocasional.</translation>
+    </message>
+    <message>
+        <source>No matching settings.</source>
+        <translation>No se encontraron ajustes.</translation>
     </message>
 </context>
 <context>
@@ -8495,6 +8519,10 @@ Está corrupto, inaccesible o no es un tema válido.</translation>
         <translation>El Tema está actualmente en uso
 
 {text}</translation>
+    </message>
+    <message>
+        <source>Find a theme</source>
+        <translation>Buscar tema</translation>
     </message>
 </context>
 <context>
@@ -13129,6 +13157,22 @@ creado satisfactoriamente.</translation>
         <source>Unsaved changes (recovery copy kept)</source>
         <translation>Cambios sin guardar (hay una copia de recuperación)</translation>
     </message>
+    <message>
+        <source>Service</source>
+        <translation>Servicio</translation>
+    </message>
+    <message>
+        <source>Find content</source>
+        <translation>Buscar contenido</translation>
+    </message>
+    <message>
+        <source>Projection</source>
+        <translation>Proyección</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Ajustes</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.HealthCheck</name>
@@ -13175,6 +13219,102 @@ creado satisfactoriamente.</translation>
         <source>{count} results · Esc to go back</source>
         <translation>{count} resultados · Esc para volver</translation>
     </message>
+    <message>
+        <source>Content type</source>
+        <translation>Tipo de contenido</translation>
+    </message>
+    <message>
+        <source>Manage</source>
+        <translation>Gestionar</translation>
+    </message>
+    <message>
+        <source>Bible version</source>
+        <translation>Versión de la Biblia</translation>
+    </message>
+    <message>
+        <source>Import Bible</source>
+        <translation>Importar Biblia</translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation>Resultados</translation>
+    </message>
+    <message>
+        <source>Passage or words, e.g. John 3:16</source>
+        <translation>Pasaje o palabras, p. ej. Juan 3:16</translation>
+    </message>
+    <message>
+        <source>Song title or a line of lyrics</source>
+        <translation>Título de la canción o una frase de la letra</translation>
+    </message>
+    <message>
+        <source>Searching…</source>
+        <translation>Buscando…</translation>
+    </message>
+    <message>
+        <source>Import a Bible to search its passages.</source>
+        <translation>Importá una Biblia para buscar pasajes.</translation>
+    </message>
+    <message>
+        <source>Recent items</source>
+        <translation>Usados recientemente</translation>
+    </message>
+    <message>
+        <source>Try a song title, a line of lyrics or a Bible reference.</source>
+        <translation>Escribí un título, una frase de una letra o una cita bíblica.</translation>
+    </message>
+    <message>
+        <source>Results shown: {count}</source>
+        <translation>Resultados mostrados: {count}</translation>
+    </message>
+    <message>
+        <source>No matches. Try another title, phrase or reference.</source>
+        <translation>Sin resultados. Probá con otro título, frase o cita.</translation>
+    </message>
+    <message>
+        <source>Enter runs the selected command.</source>
+        <translation>Enter ejecuta el comando seleccionado.</translation>
+    </message>
+    <message>
+        <source>Added to service: {title}</source>
+        <translation>Agregado al servicio: {title}</translation>
+    </message>
+    <message>
+        <source>This item is no longer available.</source>
+        <translation>Este ítem ya no está disponible.</translation>
+    </message>
+    <message>
+        <source>Choose a chapter or type chapter:verse.</source>
+        <translation>Elegí un capítulo o escribí capítulo:versículo.</translation>
+    </message>
+    <message>
+        <source>Choose a book or type a reference.</source>
+        <translation>Elegí un libro o escribí una cita.</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Elegir</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Editar</translation>
+    </message>
+    <message>
+        <source>Back to library</source>
+        <translation>Volver a la biblioteca</translation>
+    </message>
+    <message>
+        <source>No chapters available for this book.</source>
+        <translation>No hay capítulos disponibles para este libro.</translation>
+    </message>
+    <message>
+        <source>Bible reference, e.g. John 3:16</source>
+        <translation>Cita bíblica, p. ej. Juan 3:16</translation>
+    </message>
+    <message>
+        <source>This online Bible can be searched by reference only.</source>
+        <translation>Esta Biblia en línea admite búsquedas por cita.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.Onboarding</name>
@@ -13205,6 +13345,10 @@ creado satisfactoriamente.</translation>
     <message>
         <source>Your first service</source>
         <translation>Tu primer servicio</translation>
+    </message>
+    <message>
+        <source>Close checklist</source>
+        <translation>Cerrar la guía</translation>
     </message>
 </context>
 <context>

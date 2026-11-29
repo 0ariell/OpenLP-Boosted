@@ -59,6 +59,7 @@ from openlp.core.common.healthcheck import run_health_checks
 from openlp.core.ui.boosted import repolish
 from openlp.core.ui.commandbar import build_command_bar, describe_save_state, describe_screen
 from openlp.core.ui.onboarding import start_onboarding_if_needed
+from openlp.core.ui.slidecontroller import SlideController
 from openlp.core.ui.quicksearch import QuickSearchDialog
 from openlp.core.ui.shortcutsoverlay import ShortcutsOverlay
 from openlp.core.ui.servicemanager import ServiceManager
@@ -175,7 +176,7 @@ class Ui_MainWindow(object):
             library_layout.setContentsMargins(0, 0, 0, 0)
             library_layout.setSpacing(0)
             self.library_search = LibrarySearchPanel(self.media_tool_box, self.library_container)
-            library_layout.addWidget(self.library_search)
+            library_layout.addWidget(self.library_search, stretch=1)
             library_layout.addWidget(self.media_tool_box, stretch=1)
             self.media_manager_dock.setWidget(self.library_container)
         else:
@@ -348,6 +349,8 @@ class Ui_MainWindow(object):
         self.shortcuts_overlay_item = create_action(main_window, 'shortcutsOverlayItem', icon=UiIcons().shortcuts,
                                                     can_shortcuts=True, category=UiStrings().Help,
                                                     triggers=self.on_shortcuts_overlay_triggered)
+        self.first_service_item = create_action(main_window, 'firstServiceGuide',
+                                                triggers=self.on_first_service_guide)
         self.quick_search_item = create_action(main_window, 'quickSearchItem', icon=UiIcons().search,
                                                can_shortcuts=True, category=UiStrings().Tools,
                                                triggers=self.on_quick_search_triggered)
@@ -385,7 +388,8 @@ class Ui_MainWindow(object):
         add_actions(self.tools_menu, (self.tools_open_data_folder, None))
         add_actions(self.tools_menu, (self.tools_first_time_wizard, None))
         add_actions(self.tools_menu, [self.update_theme_images])
-        add_actions(self.help_menu, (self.user_manual_item, self.shortcuts_overlay_item, None, self.web_site_item,
+        add_actions(self.help_menu, (self.user_manual_item, self.first_service_item, self.shortcuts_overlay_item,
+                                     None, self.web_site_item,
                                      self.about_item))
         add_actions(self.menu_bar, (self.file_menu.menuAction(), self.view_menu.menuAction(),
                     self.tools_menu.menuAction(), self.settings_menu.menuAction(), self.help_menu.menuAction()))
@@ -486,9 +490,10 @@ class Ui_MainWindow(object):
         self.about_item.setText(translate('OpenLP.MainWindow', '&About'))
         self.about_item.setStatusTip(translate('OpenLP.MainWindow', 'More information about OpenLP.'))
         self.user_manual_item.setText(translate('OpenLP.MainWindow', '&User Manual'))
+        self.first_service_item.setText(translate('OpenLP.MainWindow', 'First service guide'))
         self.search_shortcut_action.setText(UiStrings().Search)
         self.search_shortcut_action.setToolTip(
-            translate('OpenLP.MainWindow', 'Jump to the search box of the current active plugin.'))
+            translate('OpenLP.LibrarySearch', 'Search the whole library'))
         self.web_site_item.setText(translate('OpenLP.MainWindow', '&Web Site'))
         self.quick_search_item.setText(translate('OpenLP.MainWindow', '&Quick Search'))
         self.shortcuts_overlay_item.setText(translate('OpenLP.MainWindow', '&Keyboard Shortcuts'))
@@ -646,11 +651,15 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         if is_boosted_theme():
             self.command_bar = build_command_bar(self, self.live_controller)
+            if isinstance(self.live_controller, SlideController):
+                self.live_controller.use_command_bar_projection()
         self.update_screen_status()
         # Escape in a text field (e.g. a library search box) must not black out the screen
         install_escape_guard(self)
         self.load_settings()
         self.restore_current_media_manager_item()
+        if isinstance(self.library_search, LibrarySearchPanel):
+            self.library_search.refresh()
         Registry().execute('theme_change_global')
 
     def restore_current_media_manager_item(self):
@@ -692,10 +701,21 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             self.shortcuts_overlay = ShortcutsOverlay(self)
         self.shortcuts_overlay.show_shortcuts()
 
+    def on_first_service_guide(self):
+        """Open the service checklist when requested from Help."""
+        card = getattr(self, 'onboarding_card', None)
+        if card is None:
+            self.onboarding_card = start_onboarding_if_needed(self, requested=True)
+        else:
+            card.start()
+
     def on_quick_search_triggered(self, checked=None):
         """
         Open the global quick search popup.
         """
+        if isinstance(self.library_search, LibrarySearchPanel):
+            self.on_search_shortcut_triggered()
+            return
         if getattr(self, 'quick_search_dialog', None) is None:
             self.quick_search_dialog = QuickSearchDialog(self)
         self.quick_search_dialog.open_search()
@@ -707,6 +727,10 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         # Make sure the media_dock is visible.
         if not self.media_manager_dock.isVisible():
             self.media_manager_dock.setVisible(True)
+        if isinstance(self.library_search, LibrarySearchPanel):
+            self.media_manager_dock.raise_()
+            self.library_search.focus_search()
+            return
         widget = self.media_tool_box.currentWidget()
         if widget:
             widget.on_focus()
@@ -761,8 +785,6 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             pass
         elif self.settings.value('core/auto open'):
             self.service_manager_contents.load_last_file()
-        if is_boosted_theme():
-            self.onboarding_card = start_onboarding_if_needed(self)
         QtCore.QTimer.singleShot(HEALTH_CHECK_DELAY_MS, self.run_health_checks)
         # This will store currently used layout preset so it remains enabled on next startup.
         # If any panel is enabled/disabled after preset is set, this setting is not saved.
