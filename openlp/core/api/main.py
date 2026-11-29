@@ -22,12 +22,26 @@ Main API views for OpenLP.
 """
 
 import os
+from pathlib import Path
 
-from flask import Blueprint, send_from_directory
+from flask import Blueprint, render_template, send_from_directory
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.mime import get_mime_type
 
-main_views = Blueprint('main', __name__)
+main_views = Blueprint('main', __name__, template_folder='templates')
+
+
+@main_views.route('/boosted', defaults={'stage': False})
+@main_views.route('/boosted/stage', defaults={'stage': True})
+def boosted_view(stage):
+    """Serve the bundled operator and stage views."""
+    return render_template('boosted.html', stage=stage)
+
+
+@main_views.route('/boosted/assets/<filename>')
+def boosted_asset(filename):
+    """Serve bundled assets independently of the downloaded remote."""
+    return send_from_directory(Path(__file__).parent / 'boosted_assets', filename)
 
 
 @main_views.route('/', defaults={'path': ''})

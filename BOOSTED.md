@@ -35,16 +35,32 @@ para quien opera la proyección.
 ![búsqueda rápida](documentation/boosted/busqueda-rapida.png)
 ![pantalla oculta](documentation/boosted/pantalla-oculta.png)
 
-## Hoja de ruta
+## Continuidad del proyecto
 
-- [ ] Traducción al español de los textos nuevos (archivos `.ts`).
-- [ ] Biblioteca: buscador único arriba, en lugar de pestañas apiladas; tarjetas con vista previa.
-- [ ] Servicio: arrastrar y soltar más claro, duración estimada y "siguiente ítem" visible en el panel en vivo.
-- [ ] Modo "Operador" con una sola pantalla: servicio + en vivo grande + botones de pánico (negro / logo).
-- [ ] Ajustes reorganizados en **Básico** y **Avanzado**, y un asistente de primer uso más corto.
-- [ ] Reproducción de medios: barra de transporte unificada, fundidos y cola de reproducción.
-- [ ] Arreglar la deserialización de ajustes con PySide6 6.12 (`test_settings_pyqt5_pyside6_migration_ini`,
-      también falla en el OpenLP original).
+La rama incluye la base visual de la fase 1 y los cambios posteriores en operación en vivo, interfaz, ajustes,
+rendimiento y reproducción. El botón para quitar alertas cierra el tramo documentado de la fase 6.
+
+### Fase 7 · Control móvil y escenario
+
+Con OpenLP abierto, buscá **OpenLP Boosted** en **Ajustes → API**. Abrí el enlace correspondiente desde un
+dispositivo conectado a la misma red que el equipo de proyección.
+
+- **Control móvil** (`/boosted`). Avanzá o retrocedé entre diapositivas, poné un ítem del servicio en vivo
+  y controlá la salida (mostrar, negro, tema o escritorio). Si la autenticación de la API está activada,
+  iniciá sesión para habilitar los controles.
+- **Escenario** (`/boosted/stage`). Muestra la diapositiva actual, qué sigue, las notas y la hora local del
+  dispositivo. Si se corta la conexión, la vista avisa que el contenido puede estar desactualizado.
+
+Las dos vistas vienen incluidas con OpenLP y usan su servidor y su API existentes. La vista de escenario y las
+lecturas de estado siguen el acceso de lectura de la API en la red local.
+
+### Pendientes de la hoja inicial
+
+- [ ] Traducir al español los textos nuevos de escritorio y web.
+- [ ] Revisar el arrastre de ítems y agregar una duración estimada del servicio.
+- [ ] Revisar la longitud del asistente de primer uso.
+- [ ] Unificar los controles de medios e incorporar fundidos y cola de reproducción.
+- [ ] Verificar y corregir la migración de ajustes con PySide6 en la versión de Linux usada para distribuir el fork.
 
 ## Desarrollo
 
