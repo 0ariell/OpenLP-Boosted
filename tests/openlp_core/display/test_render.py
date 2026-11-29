@@ -265,3 +265,44 @@ def test_format_slide_no_split(settings):
 
     # THEN: The formatted slides should have all the text and no blank slides
     assert formatted_slides == ['line one<br>line two']
+
+
+def _renderer_with_fake_display():
+    """A renderer whose display answers "fits" for short text and counts the questions"""
+    from collections import OrderedDict
+    with patch('openlp.core.display.render.ThemePreviewRenderer.__init__') as init_fn:
+        init_fn.return_value = None
+        renderer = ThemePreviewRenderer()
+    renderer._fit_cache = OrderedDict()
+    renderer.log_debug = MagicMock()
+    calls = []
+
+    def fake_display(action, *parameters, **kwargs):
+        calls.append(action)
+        if action == 'setTextSlide':
+            renderer._last_text = parameters[0]
+        if action == 'doesContentFit':
+            return len(renderer._last_text) < 20
+        return None
+
+    return renderer, calls, fake_display
+
+
+def test_text_fit_is_cached(settings):
+    """Asking twice whether the same text fits only asks the display once"""
+    renderer, calls, fake_display = _renderer_with_fake_display()
+    with patch('openlp.core.display.window.DisplayWindow.run_in_display', side_effect=fake_display):
+        assert renderer._text_fits_on_slide('short') is True
+        assert renderer._text_fits_on_slide('short') is True
+        assert renderer._text_fits_on_slide('a much longer text that does not fit') is False
+    assert calls.count('doesContentFit') == 2
+
+
+def test_text_fit_cache_cleared_when_theme_changes(settings):
+    """Changing the theme (or anything else on the display) forgets the measured fits"""
+    renderer, calls, fake_display = _renderer_with_fake_display()
+    with patch('openlp.core.display.window.DisplayWindow.run_in_display', side_effect=fake_display):
+        renderer._text_fits_on_slide('short')
+        renderer.run_in_display('setTheme', raw_parameters='{}')
+        renderer._text_fits_on_slide('short')
+    assert calls.count('doesContentFit') == 2

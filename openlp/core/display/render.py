@@ -27,6 +27,7 @@ import mako
 import math
 import os
 import re
+from collections import OrderedDict
 
 from PySide6 import QtWidgets, QtGui
 
@@ -542,6 +543,11 @@ def get_start_tags(raw_text):
     return raw_text + ''.join(end_tags), ''.join(start_tags), ''.join(html_tags)
 
 
+# Display actions that only measure text: they do not change what the text fit depends on
+FIT_ACTIONS = {'setTextSlide', 'doesContentFit', 'clearSlides', 'calculateLineCount'}
+FIT_CACHE_SIZE = 4000
+
+
 class ThemePreviewRenderer(DisplayWindow, LogMixin):
     """
     A virtual display used for rendering thumbnails and other offscreen tasks
@@ -550,8 +556,25 @@ class ThemePreviewRenderer(DisplayWindow, LogMixin):
         """
         Constructor
         """
+        self._fit_cache = OrderedDict()
         super().__init__(*args, **kwargs)
         self.force_page = False
+
+    def invalidate_fit_cache(self):
+        """
+        Forget the measured text fits: the theme, the footer, the size or the display state changed.
+        """
+        self._fit_cache = OrderedDict()
+
+    def run_in_display(self, action, *parameters, **kwargs):
+        # Anything other than measuring text may change how much text fits on a slide
+        if action not in FIT_ACTIONS:
+            self.invalidate_fit_cache()
+        return super().run_in_display(action, *parameters, **kwargs)
+
+    def resizeEvent(self, event):
+        self.invalidate_fit_cache()
+        return super().resizeEvent(event)
 
     def calculate_line_count(self):
         """
@@ -857,11 +880,21 @@ class ThemePreviewRenderer(DisplayWindow, LogMixin):
         """
         if text == '':
             return True
+        # Splitting a long song or Bible chapter asks the same question many times, and each answer is a slow,
+        # blocking round trip to the web view: remember the answers until something that affects them changes
+        cached = self._fit_cache.get(text)
+        if cached is not None:
+            self._fit_cache.move_to_end(text)
+            return cached
         self.clear_slides()
         self.log_debug('_text_fits_on_slide: 1\n{text}'.format(text=text))
         self.run_in_display('setTextSlide', text.replace('"', '\\"'), is_sync=True)
         self.log_debug('_text_fits_on_slide: 2')
         does_text_fit = self.run_in_display('doesContentFit', is_sync=True)
+        if isinstance(does_text_fit, bool):
+            self._fit_cache[text] = does_text_fit
+            while len(self._fit_cache) > FIT_CACHE_SIZE:
+                self._fit_cache.popitem(last=False)
         return does_text_fit
 
     def save_screenshot(self, fname=None):
