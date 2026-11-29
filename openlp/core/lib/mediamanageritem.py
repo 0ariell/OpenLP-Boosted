@@ -40,6 +40,10 @@ from openlp.core.widgets.toolbar import OpenLPToolbar
 from openlp.core.widgets.views import ListWidgetWithDnD
 
 
+# How long (ms) typing must pause before search as you type runs
+SEARCH_AS_TYPE_DELAY_MS = 250
+
+
 class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
     """
     MediaManagerItem is a helper widget for plugins.
@@ -309,7 +313,23 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         # Signals and slots
         self.search_text_edit.returnPressed.connect(self.on_search_text_button_clicked)
         self.search_text_button.clicked.connect(self.on_search_text_button_clicked)
-        self.search_text_edit.textChanged.connect(self.on_search_text_edit_changed)
+        # Search as you type waits until typing pauses, instead of querying the database on every key press
+        self.search_as_type_timer = QtCore.QTimer(self)
+        self.search_as_type_timer.setSingleShot(True)
+        self.search_as_type_timer.setInterval(SEARCH_AS_TYPE_DELAY_MS)
+        self.search_as_type_timer.timeout.connect(
+            lambda: self.on_search_text_edit_changed(self.search_text_edit.text()))
+        self.search_text_edit.textChanged.connect(self.on_search_text_edit_typed)
+
+    def on_search_text_edit_typed(self, text):
+        """
+        The search text changed: clear the results at once when it is emptied, otherwise search once typing pauses.
+        """
+        if not text:
+            self.search_as_type_timer.stop()
+            self.on_search_text_edit_changed(text)
+        else:
+            self.search_as_type_timer.start()
 
     def add_custom_context_actions(self):
         """

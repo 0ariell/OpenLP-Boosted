@@ -177,3 +177,26 @@ def test_on_live_click_without_selection_shows_hint(MockMessageBox, media_env, r
 
     main_window.notify.assert_called_once()
     MockMessageBox.information.assert_not_called()
+
+
+def test_search_as_you_type_waits_for_a_pause(media_env, registry, qapp):
+    """Typing restarts a short timer; the search runs once, after typing pauses; clearing is immediate"""
+    from PySide6.QtTest import QTest
+    mmi = MediaManagerItem(None)
+    mmi.search_text_edit = MagicMock()
+    mmi.search_text_edit.text.return_value = 'amazing'
+    mmi.on_search_text_edit_changed = MagicMock()
+    from PySide6 import QtCore
+    mmi.search_as_type_timer = QtCore.QTimer()
+    mmi.search_as_type_timer.setSingleShot(True)
+    mmi.search_as_type_timer.setInterval(30)
+    mmi.search_as_type_timer.timeout.connect(lambda: mmi.on_search_text_edit_changed(mmi.search_text_edit.text()))
+
+    for text in ('a', 'am', 'ama', 'amazing'):
+        mmi.on_search_text_edit_typed(text)
+    mmi.on_search_text_edit_changed.assert_not_called()
+    QTest.qWait(80)
+    mmi.on_search_text_edit_changed.assert_called_once_with('amazing')
+
+    mmi.on_search_text_edit_typed('')
+    mmi.on_search_text_edit_changed.assert_called_with('')
