@@ -27,11 +27,13 @@ logging and a plugin framework are contained within the openlp.core module.
 """
 import argparse
 import logging
+import logging.handlers
 import os
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from packaging.version import InvalidVersion, Version
 from shutil import copytree, move
 from traceback import format_exception
 
@@ -210,6 +212,19 @@ class OpenLP(QtCore.QObject, LogMixin):
         """
         # We can't log.exception here because the last exception no longer exists, we're actually busy handling it.
         log.critical(''.join(format_exception(exc_type, value, traceback)))
+        if getattr(self, '_showing_exception_form', False):
+            # An error inside the error form itself: only log it, showing the form again would recurse forever
+            return
+        self._showing_exception_form = True
+        try:
+            self._show_exception_form(exc_type, value, traceback)
+        finally:
+            self._showing_exception_form = False
+
+    def _show_exception_form(self, exc_type, value, traceback):
+        """
+        Show the exception form for the given exception.
+        """
         if not hasattr(self, 'exception_form'):
             self.exception_form = ExceptionForm()
         self.exception_form.exception_text_edit.setPlainText(''.join(format_exception(exc_type, value, traceback)))
@@ -326,7 +341,9 @@ def set_up_logging(log_path: str, display_on_console: bool = False):
     """
     create_paths(log_path, do_not_log=True)
     file_path = log_path / 'openlp.log'
-    logfile = logging.FileHandler(file_path, 'w', encoding='UTF-8')
+    # Keep the previous logs: a crash log must still be there after OpenLP has been started again
+    logfile = logging.handlers.RotatingFileHandler(file_path, maxBytes=2 * 1024 * 1024, backupCount=3,
+                                                   encoding='UTF-8')
     formatter = logging.Formatter('%(asctime)s %(threadName)s %(name)-55s %(levelname)-8s %(message)s')
     logfile.setFormatter(formatter)
     log.addHandler(logfile)
@@ -351,6 +368,21 @@ def set_up_web_engine_cache(web_cache_path):
     web_engine_profile.setPersistentStoragePath(str(web_cache_path))
 
 
+def is_version_older(version, other):
+    """
+    Compare two version strings as versions (so that 3.10 is newer than 3.9). Strings that are not valid versions
+    fall back to a text comparison.
+
+    :param str version: The version that is checked
+    :param str other: The version to compare to
+    :return: True if ``version`` is older than ``other``
+    """
+    try:
+        return Version(version) < Version(other)
+    except InvalidVersion:
+        return version < other
+
+
 def backup_if_version_changed(settings):
     """
     Check version of settings and the application version and backup if the version is different.
@@ -360,7 +392,7 @@ def backup_if_version_changed(settings):
     :param Settings settings: The settings object
     :rtype: bool
     """
-    is_downgrade = get_version()['version'] < settings.value('core/application version')
+    is_downgrade = is_version_older(get_version()['version'], settings.value('core/application version'))
     # No need to backup if version matches and we're not downgrading
     if not (settings.version_mismatched() and settings.value('core/has run wizard')) and not is_downgrade:
         return True

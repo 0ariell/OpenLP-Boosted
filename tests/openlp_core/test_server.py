@@ -19,6 +19,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
 import pytest
+from PySide6 import QtCore
 from pathlib import Path
 from typing import Generator
 from unittest.mock import MagicMock, patch
@@ -130,7 +131,7 @@ def test_post_to_server(MockStream: MagicMock, server: Server):
     server.post_to_server(['l', 'l', 'a', 'm', 'a', 's'])
 
     # THEN: the file should be passed out to the socket
-    server.out_socket.write.assert_called_once_with(b'llamas')
+    server.out_socket.write.assert_called_once_with(b'llamas\n')
 
 
 @patch('openlp.core.server.QtCore.QTextStream')
@@ -144,7 +145,7 @@ def test_post_to_server_openlp(MockStream: MagicMock, server: Server):
     server.post_to_server(['l', 'l', 'a', 'm', 'a', 's', 'OpenLP'])
 
     # THEN: the file should be passed out to the socket
-    server.out_socket.write.assert_called_once_with(b'llamas')
+    server.out_socket.write.assert_called_once_with(b'llamas\n')
 
 
 @patch('openlp.core.server.QtCore.QTextStream')
@@ -203,7 +204,7 @@ def test_on_new_connection(MockTextStream: MagicMock, server: Server):
     assert server.in_socket is mocked_next_socket
     assert server.in_stream is mocked_stream
     MockTextStream.assert_called_once_with(mocked_next_socket)
-    mocked_stream.setCodec.assert_called_once_with('UTF-8')
+    mocked_stream.setEncoding.assert_called_once_with(QtCore.QStringConverter.Encoding.Utf8)
     mocked_next_socket.readyRead.connect.assert_called_once_with(server._on_ready_read)
 
 
@@ -232,3 +233,40 @@ def test_close_server(server: Server):
 
     # THEN: The server is closed
     server.server.close.assert_called_once_with()
+
+
+@patch('openlp.core.server.QtCore.QTextStream')
+def test_post_to_server_ignores_switches(MockStream: MagicMock, server: Server):
+    """Qt switches such as --disable-web-security are not sent as file names"""
+    # GIVEN: A server
+    # WHEN: I post a switch and a file to the server
+    server.post_to_server(['--disable-web-security', '/path/to/service.osz'])
+
+    # THEN: Only the file is sent, terminated by a newline
+    server.out_socket.write.assert_called_once_with(b'/path/to/service.osz\n')
+
+
+def test_on_ready_read_forgets_file_name(server: Server):
+    """After loading a service the next file passed to the server must be read as well"""
+    # GIVEN: A server with a service manager
+    server.in_stream = MagicMock()
+    Registry().register('service_manager', MagicMock())
+    server.in_stream.readLine.side_effect = ['/first.osz', '/second.osz']
+
+    # WHEN: two files are sent one after another
+    server._on_ready_read()
+    server._on_ready_read()
+
+    # THEN: Both are loaded
+    calls = Registry().get('service_manager').load_service.call_args_list
+    assert [c.args[0] for c in calls] == [Path('/first.osz'), Path('/second.osz')]
+
+
+@patch('openlp.core.server.QtNetwork.QLocalServer')
+def test_start_server_removes_stale_socket(MockLocalServer: MagicMock, server: Server):
+    """A socket left behind by a crash is removed before listening"""
+    # WHEN: the server is started
+    server.start_server()
+
+    # THEN: removeServer is called
+    MockLocalServer.removeServer.assert_called_once_with(server.id)

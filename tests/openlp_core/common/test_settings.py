@@ -431,7 +431,8 @@ def test_convert_pickled_variants_pyside6(tmp_path):
     # GIVEN: An ini file with an enum pickled by PySide6
     ini_file = tmp_path / 'OpenLP.ini'
     ini_file.write_text(
-        '[advanced]\nui_theme_name=@Variant(\\0\\0\\0\\x7f\\0\\0\\0\\x18PySide::PyObjectWrapper\\0\\0\\0\\0\\x43\\x80\\x4'
+        '[advanced]\nui_theme_name=@Variant(\\0\\0\\0\\x7f\\0\\0\\0\\x18PySide::PyObjectWrapper\\0\\0\\0\\0\\x43'
+        '\\x80\\x4'
         '\\x95\\x38\\0\\0\\0\\0\\0\\0\\0\\x8c\\x14openlp.core.ui.style\\x94\\x8c\\bUiThemes\\x94\\x93\\x94\\x8c\\f'
         'dark:boosted\\x94\\x85\\x94R\\x94.)\n[core]\nloop%20delay=5\n', encoding='utf-8')
 
@@ -449,8 +450,9 @@ def test_convert_pickled_variants_pyside6(tmp_path):
 def test_convert_pickled_variants_refuses_other_classes(tmp_path):
     """Only OpenLP enums are ever unpickled"""
     # GIVEN: An ini file with a pickled object of another kind
+    import collections
     import pickle
-    payload = ''.join('\\x{:x}'.format(b) for b in pickle.dumps(__import__('collections').OrderedDict()))
+    payload = ''.join('\\x{:x}'.format(b) for b in pickle.dumps(collections.OrderedDict()))
     ini_file = tmp_path / 'OpenLP.ini'
     ini_file.write_text('[x]\nkey=@Variant(\\0\\0\\0\\x7f\\0\\0\\0\\tPyObject\\0\\0\\0\\0A{})\n'.format(payload))
 

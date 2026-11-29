@@ -563,3 +563,45 @@ def test_setup_portable_settings(MockAppLocation: MagicMock, MockSettings: Magic
     MockSettings.setDefaultFormat.assert_called_once_with(Settings.IniFormat)
     MockSettings.set_filename.assert_called_once_with(Path(settings_path))
     assert settings is mocked_settings
+
+
+@pytest.mark.parametrize('version,other,expected', [('3.9.0', '3.10.0', True), ('3.10.0', '3.9.0', False),
+                                                    ('3.1.0', '3.1.0', False), ('x', 'y', True)])
+def test_is_version_older(version, other, expected):
+    """Versions are compared as versions, not as text"""
+    from openlp.core.app import is_version_older
+    assert is_version_older(version, other) is expected
+
+
+def test_set_up_logging_keeps_previous_logs(tmp_path):
+    """The log file is rotated instead of overwritten at startup"""
+    import logging.handlers
+    from openlp.core.app import log, set_up_logging
+    handlers_before = list(log.handlers)
+    try:
+        set_up_logging(tmp_path)
+        added = [h for h in log.handlers if h not in handlers_before]
+        assert any(isinstance(h, logging.handlers.RotatingFileHandler) for h in added)
+    finally:
+        for handler in list(log.handlers):
+            if handler not in handlers_before:
+                handler.close()
+                log.removeHandler(handler)
+
+
+@patch('openlp.core.app.ExceptionForm')
+def test_hook_exception_does_not_recurse(MockExceptionForm: MagicMock, mocked_qapp):
+    """An exception raised while the error form is open must not open the form again"""
+    from openlp.core.app import OpenLP
+    app = OpenLP.__new__(OpenLP)
+    app.set_normal_cursor = MagicMock()
+    form = MockExceptionForm.return_value
+
+    def raise_inside_form():
+        app.hook_exception(ValueError, ValueError('again'), None)
+
+    form.exec.side_effect = raise_inside_form
+
+    app.hook_exception(ValueError, ValueError('first'), None)
+
+    assert form.exec.call_count == 1

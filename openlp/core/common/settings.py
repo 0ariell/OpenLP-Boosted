@@ -1053,12 +1053,12 @@ class Settings(QtCore.QSettings):
         :return: Success
         :rtype: bool
         """
-        temp_path = Path(gettempdir(), 'openlp', 'exportConf.tmp')
+        temp_dir = Path(gettempdir(), 'openlp')
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        temp_path = temp_dir / 'exportConf.tmp'
         # Delete old files if found.
         if temp_path.exists():
             temp_path.unlink()
-        if dest_path.exists():
-            dest_path.unlink()
         self.remove('SettingsImport')
         # Get the settings.
         keys = self.allKeys()
@@ -1083,12 +1083,18 @@ class Settings(QtCore.QSettings):
         # Temp CONF file has been written.  Blanks in keys are now '%20'.
         # Read the  temp file and output the user's CONF file with blanks to
         # make it more readable.
+        # The file is written next to its destination and then moved into place, so that a failure can never leave
+        # a half written (or no) settings backup behind
+        partial_path = dest_path.with_name(dest_path.name + '.part')
         try:
-            with dest_path.open('w') as export_conf_file, temp_path.open('r') as temp_conf:
+            with partial_path.open('w') as export_conf_file, temp_path.open('r') as temp_conf:
                 for file_record in temp_conf:
                     # Get rid of any invalid entries.
                     if file_record.find('@Invalid()') == -1:
                         file_record = file_record.replace('%20', ' ')
                         export_conf_file.write(file_record)
+            os.replace(str(partial_path), str(dest_path))
         finally:
             temp_path.unlink()
+            if partial_path.exists():
+                partial_path.unlink()

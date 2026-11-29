@@ -59,11 +59,14 @@ class Server(QtCore.QObject, LogMixin):
         """
         if 'OpenLP' in args:
             args.remove('OpenLP')
+        # Command line switches meant for Qt (such as --disable-web-security) are not files
+        args = [arg for arg in args if not arg.startswith('-')]
         # Yes, there is.
         if len(args):
             self.out_stream = QtCore.QTextStream(self.out_socket)
-            self.out_stream.setCodec('UTF-8')
-            self.out_socket.write(str.encode("".join(args)))
+            self.out_stream.setEncoding(QtCore.QStringConverter.Encoding.Utf8)
+            # One file name per line, the server reads it line by line
+            self.out_socket.write(str.encode("".join(args) + '\n'))
             if not self.out_socket.waitForBytesWritten(10):
                 raise Exception(str(self.out_socket.errorString()))
             self.out_socket.disconnectFromServer()
@@ -78,7 +81,11 @@ class Server(QtCore.QObject, LogMixin):
         self.in_socket = None
         self.in_stream = None
         self.server = QtNetwork.QLocalServer()
-        self.server.listen(self.id)
+        # After a crash the socket file can still exist, which would stop this instance from listening
+        QtNetwork.QLocalServer.removeServer(self.id)
+        if not self.server.listen(self.id):
+            self.log_warning('Could not start the single instance server: {error}'.format(
+                error=self.server.errorString()))
         self.server.newConnection.connect(self._on_new_connection)
         return True
 
@@ -93,7 +100,7 @@ class Server(QtCore.QObject, LogMixin):
         if not self.in_socket:
             return
         self.in_stream = QtCore.QTextStream(self.in_socket)
-        self.in_stream.setCodec('UTF-8')
+        self.in_stream.setEncoding(QtCore.QStringConverter.Encoding.Utf8)
         self.in_socket.readyRead.connect(self._on_ready_read)
 
     @QtCore.Slot()
@@ -110,7 +117,8 @@ class Server(QtCore.QObject, LogMixin):
         except KeyError:
             service_manager = None
         if service_manager:
-            service_manager.load_service(Path(self.file_name))
+            file_name, self.file_name = self.file_name, None
+            service_manager.load_service(Path(file_name))
         elif self._ms_waited > MAX_WAIT_TIME_MS:
             self.log_error('OpenLP is taking too long to start up, abandoning file load')
         else:
