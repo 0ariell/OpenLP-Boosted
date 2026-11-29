@@ -27,6 +27,7 @@ from unittest.mock import MagicMock, patch
 
 from PySide6 import QtWidgets
 
+from openlp.core.lib.serviceitem import ItemCapabilities
 from openlp.core.ui.autosave import has_autosave, remove_autosave, write_autosave
 from tests.openlp_core.ui.test_servicemanager import _add_song_service_item, service_manager  # noqa: F401
 
@@ -130,3 +131,71 @@ def test_recover_autosave_accepted(service_manager, settings, tmp_path):  # noqa
     service_manager.load_file.assert_called_once_with(tmp_path / 'recovered.oszl')
     assert service_manager.is_modified()
     assert service_manager.file_name() is None
+
+
+def _titles(service_manager):  # noqa: F811
+    return [item['service_item'].title for item in service_manager.service_items]
+
+
+def _add_titled_item(service_manager, title):  # noqa: F811
+    service_item = _add_song_service_item(service_manager)
+    service_item.title = title
+    return service_item
+
+
+def test_undo_delete_item(service_manager, settings):  # noqa: F811
+    """A deleted item comes back, at its place, with Undo"""
+    # GIVEN: A service with three items and the second one selected
+    for title in ('one', 'two', 'three'):
+        _add_titled_item(service_manager, title)
+    service_manager.find_service_item = MagicMock(return_value=(1, -1))
+    service_manager.repaint_service_list = MagicMock()
+
+    # WHEN: The second item is deleted and the delete is undone
+    service_manager.delete_item()
+    assert _titles(service_manager) == ['one', 'three']
+    assert service_manager.undo_action.isEnabled()
+    assert service_manager.undo() is True
+
+    # THEN: The item is back and the change is reported
+    assert _titles(service_manager) == ['one', 'two', 'three']
+    assert service_manager.is_modified()
+    assert not service_manager.undo_action.isEnabled()
+    service_manager.main_window.status_bar.showMessage.assert_called_once()
+
+
+def test_undo_move_item(service_manager, settings):  # noqa: F811
+    """Moving an item can be undone"""
+    for title in ('one', 'two', 'three'):
+        _add_titled_item(service_manager, title)
+    service_manager.find_service_item = MagicMock(return_value=(2, -1))
+    service_manager.repaint_service_list = MagicMock()
+
+    service_manager.on_service_top()
+    assert _titles(service_manager) == ['three', 'one', 'two']
+    service_manager.undo()
+
+    assert _titles(service_manager) == ['one', 'two', 'three']
+
+
+def test_undo_rename_item(service_manager, settings):  # noqa: F811
+    """A rename can be undone"""
+    service_item = _add_titled_item(service_manager, 'old name')
+    service_item.add_capability(ItemCapabilities.CanEditTitle)
+    service_manager.find_service_item = MagicMock(return_value=(0, -1))
+    service_manager.repaint_service_list = MagicMock()
+
+    with patch('openlp.core.ui.servicemanager.QtWidgets.QInputDialog.getText', return_value=('new name', True)):
+        service_manager.on_service_item_rename()
+    assert service_item.title == 'new name'
+    service_manager.undo()
+
+    assert service_item.title == 'old name'
+
+
+def test_undo_is_limited_and_empty_undo_does_nothing(service_manager, settings):  # noqa: F811
+    """Only the latest changes are kept and undoing with nothing to undo is harmless"""
+    assert service_manager.undo() is False
+    for i in range(40):
+        service_manager.push_undo(str(i))
+    assert len(service_manager._undo_stack) == 30

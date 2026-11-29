@@ -762,6 +762,7 @@ class Settings(QtCore.QSettings):
             'shortcuts/desktopScreen': [QtGui.QKeySequence(QtCore.Qt.Key.Key_D),
                                         QtGui.QKeySequence(QtCore.Qt.Key.Key_Escape)],
             'shortcuts/delete': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
+            'shortcuts/serviceUndo': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Undo)],
             'shortcuts/down': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Down)],
             'shortcuts/editSong': [],
             'shortcuts/expand': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus)],

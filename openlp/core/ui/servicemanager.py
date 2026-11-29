@@ -57,6 +57,9 @@ from openlp.core.widgets.dialogs import FileDialog
 from openlp.core.widgets.toolbar import OpenLPToolbar
 
 
+# How many changes to the service can be undone, and how long (ms) the message about it is shown
+UNDO_LIMIT = 30
+UNDO_MESSAGE_MS = 6000
 # How often (ms) it is checked whether the recovery copy of the service needs to be written
 AUTOSAVE_CHECK_INTERVAL_MS = 30 * 1000
 
@@ -214,6 +217,12 @@ class Ui_ServiceManager(object):
             text=translate('OpenLP.ServiceManager', '&Delete From Service'), icon=UiIcons().delete,
             tooltip=translate('OpenLP.ServiceManager', 'Delete the selected item from the service.'),
             triggers=self.on_delete_from_service)
+        self.undo_action = self.order_toolbar.add_toolbar_action(
+            'serviceUndo', can_shortcuts=True,
+            text=translate('OpenLP.ServiceManager', '&Undo'), icon=UiIcons().undo,
+            tooltip=translate('OpenLP.ServiceManager', 'Undo the last change to the service (Ctrl+Z).'),
+            category=UiStrings().Service, triggers=self.undo)
+        self.undo_action.setEnabled(False)
         self.order_toolbar.addSeparator()
         self.expand_action = self.order_toolbar.add_toolbar_action(
             'expand', can_shortcuts=True,
@@ -347,6 +356,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.is_running_repaint = False
         self.repaint_select_indexes = (None, None)
         # Recovery copy of the service, written regularly while the service has unsaved changes
+        self._undo_stack = []
         self._autosaved_id = None
         self._last_autosave = None
         self.autosave_timer = QtCore.QTimer(self)
@@ -384,6 +394,35 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.start_time_form = StartTimeForm()
         if self.settings.value('advanced/autosave interval'):
             self.autosave_timer.start()
+
+    def push_undo(self, label):
+        """
+        Remember the current order and titles of the service items, so that the change about to be made can be undone.
+
+        :param str label: What is about to be done, e.g. "Delete item"; shown when it is undone
+        """
+        titles = [(item['service_item'], item['service_item'].title) for item in self.service_items]
+        self._undo_stack.append((label, list(self.service_items), titles))
+        del self._undo_stack[:-UNDO_LIMIT]
+        self.undo_action.setEnabled(True)
+
+    def undo(self, checked=None):
+        """
+        Undo the last change to the service (delete, move or rename of items).
+        """
+        if not self._undo_stack:
+            return False
+        label, items, titles = self._undo_stack.pop()
+        self.service_items = items
+        for service_item, title in titles:
+            service_item.title = title
+        self.undo_action.setEnabled(bool(self._undo_stack))
+        self.repaint_service_list(-1, -1)
+        self.set_modified()
+        self.servicemanager_changed.emit()
+        self.main_window.status_bar.showMessage(
+            translate('OpenLP.ServiceManager', 'Undone: {action}').format(action=label), UNDO_MESSAGE_MS)
+        return True
 
     def autosave(self):
         """
@@ -1366,6 +1405,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         item, child = self.find_service_item()
         if item < len(self.service_items) and item != -1:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Move item to top'))
             temp = self.service_items[item]
             self.service_items.remove(self.service_items[item])
             self.service_items.insert(0, temp)
@@ -1378,6 +1418,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         item, child = self.find_service_item()
         if item > 0:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Move item up'))
             temp = self.service_items[item]
             self.service_items.remove(self.service_items[item])
             self.service_items.insert(item - 1, temp)
@@ -1390,6 +1431,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         item, child = self.find_service_item()
         if item < len(self.service_items) and item != -1:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Move item down'))
             temp = self.service_items[item]
             self.service_items.remove(self.service_items[item])
             self.service_items.insert(item + 1, temp)
@@ -1402,6 +1444,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         item, child = self.find_service_item()
         if item < len(self.service_items) and item != -1:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Move item to bottom'))
             temp = self.service_items[item]
             self.service_items.remove(self.service_items[item])
             self.service_items.insert(len(self.service_items), temp)
@@ -1708,6 +1751,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         item = self.find_service_item()[0]
         if item != -1:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Delete item "{title}"').format(
+                title=self.service_items[item]['service_item'].title))
             self.service_items.remove(self.service_items[item])
             self.repaint_service_list(item - 1, -1)
             self.set_modified()
@@ -1818,6 +1863,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                                                    translate('OpenLP.ServiceManager', 'Title:'),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, self.tr(title))
         if ok:
+            self.push_undo(translate('OpenLP.ServiceManager', 'Rename item'))
             self.service_items[item]['service_item'].title = title
             self.repaint_service_list(item, -1)
             self.set_modified()
@@ -1890,6 +1936,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                     end_pos = get_parent_item_data(item) - 1
                 service_item = self.service_items[start_pos]
                 if start_pos != end_pos:
+                    self.push_undo(translate('OpenLP.ServiceManager', 'Move item'))
                     self.service_items.remove(service_item)
                     self.service_items.insert(end_pos, service_item)
                     self.repaint_service_list(end_pos, child)
