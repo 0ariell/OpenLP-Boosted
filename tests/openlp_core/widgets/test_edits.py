@@ -56,7 +56,7 @@ else:
 
 
 @pytest.fixture()
-@patch('openlp.core.ui.icons.is_ui_theme_dark')
+@patch('openlp.core.ui.icons.get_icon_color', return_value=None)
 def search_edit(mock_is_dark: MagicMock, mock_settings: MagicMock) -> SearchEdit:
     main_window = QtWidgets.QMainWindow()
     Registry().register('main_window', main_window)

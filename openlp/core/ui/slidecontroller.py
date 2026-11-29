@@ -42,6 +42,7 @@ from openlp.core.lib.theme import BackgroundType
 from openlp.core.lib.ui import create_action
 from openlp.core.state import State
 from openlp.core.ui import DisplayControllerType, HideMode
+from openlp.core.ui.boosted import repolish
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.media import MediaPlayItem, media_empty_song
 from openlp.core.widgets.layouts import AspectRatioLayout
@@ -204,31 +205,39 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.panel_layout = QtWidgets.QVBoxLayout(self.panel)
         self.panel_layout.setSpacing(0)
         self.panel_layout.setContentsMargins(0, 0, 0, 0)
-        # Type label at the top of the slide controller with icon
-        self.top_label_horizontal = QtWidgets.QHBoxLayout()
-        self.panel_layout.addLayout(self.top_label_horizontal)
+        # Header at the top of the slide controller: a mode badge, the title of the current item and a status
+        self.controller_header = QtWidgets.QWidget(self.panel)
+        self.controller_header.setObjectName('controller_header')
+        self.top_label_horizontal = QtWidgets.QHBoxLayout(self.controller_header)
+        self.top_label_horizontal.setContentsMargins(8, 6, 8, 6)
+        self.top_label_horizontal.setSpacing(6)
+        self.panel_layout.addWidget(self.controller_header)
         if self.is_live:
             icon = UiIcons().live
         else:
             icon = UiIcons().preview
-        pixmap = icon.pixmap(QtCore.QSize(28, 28))
+        pixmap = icon.pixmap(QtCore.QSize(20, 20))
         self.top_icon = QtWidgets.QLabel()
         self.top_icon.setPixmap(pixmap)
-        self.top_icon.setStyleSheet("padding: 0px 0px 0px 25px;")
         self.top_icon.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.type_label = QtWidgets.QLabel(self.panel)
-        self.type_label.setStyleSheet('padding: 0px 2px 0px 2px; font-weight: bold;')
+        self.type_label.setObjectName('controller_badge')
         if self.is_live:
-            self.type_label.setText(UiStrings().Live)
+            self.type_label.setText(UiStrings().Live.upper())
         else:
-            self.type_label.setText(UiStrings().Preview)
+            self.type_label.setText(UiStrings().Preview.upper())
         # Info label for the title of the current item, at the top of the slide controller
         self.info_label = InfoLabel(self.panel)
-        self.info_label.setStyleSheet('font-style: italic;')
+        self.info_label.setObjectName('controller_title')
         self.info_label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
+        # Status label, used by the live controller to make it obvious when the screen is hidden
+        self.status_label = QtWidgets.QLabel(self.panel)
+        self.status_label.setObjectName('controller_status')
+        self.status_label.setVisible(False)
         self.top_label_horizontal.addWidget(self.top_icon)
         self.top_label_horizontal.addWidget(self.type_label)
         self.top_label_horizontal.addWidget(self.info_label, stretch=1)
+        self.top_label_horizontal.addWidget(self.status_label)
         # Splitter
         self.splitter = QtWidgets.QSplitter(self.panel)
         self.splitter.setOrientation(QtCore.Qt.Orientation.Vertical)
@@ -326,6 +335,9 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             self.desktop_screen_button.setObjectName('desktop_screen_button')
             self.toolbar.add_toolbar_widget(self.desktop_screen_button)
             self.desktop_screen_button.setDefaultAction(self.desktop_screen)
+            for button in (self.show_screen_button, self.theme_screen_button, self.blank_screen_button,
+                           self.desktop_screen_button):
+                button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
             self.toolbar.add_toolbar_action('loop_separator', separator=True)
             # Play Slides Menu
             self.play_slides_menu = QtWidgets.QToolButton(self.toolbar)
@@ -358,12 +370,19 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             self.receive_spin_delay()
             self.toolbar.add_toolbar_widget(self.delay_spin_box)
         else:
-            self.toolbar.add_toolbar_action('goLive', icon=UiIcons().live,
-                                            tooltip=translate('OpenLP.SlideController', 'Move to live.'),
-                                            triggers=self.on_go_live)
+            go_live_action = self.toolbar.add_toolbar_action('goLive', icon=UiIcons().live,
+                                                             text=translate('OpenLP.SlideController', 'Go Live'),
+                                                             tooltip=translate('OpenLP.SlideController',
+                                                                               'Move to live.'),
+                                                             triggers=self.on_go_live)
             self.toolbar.add_toolbar_action('addToService', icon=UiIcons().add,
+                                            text=translate('OpenLP.SlideController', 'Add to Service'),
                                             tooltip=translate('OpenLP.SlideController', 'Add to Service.'),
                                             triggers=self.on_preview_add_to_service)
+            self._style_text_buttons(['goLive', 'addToService'])
+            go_live_button = self.toolbar.widgetForAction(go_live_action)
+            if go_live_button:
+                go_live_button.setObjectName('go_live_button')
             self.toolbar.addSeparator()
             self.toolbar.add_toolbar_action('editSong', icon=UiIcons().edit,
                                             tooltip=translate('OpenLP.SlideController',
@@ -402,6 +421,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.preview_display = DisplayWindow(self, window_title='Live' if self.is_live else 'Preview')
         self.slide_layout.addWidget(self.preview_display)
         self.slide_layout.resize.connect(self.on_preview_resize)
+        self.update_header_mode()
         # Actual preview screen
         if self.is_live:
             self.current_shortcut = ''
@@ -904,7 +924,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                 self._set_theme(self.service_item)
         else:
             self._set_theme(self.service_item)
-        self.info_label.setText("–  " + self.service_item.title)
+        self.info_label.setText(self.service_item.title)
         self.slide_list = {}
         # if the old item was text or images (ie doesn't provide its own display) and the new item provides its own
         # display then clear out the old item so that it doesn't flash momentarily when next showing text/image
@@ -1143,9 +1163,50 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                 Registry().execute('live_display_hide', hide_mode)
             else:
                 Registry().execute('live_display_show')
+        self.update_header_mode()
         self.update_preview()
         # Update loop state
         self.on_toggle_loop()
+
+    def update_header_mode(self):
+        """
+        Update the header badge, status text and preview frame so that the operator can see at a glance whether the
+        audience is seeing the live slide or whether the screen is hidden.
+        """
+        header = getattr(self, 'controller_header', None)
+        if not isinstance(header, QtWidgets.QWidget):
+            return
+        if not self.is_live:
+            mode = 'preview'
+            status = ''
+        elif self._current_hide_mode is None:
+            mode = 'live'
+            status = ''
+        else:
+            mode = 'hidden'
+            status = {
+                HideMode.Blank: translate('OpenLP.SlideController', 'Screen is black'),
+                HideMode.Theme: translate('OpenLP.SlideController', 'Showing theme only'),
+                HideMode.Screen: translate('OpenLP.SlideController', 'Showing desktop'),
+            }.get(self._current_hide_mode, '')
+        for widget in (header, self.type_label, self.preview_frame):
+            widget.setProperty('mode', mode)
+            repolish(widget)
+        if self.is_live:
+            self.type_label.setText((UiStrings().Live if mode == 'live' else
+                                     translate('OpenLP.SlideController', 'Hidden')).upper())
+        self.status_label.setText(status)
+        self.status_label.setVisible(bool(status))
+
+    def _style_text_buttons(self, action_names):
+        """
+        Show the text next to the icon for the given toolbar actions, so the most important actions are self-explanatory
+        """
+        for name in action_names:
+            action = self.toolbar.actions_map.get(name)
+            button = self.toolbar.widgetForAction(action) if action else None
+            if button:
+                button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
 
     def on_slide_selected(self):
         """

@@ -27,6 +27,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 
 from openlp.core.common.platform import is_macosx, is_win
 from openlp.core.common.registry import Registry
+from openlp.core.ui.boosted import apply_boosted_theme, build_stylesheet, get_tokens
 
 try:
     import qdarkstyle
@@ -85,6 +86,9 @@ class UiThemes(Enum):
     DefaultLight = 'light:default'
     DefaultDark = 'dark:default'
     QDarkStyle = 'dark:qdarkstyle'
+    BoostedDark = 'dark:boosted'
+    BoostedLight = 'light:boosted'
+    BoostedAutomatic = 'auto:boosted'
 
 
 def is_ui_theme_dark():
@@ -92,6 +96,9 @@ def is_ui_theme_dark():
 
     if ui_theme_name is None or ui_theme_name == UiThemes.Automatic:
         return is_system_darkmode()
+    elif ui_theme_name == UiThemes.BoostedAutomatic:
+        # A projection booth is usually dark: default to dark unless the system explicitly says otherwise
+        return is_system_darkmode() if (is_win() or is_macosx()) else True
     else:
         return ui_theme_name.value.startswith('dark:')
 
@@ -167,11 +174,40 @@ def is_macosx_darkmode():
         return False
 
 
+def is_boosted_theme():
+    """
+    Is one of the Boosted interface themes selected?
+    """
+    return is_ui_theme(UiThemes.BoostedDark) or is_ui_theme(UiThemes.BoostedLight) or \
+        is_ui_theme(UiThemes.BoostedAutomatic)
+
+
+def get_icon_color():
+    """
+    Return the colour that should be used for monochrome icons, or None to use the qtawesome default.
+    """
+    if is_boosted_theme():
+        return get_tokens(is_ui_theme_dark()).icon
+    return 'white' if is_ui_theme_dark() else None
+
+
+def get_selected_icon_color():
+    """
+    Return the colour for icons on checked/selected buttons, or None to use the palette's highlighted text colour.
+    """
+    if is_boosted_theme():
+        # Boosted uses soft, translucent backgrounds for checked buttons, so the normal text colour reads best
+        return get_tokens(is_ui_theme_dark()).text
+    return None
+
+
 def set_default_theme(app):
     """
     Setup theme
     """
-    if is_ui_theme(UiThemes.DefaultDark) or (is_ui_theme(UiThemes.Automatic) and is_ui_theme_dark()):
+    if is_boosted_theme():
+        apply_boosted_theme(app, is_ui_theme_dark())
+    elif is_ui_theme(UiThemes.DefaultDark) or (is_ui_theme(UiThemes.Automatic) and is_ui_theme_dark()):
         set_default_darkmode(app)
     elif is_ui_theme(UiThemes.DefaultLight):
         set_default_lightmode(app)
@@ -239,6 +275,8 @@ def get_application_stylesheet():
     :return str: The correct stylesheet as a string
     """
     stylesheet = ''
+    if is_boosted_theme():
+        return build_stylesheet(get_tokens(is_ui_theme_dark()))
     if is_ui_theme(UiThemes.QDarkStyle):
         stylesheet = qdarkstyle.load_stylesheet_pyqt()
     else:
@@ -262,6 +300,8 @@ def get_library_stylesheet():
 
     :return str: The correct stylesheet as a string
     """
+    if is_boosted_theme():
+        return ''
     if not is_ui_theme(UiThemes.QDarkStyle):
         return MEDIA_MANAGER_STYLE
     else:

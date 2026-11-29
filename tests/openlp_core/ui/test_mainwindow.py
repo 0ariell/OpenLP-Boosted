@@ -747,7 +747,7 @@ def test_load_settings_view_mode_preview(mocked_view_mode, main_window, settings
 
     # THEN:
     # The default mode should have been called.
-    mocked_view_mode.assert_called_with(True, True, True, False, True, True)
+    mocked_view_mode.assert_called_with(True, True, True, False, True, False)
 
 
 @patch('openlp.core.ui.mainwindow.MainWindow.set_view_mode')
@@ -770,7 +770,7 @@ def test_load_settings_view_mode_live(mocked_view_mode, main_window, settings):
 
     # THEN:
     # The default mode should have been called.
-    mocked_view_mode.assert_called_with(True, True, True, True, False, True)
+    mocked_view_mode.assert_called_with(True, True, True, True, False, False)
 
 
 @patch('openlp.core.ui.mainwindow.QtCore.QTimer.singleShot')

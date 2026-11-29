@@ -120,7 +120,7 @@ def upgrade_dark_theme_to_ui_theme(value):
     :param bool value: The old use_dark_style setting
     :returns UiThemes: New UiThemes value
     """
-    return UiThemes.QDarkStyle if value else UiThemes.Automatic
+    return UiThemes.QDarkStyle if value else UiThemes.BoostedAutomatic
 
 
 def upgrade_add_first_songbook_slide_config(value):
@@ -289,7 +289,7 @@ class Settings(QtCore.QSettings):
         'advanced/x11 bypass wm': X11_BYPASS_DEFAULT,
         'advanced/prefer windowed screen capture': False,
         'advanced/search as type': True,
-        'advanced/ui_theme_name': UiThemes.Automatic,
+        'advanced/ui_theme_name': UiThemes.BoostedAutomatic,
         'advanced/delete service item confirmation': False,
         'advanced/hidpi mode': HiDPIMode.Default,
         'alerts/font face': QtGui.QFont().family(),
@@ -503,7 +503,7 @@ class Settings(QtCore.QSettings):
         'user interface/preview splitter geometry': QtCore.QByteArray(),
         'user interface/theme manager view mode': 0,
         'user interface/show library': True,
-        'user interface/show projectors': True,
+        'user interface/show projectors': False,
         'user interface/show service': True,
         'user interface/show themes': True,
         'projector/show after wizard': False,
@@ -749,6 +749,7 @@ class Settings(QtCore.QSettings):
             'shortcuts/songExportItem': [],
             'shortcuts/songUsageStatus': [QtGui.QKeySequence(QtCore.Qt.Key.Key_F4)],
             'shortcuts/searchShortcut': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Find)],
+            'shortcuts/quickSearchItem': [QtGui.QKeySequence(QtCore.Qt.Modifier.CTRL | QtCore.Qt.Key.Key_K)],
             'shortcuts/settingsShortcutsItem': [],
             'shortcuts/settingsImportItem': [],
             'shortcuts/settingsPluginListItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Alt + QtCore.Qt.Key.Key_F7)],

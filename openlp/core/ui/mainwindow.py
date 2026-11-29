@@ -55,6 +55,7 @@ from openlp.core.ui.formattingtagform import FormattingTagForm
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.pluginform import PluginForm
 from openlp.core.ui.printserviceform import PrintServiceForm
+from openlp.core.ui.quicksearch import QuickSearchDialog
 from openlp.core.ui.servicemanager import ServiceManager
 from openlp.core.ui.settingsform import SettingsForm
 from openlp.core.ui.shortcutlistform import ShortcutListForm
@@ -307,6 +308,9 @@ class Ui_MainWindow(object):
                                                     'searchShortcut', can_shortcuts=True,
                                                     category=translate('OpenLP.MainWindow', 'General'),
                                                     triggers=self.on_search_shortcut_triggered)
+        self.quick_search_item = create_action(main_window, 'quickSearchItem', icon=UiIcons().search,
+                                               can_shortcuts=True, category=UiStrings().Tools,
+                                               triggers=self.on_quick_search_triggered)
         '''
         Leave until the import projector options are finished
         add_actions(self.file_import_menu, (self.settings_import_item, self.import_theme_item,
@@ -335,6 +339,7 @@ class Ui_MainWindow(object):
             self.formatting_tag_item.setMenuRole(QtGui.QAction.MenuRole.NoRole)
         add_actions(self.settings_menu, (self.settings_plugin_list_item, self.settings_language_menu.menuAction(),
                     None, self.formatting_tag_item, self.settings_shortcuts_item, self.settings_configure_item))
+        add_actions(self.tools_menu, (self.quick_search_item, None))
         add_actions(self.tools_menu, (self.tools_add_tool_item, None))
         add_actions(self.tools_menu, (self.tools_open_data_folder, None))
         add_actions(self.tools_menu, (self.tools_first_time_wizard, None))
@@ -342,7 +347,14 @@ class Ui_MainWindow(object):
         add_actions(self.help_menu, (self.user_manual_item, None, self.web_site_item, self.about_item))
         add_actions(self.menu_bar, (self.file_menu.menuAction(), self.view_menu.menuAction(),
                     self.tools_menu.menuAction(), self.settings_menu.menuAction(), self.help_menu.menuAction()))
-        add_actions(self, [self.search_shortcut_action])
+        add_actions(self, [self.search_shortcut_action, self.quick_search_item])
+        # A visible button for the quick search, so that the feature can be discovered without knowing the shortcut
+        self.quick_search_button = QtWidgets.QToolButton(self.menu_bar)
+        self.quick_search_button.setObjectName('quick_search_button')
+        self.quick_search_button.setIcon(UiIcons().search)
+        self.quick_search_button.clicked.connect(self.on_quick_search_triggered)
+        self.quick_search_button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.menu_bar.setCornerWidget(self.quick_search_button, QtCore.Qt.Corner.TopRightCorner)
         # Initialise the translation
         self.retranslate_ui(main_window)
         self.media_tool_box.setCurrentIndex(0)
@@ -440,6 +452,12 @@ class Ui_MainWindow(object):
         self.search_shortcut_action.setToolTip(
             translate('OpenLP.MainWindow', 'Jump to the search box of the current active plugin.'))
         self.web_site_item.setText(translate('OpenLP.MainWindow', '&Web Site'))
+        self.quick_search_item.setText(translate('OpenLP.MainWindow', '&Quick Search'))
+        self.quick_search_item.setToolTip(
+            translate('OpenLP.MainWindow', 'Search songs, Bibles, slides and media from anywhere (Ctrl+K).'))
+        self.quick_search_button.setText(translate('OpenLP.MainWindow', 'Quick Search'))
+        self.quick_search_button.setToolTip(
+            translate('OpenLP.MainWindow', 'Search songs, Bibles, slides and media from anywhere (Ctrl+K).'))
         for item in self.language_group.actions():
             item.setText(item.objectName())
             item.setStatusTip(translate('OpenLP.MainWindow',
@@ -602,6 +620,14 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             saved_plugin_id = self.settings.value('advanced/current media plugin')
             if saved_plugin_id != -1:
                 self.media_tool_box.setCurrentIndex(saved_plugin_id)
+
+    def on_quick_search_triggered(self, checked=None):
+        """
+        Open the global quick search popup.
+        """
+        if getattr(self, 'quick_search_dialog', None) is None:
+            self.quick_search_dialog = QuickSearchDialog(self)
+        self.quick_search_dialog.open_search()
 
     def on_search_shortcut_triggered(self):
         """

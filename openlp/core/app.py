@@ -58,7 +58,8 @@ from openlp.core.ui.firsttimeform import FirstTimeForm
 from openlp.core.ui.firsttimelanguageform import FirstTimeLanguageForm
 from openlp.core.ui.mainwindow import MainWindow
 from openlp.core.ui.splashscreen import SplashScreen
-from openlp.core.ui.style import get_application_stylesheet, set_default_theme, is_ui_theme, is_ui_theme_dark, UiThemes
+from openlp.core.ui.style import get_application_stylesheet, set_default_theme, is_boosted_theme, is_ui_theme, \
+    is_ui_theme_dark, UiThemes
 from openlp.core.version import check_for_update, get_version
 
 
@@ -134,7 +135,11 @@ class OpenLP(QtCore.QObject, LogMixin):
         # Correct stylesheet bugs
         application_stylesheet = get_application_stylesheet()
         if application_stylesheet:
-            self.main_window.setStyleSheet(application_stylesheet)
+            if is_boosted_theme():
+                # The Boosted theme styles every window, including dialogs and wizards
+                app.setStyleSheet(application_stylesheet)
+            else:
+                self.main_window.setStyleSheet(application_stylesheet)
         Registry().execute('bootstrap_initialise')
         State().flush_preconditions()
         Registry().execute('bootstrap_post_set_up')
@@ -509,7 +514,9 @@ def main():
         # This only takes effect when the system style is also set to dark mode.
         # The rest of the UI is configured later via set_windows_darkmode.
         # Note: With QDarkStyle, the title bar will still appear light.
-        if is_ui_theme(UiThemes.DefaultLight) or (is_ui_theme(UiThemes.Automatic) and not is_ui_theme_dark()):
+        is_automatic = is_ui_theme(UiThemes.Automatic) or is_ui_theme(UiThemes.BoostedAutomatic)
+        if is_ui_theme(UiThemes.DefaultLight) or is_ui_theme(UiThemes.BoostedLight) or \
+                (is_automatic and not is_ui_theme_dark()):
             qt_args.extend(['-platform', 'windows:darkmode=0'])
         else:
             qt_args.extend(['-platform', 'windows:darkmode=2'])

@@ -347,13 +347,13 @@ def test_upgrade_dark_theme_to_ui_theme_true():
 
 
 def test_upgrade_dark_theme_to_ui_theme_false():
-    """Test that the upgrade_dark_theme_to_ui_theme function returns UiTheme.Automatic for False"""
+    """Test that the upgrade_dark_theme_to_ui_theme function returns UiTheme.BoostedAutomatic for False"""
     # GIVEN: The upgrade_dark_theme_to_ui_theme function
     # WHEN: upgrade_dark_theme_to_ui_theme is called with False
     result = upgrade_dark_theme_to_ui_theme(False)
 
-    # THEN: UiTheme.QDarkStyle should be returned
-    assert result == UiThemes.Automatic
+    # THEN: UiTheme.BoostedAutomatic should be returned
+    assert result == UiThemes.BoostedAutomatic
 
 
 def test_settings_pyqt5_pyside6_migration_ini():

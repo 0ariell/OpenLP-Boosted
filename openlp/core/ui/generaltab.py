@@ -175,10 +175,8 @@ class GeneralTab(SettingsTab):
         self.ui_theme_style_label = QtWidgets.QLabel(self.ui_group_box)
         self.ui_theme_style_label.setObjectName('theme_style_label')
         self.ui_theme_style_combo_box = QtWidgets.QComboBox(self.ui_group_box)
-        if has_ui_theme(UiThemes.QDarkStyle):
-            self.ui_theme_style_combo_box.addItems(['', '', '', ''])
-        else:
-            self.ui_theme_style_combo_box.addItems(['', '', ''])
+        for ui_theme in GeneralTab.available_ui_themes():
+            self.ui_theme_style_combo_box.addItem('', ui_theme)
         self.ui_theme_style_combo_box.setObjectName('theme_style_combo_box')
         self.ui_layout.addRow(self.ui_theme_style_label)
         self.ui_layout.addRow(self.ui_theme_style_combo_box)
@@ -262,11 +260,17 @@ class GeneralTab(SettingsTab):
                                                              'Alert if New clicked on blank service'))
         self.search_as_type_check_box.setText(translate('SongsPlugin.GeneralTab', 'Enable search as you type'))
         self.ui_theme_style_label.setText(translate('OpenLP.AdvancedTab', 'Interface Theme (needs restart):'))
-        self.ui_theme_style_combo_box.setItemText(0, translate('OpenLP.AdvancedTab', 'Use system theme'))
-        self.ui_theme_style_combo_box.setItemText(1, translate('OpenLP.AdvancedTab', 'Default Light'))
-        self.ui_theme_style_combo_box.setItemText(2, translate('OpenLP.AdvancedTab', 'Default Dark'))
-        if has_ui_theme(UiThemes.QDarkStyle):
-            self.ui_theme_style_combo_box.setItemText(3, translate('OpenLP.AdvancedTab', 'QDarkStyle'))
+        theme_labels = {
+            UiThemes.BoostedAutomatic: translate('OpenLP.AdvancedTab', 'Boosted (automatic)'),
+            UiThemes.BoostedDark: translate('OpenLP.AdvancedTab', 'Boosted Dark'),
+            UiThemes.BoostedLight: translate('OpenLP.AdvancedTab', 'Boosted Light'),
+            UiThemes.Automatic: translate('OpenLP.AdvancedTab', 'Classic: use system theme'),
+            UiThemes.DefaultLight: translate('OpenLP.AdvancedTab', 'Classic Light'),
+            UiThemes.DefaultDark: translate('OpenLP.AdvancedTab', 'Classic Dark'),
+            UiThemes.QDarkStyle: translate('OpenLP.AdvancedTab', 'QDarkStyle'),
+        }
+        for index, ui_theme in enumerate(GeneralTab.available_ui_themes()):
+            self.ui_theme_style_combo_box.setItemText(index, theme_labels[ui_theme])
         self.hide_mouse_check_box.setText(translate('OpenLP.AdvancedTab', 'Hide mouse cursor when over display window'))
 
     def load(self):
@@ -313,45 +317,44 @@ class GeneralTab(SettingsTab):
         self.search_as_type_check_box.setChecked(self.is_search_as_you_type_enabled)
 
     @staticmethod
+    def available_ui_themes():
+        """
+        The interface themes that can be selected, in the order they are shown to the user.
+        """
+        themes = [UiThemes.BoostedAutomatic, UiThemes.BoostedDark, UiThemes.BoostedLight,
+                  UiThemes.Automatic, UiThemes.DefaultLight, UiThemes.DefaultDark]
+        if has_ui_theme(UiThemes.QDarkStyle):
+            themes.append(UiThemes.QDarkStyle)
+        return themes
+
+    @staticmethod
     def get_ui_theme_index(ui_theme):
         """
-        Converts :class:`~openlp.core.ui.dark.UiThemes` item to Interface Theme ComboBox
+        Converts :class:`~openlp.core.ui.style.UiThemes` item to Interface Theme ComboBox index
 
         :param ui_theme UIThemes enum item
         :return ComboBox index
         """
-        if ui_theme == UiThemes.Automatic:
+        themes = GeneralTab.available_ui_themes()
+        if ui_theme == UiThemes.QDarkStyle and ui_theme not in themes:
+            ui_theme = UiThemes.DefaultDark
+        try:
+            return themes.index(ui_theme)
+        except ValueError:
             return 0
-        if ui_theme == UiThemes.DefaultLight:
-            return 1
-        if ui_theme == UiThemes.DefaultDark:
-            return 2
-        if ui_theme == UiThemes.QDarkStyle:
-            return 3 if has_ui_theme(UiThemes.QDarkStyle) else 2
-
-        return 0
 
     @staticmethod
     def get_ui_theme_name(index):
         """
-        Converts "Interface Theme" ComboBox index to :class:`~openlp.core.ui.dark.UiThemes` item
+        Converts "Interface Theme" ComboBox index to :class:`~openlp.core.ui.style.UiThemes` item
 
         :param index "Interface Theme" ComboBox current index
         :return UiThemes enum item
         """
-        if not has_ui_theme(UiThemes.QDarkStyle) and index == 3:
-            index = 2
-
-        if index == 0:
-            return UiThemes.Automatic
-        if index == 1:
-            return UiThemes.DefaultLight
-        if index == 2:
-            return UiThemes.DefaultDark
-        if index == 3:
-            return UiThemes.QDarkStyle
-
-        return UiThemes.Automatic
+        themes = GeneralTab.available_ui_themes()
+        if 0 <= index < len(themes):
+            return themes[index]
+        return UiThemes.BoostedAutomatic
 
     def save(self):
         """

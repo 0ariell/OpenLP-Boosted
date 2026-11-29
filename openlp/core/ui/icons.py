@@ -30,7 +30,7 @@ from openlp.core.common import Singleton
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.registry import Registry
 from openlp.core.lib import build_icon
-from openlp.core.ui.style import is_ui_theme_dark
+from openlp.core.ui.style import get_icon_color, get_selected_icon_color
 
 
 log = logging.getLogger(__name__)
@@ -185,7 +185,7 @@ class UiIcons(metaclass=Singleton):
         """
         Load the list of icons to be processed
         """
-        is_dark = is_ui_theme_dark()
+        icon_color = get_icon_color()
         for key in icon_list:
             try:
                 icon = icon_list[key]['icon']
@@ -193,8 +193,8 @@ class UiIcons(metaclass=Singleton):
                     attr = icon_list[key]['attr']
                     setattr(self, key, qta.icon(icon, color=attr))
                 except KeyError:
-                    if is_dark:
-                        setattr(self, key, qta.icon(icon, color='white'))
+                    if icon_color:
+                        setattr(self, key, qta.icon(icon, color=icon_color))
                     else:
                         setattr(self, key, qta.icon(icon))
                 except Exception:
@@ -213,9 +213,9 @@ class UiIcons(metaclass=Singleton):
         if icon_name not in self._icon_list:
             raise KeyError("Icon '{icon}' is not defined.".format(icon=icon_name))
         icon = self._icon_list[icon_name]['icon']
-        is_dark = is_ui_theme_dark()
-        if is_dark:
-            args = {"color": "white", **kwargs}
+        icon_color = get_icon_color()
+        if icon_color:
+            args = {"color": icon_color, **kwargs}
         else:
             args = kwargs
         return qta.icon(icon, **args)
@@ -224,8 +224,10 @@ class UiIcons(metaclass=Singleton):
         """
         Returns an icon that honors the Qt's Pallete HighlightText color when host button is selected.
         """
-        qtApp = Registry().get('application-qt')
-        color = qtApp.palette().highlightedText().color()
+        color = get_selected_icon_color()
+        if color is None:
+            qtApp = Registry().get('application-qt')
+            color = qtApp.palette().highlightedText().color()
         icon = self.get_icon_variant(icon_name, color_on=color, color_off_active=self._default_icon_colors['color'])
         return icon
 
