@@ -52,6 +52,7 @@ from openlp.plugins.songs.lib.db import Author, AuthorType, SongBook, MediaFile,
 from openlp.plugins.songs.lib.mediaitem import MediaManagerItem
 from openlp.plugins.songs.lib.openlyricsxml import SongXML
 from openlp.plugins.songs.lib.ui import SongStrings, show_key_warning
+from openlp.plugins.songs.lib.verseorderchips import VerseOrderChips
 
 
 log = logging.getLogger(__name__)
@@ -93,6 +94,8 @@ class EditSongForm(QtWidgets.QDialog, RegistryProperties):
         self.verse_delete_button.clicked.connect(self.on_verse_delete_button_clicked)
         self.verse_list_widget.itemClicked.connect(self.on_verse_list_view_clicked)
         self.verse_order_edit.textEdited.connect(self.on_verse_order_text_changed)
+        self.verse_order_edit.textChanged.connect(self.verse_order_chips.set_order)
+        self.verse_order_chips.order_changed.connect(self.on_verse_order_chips_changed)
         self.theme_add_button.clicked.connect(self.theme_manager.on_add_theme)
         self.maintenance_button.clicked.connect(self.on_maintenance_button_clicked)
         self.from_file_button.clicked.connect(self.on_audio_add_from_file_button_clicked)
@@ -168,6 +171,9 @@ class EditSongForm(QtWidgets.QDialog, RegistryProperties):
         self.verse_order_edit.setObjectName('verse_order_edit')
         self.verse_order_label.setBuddy(self.verse_order_edit)
         self.lyrics_tab_layout.addWidget(self.verse_order_edit, 3, 1, 1, 2)
+        # The same order as chips: drag to reorder, double click to remove, add from a menu
+        self.verse_order_chips = VerseOrderChips(self.lyrics_tab)
+        self.lyrics_tab_layout.addWidget(self.verse_order_chips, 4, 1, 1, 2)
         self.verse_buttons_layout = QtWidgets.QVBoxLayout()
         self.verse_buttons_layout.setObjectName('verse_buttons_layout')
         self.verse_add_button = QtWidgets.QPushButton(self.lyrics_tab)
@@ -914,6 +920,7 @@ class EditSongForm(QtWidgets.QDialog, RegistryProperties):
             row_def = '{tag}{verse}'.format(tag=verse_tag, verse=verse_def[1:])
             row_label.append(row_def)
         self.verse_list_widget.setVerticalHeaderLabels(row_label)
+        self.verse_order_chips.set_available(row_label)
         self.verse_list_widget.resizeRowsToContents()
         self.verse_list_widget.repaint()
 
@@ -1206,6 +1213,13 @@ class EditSongForm(QtWidgets.QDialog, RegistryProperties):
         if not self.verse_list_widget.selectedItems():
             self.verse_edit_button.setEnabled(False)
             self.verse_delete_button.setEnabled(False)
+
+    def on_verse_order_chips_changed(self, order: str):
+        """
+        The chips were reordered or changed: update the verse order field and check it.
+        """
+        self.verse_order_edit.setText(order)
+        self.on_verse_order_text_changed(order)
 
     def on_verse_order_text_changed(self, text: str):
         """

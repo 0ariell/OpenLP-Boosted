@@ -31,6 +31,7 @@ from openlp.core.common.mixins import RegistryProperties
 from openlp.core.common.platform import is_win
 from openlp.core.common.registry import Registry
 from openlp.core.lib.serviceitem import ItemCapabilities, ServiceItem
+from openlp.core.ui.boosted import SECTION_COLOURS, section_colour  # noqa: F401 - used by other modules too
 from openlp.core.widgets.emptystate import EmptyStateMixin
 from openlp.core.widgets.layouts import AspectRatioLayout
 
@@ -72,11 +73,6 @@ def remove_url_prefix(filename):
     return filename.replace('file://', '')
 
 
-# Colours of the song sections, by the first letter of the (translated) tag: verse, chorus, bridge, pre-chorus...
-SECTION_COLOURS = {'V': '#4c8dff', 'C': '#f5a524', 'B': '#2fbf71', 'P': '#b07cff', 'I': '#22b8cf', 'E': '#f06595'}
-OTHER_SECTION_COLOURS = ['#22b8cf', '#f06595', '#94d82d', '#ff922b']
-
-
 SECTION_COLOUR_ROLE = QtCore.Qt.ItemDataRole.UserRole + 10
 
 
@@ -94,17 +90,6 @@ class SectionColourDelegate(QtWidgets.QStyledItemDelegate):
         option.rect.setLeft(option.rect.left() + 8)
         super().paint(painter, option, index)
         painter.fillRect(bar, QtGui.QColor(colour))
-
-
-def section_colour(letter):
-    """
-    The colour for a section label, from its first letter. Letters not in :data:`SECTION_COLOURS` (other languages)
-    still get a stable colour.
-    """
-    if not letter or not letter.isalpha():
-        return None
-    letter = letter.upper()
-    return SECTION_COLOURS.get(letter, OTHER_SECTION_COLOURS[ord(letter) % len(OTHER_SECTION_COLOURS)])
 
 
 class ListPreviewWidget(EmptyStateMixin, QtWidgets.QTableWidget, RegistryProperties):

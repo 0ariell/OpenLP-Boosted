@@ -206,3 +206,14 @@ def test_validate_song_one_audio(edit_song_form_with_ui: EditSongForm):
 
     # THEN: It should be valid
     assert song_valid is True
+
+
+def test_verse_order_chips_follow_the_text_field(edit_song_form_with_ui):
+    """Typing a verse order shows it as chips, and changing the chips updates the field"""
+    form = edit_song_form_with_ui
+    form.verse_order_edit.setText('V1 C1 V2')
+    assert form.verse_order_chips.order() == 'V1 C1 V2'
+
+    form.on_verse_order_chips_changed('C1 V1')
+
+    assert form.verse_order_edit.text() == 'C1 V1'

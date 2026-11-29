@@ -782,6 +782,20 @@ QLabel#onboarding_step[done="true"] {{
     color: {t.success};
 }}
 
+/* ---------- Verse order chips ---------- */
+QListWidget#verse_order_chip_list {{
+    padding: 2px;
+}}
+QListWidget#verse_order_chip_list::item {{
+    background: {t.surface_raised};
+    border: 1px solid {t.border_strong};
+    border-radius: 6px;
+}}
+QListWidget#verse_order_chip_list::item:selected {{
+    border-color: {t.accent};
+    background: {t.accent_soft};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};
@@ -885,3 +899,19 @@ def repolish(widget):
     style.unpolish(widget)
     style.polish(widget)
     widget.update()
+
+
+# Colours of the song sections, by the first letter of the (translated) tag: verse, chorus, bridge, pre-chorus...
+SECTION_COLOURS = {'V': '#4c8dff', 'C': '#f5a524', 'B': '#2fbf71', 'P': '#b07cff', 'I': '#22b8cf', 'E': '#f06595'}
+OTHER_SECTION_COLOURS = ['#22b8cf', '#f06595', '#94d82d', '#ff922b']
+
+
+def section_colour(letter):
+    """
+    The colour for a section label, from its first letter. Letters not in :data:`SECTION_COLOURS` (other languages)
+    still get a stable colour.
+    """
+    if not letter or not letter.isalpha():
+        return None
+    letter = letter.upper()
+    return SECTION_COLOURS.get(letter, OTHER_SECTION_COLOURS[ord(letter) % len(OTHER_SECTION_COLOURS)])
