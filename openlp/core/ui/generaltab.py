@@ -132,6 +132,9 @@ class GeneralTab(SettingsTab):
         self.hide_mouse_check_box = QtWidgets.QCheckBox(self.ui_group_box)
         self.hide_mouse_check_box.setObjectName('hide_mouse_check_box')
         self.ui_layout.addRow(self.hide_mouse_check_box)
+        self.large_controls_check_box = QtWidgets.QCheckBox(self.ui_group_box)
+        self.large_controls_check_box.setObjectName('large_controls_check_box')
+        self.ui_layout.addRow(self.large_controls_check_box)
         self.double_click_live_check_box = QtWidgets.QCheckBox(self.ui_group_box)
         self.double_click_live_check_box.setObjectName('double_click_live_check_box')
         self.ui_layout.addRow(self.double_click_live_check_box)
@@ -273,6 +276,8 @@ class GeneralTab(SettingsTab):
         for index, ui_theme in enumerate(GeneralTab.available_ui_themes()):
             self.ui_theme_style_combo_box.setItemText(index, theme_labels[ui_theme])
         self.hide_mouse_check_box.setText(translate('OpenLP.AdvancedTab', 'Hide mouse cursor when over display window'))
+        self.large_controls_check_box.setText(translate('OpenLP.GeneralTab',
+                                                        'Large buttons (touch screens; needs restart)'))
 
     def load(self):
         """
@@ -314,6 +319,7 @@ class GeneralTab(SettingsTab):
         self.slide_no_in_footer_checkbox.setChecked(self.settings.value('advanced/slide numbers in footer'))
         self.new_service_message_check_box.setChecked(self.settings.value('advanced/new service message'))
         self.hide_mouse_check_box.setChecked(self.settings.value('advanced/hide mouse'))
+        self.large_controls_check_box.setChecked(self.settings.value('advanced/large controls'))
         self.is_search_as_you_type_enabled = self.settings.value('advanced/search as type')
         self.search_as_type_check_box.setChecked(self.is_search_as_you_type_enabled)
 
@@ -386,6 +392,7 @@ class GeneralTab(SettingsTab):
         self.settings.setValue('advanced/enable exit confirmation', self.enable_auto_close_check_box.isChecked())
         self.settings.setValue('advanced/new service message', self.new_service_message_check_box.isChecked())
         self.settings.setValue('advanced/hide mouse', self.hide_mouse_check_box.isChecked())
+        self.settings.setValue('advanced/large controls', self.large_controls_check_box.isChecked())
         self.settings.setValue('advanced/search as type', self.is_search_as_you_type_enabled)
         theme_name = GeneralTab.get_ui_theme_name(self.ui_theme_style_combo_box.currentIndex())
         self.settings.setValue('advanced/ui_theme_name', theme_name)

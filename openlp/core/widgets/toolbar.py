@@ -46,6 +46,12 @@ class OpenLPToolbar(QtWidgets.QToolBar):
         super().__init__(parent)
         # useful to be able to reuse button icons...
         self.setIconSize(QtCore.QSize(20, 20))
+        try:
+            if Registry().get('settings').value('advanced/large controls'):
+                # Bigger buttons for touch screens and for operators who need them
+                self.setIconSize(QtCore.QSize(28, 28))
+        except (KeyError, AttributeError):
+            pass
         self.actions_map: dict[str, QtGui.QAction] = {}
         log.debug('Init done for %s' % parent.__class__.__name__)
 

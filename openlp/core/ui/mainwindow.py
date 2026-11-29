@@ -233,6 +233,8 @@ class Ui_MainWindow(object):
                                                 triggers=self.set_preview_panel_visibility)
         self.view_live_panel = create_action(main_window, 'viewLivePanel', can_shortcuts=True, checked=live_visible,
                                              category=UiStrings().View, triggers=self.set_live_panel_visibility)
+        self.reset_layout_item = create_action(main_window, 'resetLayoutItem', can_shortcuts=True,
+                                               category=UiStrings().View, triggers=self.on_reset_layout)
         self.lock_panel = create_action(main_window, 'lockPanel', can_shortcuts=True, checked=panel_locked,
                                         category=UiStrings().View, triggers=self.set_lock_panel)
         action_list.add_category(UiStrings().ViewMode, CategoryOrder.standard_menu)
@@ -331,7 +333,8 @@ class Ui_MainWindow(object):
         add_actions(self.view_mode_menu, (self.mode_default_item, self.mode_setup_item, self.mode_live_item))
         add_actions(self.view_menu, (self.view_mode_menu.menuAction(), None, self.view_media_manager_item,
                     self.view_projector_manager_item, self.view_service_manager_item, self.view_theme_manager_item,
-                    None, self.view_preview_panel, self.view_live_panel, None, self.lock_panel))
+                    None, self.view_preview_panel, self.view_live_panel, None, self.lock_panel,
+                    self.reset_layout_item))
         # i18n add Language Actions
         add_actions(self.settings_language_menu, (self.auto_language_item, None))
         add_actions(self.settings_language_menu, self.language_group.actions())
@@ -443,6 +446,9 @@ class Ui_MainWindow(object):
             translate('OpenLP.MainWindow', 'Toggle visibility of the Preview.'))
         self.view_live_panel.setText(translate('OpenLP.MainWindow', 'Li&ve'))
         self.view_live_panel.setToolTip(translate('OpenLP.MainWindow', 'Hide or show Live'))
+        self.reset_layout_item.setText(translate('OpenLP.MainWindow', '&Reset layout'))
+        self.reset_layout_item.setStatusTip(translate('OpenLP.MainWindow',
+                                                      'Put all the panels back in their original place.'))
         self.lock_panel.setText(translate('OpenLP.MainWindow', 'L&ock visibility of the panels'))
         self.lock_panel.setStatusTip(translate('OpenLP.MainWindow', 'Lock visibility of the panels.'))
         self.view_live_panel.setStatusTip(translate('OpenLP.MainWindow', 'Toggle visibility of the Live.'))
@@ -1346,6 +1352,9 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.settings.remove('custom slide')
         self.settings.remove('service')
         self.recent_files = self.settings.value('core/recent files')
+        # Remember the layout OpenLP starts with, so that "Reset layout" can bring it back
+        self._default_window_state = self.saveState()
+        self._default_control_splitter_state = self.control_splitter.saveState()
         self.move(self.settings.value('user interface/main window position'))
         self.restoreGeometry(self.settings.value('user interface/main window geometry'))
         self.restoreState(self.settings.value('user interface/main window state'))
@@ -1357,6 +1366,20 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         # This needs to be called after restoreState(), because saveState() also saves the "Collapsible" property
         # which was True (by default) < OpenLP 2.1.
         self.control_splitter.setChildrenCollapsible(False)
+
+    def on_reset_layout(self, checked=None):
+        """
+        Put all the panels back where they are when OpenLP is first installed.
+        """
+        if getattr(self, '_default_window_state', None) is not None:
+            self.restoreState(self._default_window_state)
+        if getattr(self, '_default_control_splitter_state', None) is not None:
+            self.control_splitter.restoreState(self._default_control_splitter_state)
+        self.set_lock_panel(False)
+        self.lock_panel.setChecked(False)
+        self.set_view_mode(True, True, True, True, True, False, 'default')
+        self.mode_default_item.setChecked(True)
+        self.settings.setValue('user interface/is preset layout', True)
 
     def _window_position_is_valid(self, position: QtCore.QPoint, geometry: QtCore.QRect):
         """

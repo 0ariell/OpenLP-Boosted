@@ -1027,3 +1027,25 @@ def test_layout_presets_have_shortcuts(settings):
     assert [s.toString() for s in settings.value('shortcuts/modeDefaultItem')] == ['Ctrl+1']
     assert [s.toString() for s in settings.value('shortcuts/modeSetupItem')] == ['Ctrl+2']
     assert [s.toString() for s in settings.value('shortcuts/modeLiveItem')] == ['Ctrl+3']
+
+
+def test_reset_layout_restores_default_state(main_window, settings):
+    """Reset layout restores the starting dock layout and shows every panel"""
+    main_window.restoreState = MagicMock()
+    main_window.control_splitter = MagicMock()
+    main_window.set_view_mode = MagicMock()
+    main_window._default_window_state = QtCore.QByteArray(b'state')
+    main_window._default_control_splitter_state = QtCore.QByteArray(b'splitter')
+
+    main_window.on_reset_layout()
+
+    main_window.restoreState.assert_called_once_with(main_window._default_window_state)
+    main_window.control_splitter.restoreState.assert_called_once_with(main_window._default_control_splitter_state)
+    main_window.set_view_mode.assert_called_once_with(True, True, True, True, True, False, 'default')
+
+
+def test_large_controls_make_toolbar_icons_bigger(settings):
+    from openlp.core.widgets.toolbar import OpenLPToolbar
+    assert OpenLPToolbar(None).iconSize().width() == 20
+    settings.setValue('advanced/large controls', True)
+    assert OpenLPToolbar(None).iconSize().width() == 28
