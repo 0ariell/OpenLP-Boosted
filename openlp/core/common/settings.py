@@ -392,6 +392,7 @@ class Settings(QtCore.QSettings):
         'advanced/search as type': True,
         'advanced/ui_theme_name': UiThemes.BoostedAutomatic,
         'advanced/autosave interval': 2,
+        'advanced/quick search recents': '',
         'advanced/delete service item confirmation': False,
         'advanced/hidpi mode': HiDPIMode.Default,
         'alerts/font face': QtGui.QFont().family(),

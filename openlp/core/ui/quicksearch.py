@@ -28,8 +28,9 @@ From anywhere in the application the operator presses Ctrl+K, types a few letter
 * ``Ctrl+Enter``: send it straight to the live screen
 * ``Shift+Enter``: add it to the end of the service
 """
+import json
 import logging
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -47,6 +48,8 @@ SEARCH_PLUGINS = ['songs', 'bibles', 'custom', 'images', 'media', 'presentations
 MAX_RESULTS_PER_PLUGIN = 8
 MIN_SEARCH_LENGTH = 2
 SEARCH_DELAY_MS = 180
+MAX_RECENTS = 8
+RECENTS_SETTING = 'advanced/quick search recents'
 
 
 class QuickAction:
@@ -133,6 +136,35 @@ def search_all(text, plugin_manager=None, max_per_plugin=MAX_RESULTS_PER_PLUGIN)
         if results:
             grouped.append((plugin, results))
     return grouped
+
+
+def load_recents(settings=None):
+    """
+    The results that were used most recently, newest first.
+
+    :return list[QuickResult]:
+    """
+    settings = settings or Registry().get('settings')
+    try:
+        raw = json.loads(settings.value(RECENTS_SETTING) or '[]')
+        return [QuickResult(**entry) for entry in raw][:MAX_RECENTS]
+    except (TypeError, ValueError):
+        return []
+
+
+def remember_recent(result, settings=None):
+    """
+    Put a result at the top of the recently used list.
+    """
+    settings = settings or Registry().get('settings')
+    recents = [recent for recent in load_recents(settings)
+               if (recent.plugin_name, recent.item_id) != (result.plugin_name, result.item_id)]
+    recents.insert(0, result)
+    try:
+        settings.setValue(RECENTS_SETTING, json.dumps([asdict(recent) for recent in recents[:MAX_RECENTS]]))
+    except TypeError:
+        # An id that cannot be stored (should not happen: ids are numbers, references or paths as text)
+        log.warning('Could not remember the quick search result %s', result)
 
 
 def run_action(action, result, plugin_manager=None):
@@ -237,8 +269,7 @@ class QuickSearchDialog(QtWidgets.QDialog):
         self.raise_()
         self.activateWindow()
         self.search_input.setFocus()
-        if self.search_input.text():
-            self.run_search()
+        self.run_search()
 
     def run_search(self):
         """
@@ -247,6 +278,9 @@ class QuickSearchDialog(QtWidgets.QDialog):
         self.search_timer.stop()
         text = self.search_input.text()
         self.results_list.clear()
+        if not text.strip():
+            self.show_recents()
+            return
         if len(text.strip()) < MIN_SEARCH_LENGTH:
             return
         grouped = search_all(text)
@@ -272,6 +306,33 @@ class QuickSearchDialog(QtWidgets.QDialog):
                 item.setData(QtCore.Qt.ItemDataRole.UserRole, result)
                 item.setToolTip(text)
                 self.results_list.addItem(item)
+        self._select_next(0, 1)
+
+    def show_recents(self):
+        """
+        Show the recently used results, so that a song used a minute ago is one key away.
+        """
+        recents = load_recents()
+        if not recents:
+            return
+        header = QtWidgets.QListWidgetItem(translate('OpenLP.QuickSearch', 'Recently used'))
+        header.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
+        font = header.font()
+        font.setBold(True)
+        header.setFont(font)
+        self.results_list.addItem(header)
+        plugin_manager = Registry().get('plugin_manager')
+        for result in recents:
+            plugin = plugin_manager.get_plugin_by_name(result.plugin_name)
+            if not plugin or plugin.status != PluginStatus.Active:
+                continue
+            text = result.title if not result.subtitle else f'{result.title}\n{result.subtitle}'
+            item = QtWidgets.QListWidgetItem(text)
+            icon = getattr(plugin, 'icon', None)
+            if isinstance(icon, QtGui.QIcon):
+                item.setIcon(icon)
+            item.setData(QtCore.Qt.ItemDataRole.UserRole, result)
+            self.results_list.addItem(item)
         self._select_next(0, 1)
 
     def selectable_rows(self):
@@ -307,7 +368,8 @@ class QuickSearchDialog(QtWidgets.QDialog):
             return
         self.hide()
         try:
-            run_action(action, result)
+            if run_action(action, result):
+                remember_recent(result)
         except Exception:
             log.exception('Quick search action %s failed', action)
 

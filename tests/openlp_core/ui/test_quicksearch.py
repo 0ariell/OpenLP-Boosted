@@ -172,3 +172,36 @@ def test_dialog_no_results(dialog, registry):
     dialog.run_search()
     assert dialog.results_list.count() == 1
     assert dialog.current_result() is None
+
+
+def test_recents_are_remembered_newest_first_without_duplicates(settings):
+    from openlp.core.ui.quicksearch import MAX_RECENTS, load_recents, remember_recent
+    assert load_recents(settings) == []
+    remember_recent(QuickResult('songs', 1, 'One'), settings)
+    remember_recent(QuickResult('bibles', 'John 3:16', 'John 3:16', 'For God'), settings)
+    remember_recent(QuickResult('songs', 1, 'One'), settings)
+    assert [(r.plugin_name, r.item_id) for r in load_recents(settings)] == [('songs', 1), ('bibles', 'John 3:16')]
+    for i in range(20):
+        remember_recent(QuickResult('custom', i, str(i)), settings)
+    assert len(load_recents(settings)) == MAX_RECENTS
+
+
+def test_empty_search_shows_recents(dialog, registry, settings):
+    from openlp.core.ui.quicksearch import remember_recent
+    registry.register('plugin_manager', _manager({'songs': _plugin('songs')}))
+    remember_recent(QuickResult('songs', 4, 'Amazing Grace'), settings)
+    dialog.search_input.setText('')
+    dialog.run_search()
+    assert dialog.results_list.count() == 2
+    assert dialog.current_result().item_id == 4
+
+
+def test_trigger_remembers_successful_action(dialog, registry, settings, monkeypatch):
+    from openlp.core.ui.quicksearch import load_recents
+    songs = _plugin('songs', [[9, 'Nine', '']])
+    registry.register('plugin_manager', _manager({'songs': songs}))
+    monkeypatch.setattr('openlp.core.ui.quicksearch.run_action', lambda action, result: True)
+    dialog.search_input.setText('nine')
+    dialog.run_search()
+    dialog.trigger(QuickAction.Preview)
+    assert [r.item_id for r in load_recents(settings)] == [9]
