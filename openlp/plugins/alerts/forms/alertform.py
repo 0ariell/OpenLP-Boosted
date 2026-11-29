@@ -46,6 +46,7 @@ class AlertForm(QtWidgets.QDialog, AlertDialog):
         self.setup_ui(self)
         self.display_button.clicked.connect(self.on_display_clicked)
         self.display_close_button.clicked.connect(self.on_display_close_clicked)
+        self.clear_alert_button.clicked.connect(self.on_clear_alert_clicked)
         self.alert_text_edit.textChanged.connect(self.on_text_changed)
         self.new_button.clicked.connect(self.on_new_click)
         self.save_button.clicked.connect(self.on_save_all)
@@ -81,6 +82,12 @@ class AlertForm(QtWidgets.QDialog, AlertDialog):
         Display the current alert text.
         """
         self.trigger_alert(self.alert_text_edit.text())
+
+    def on_clear_alert_clicked(self):
+        """
+        Take the alert off the screen now.
+        """
+        Registry().execute('alerts_clear')
 
     def on_display_close_clicked(self):
         """

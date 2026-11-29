@@ -70,3 +70,16 @@ def test_line_break_message_text(registry):
     # THEN: the display should have been triggered
     assert alert_manager.display_alert.called is True, 'The Alert should have been called'
     alert_manager.display_alert.assert_called_once_with('This is   a string')
+
+
+def test_clear_alerts(settings):
+    """Clearing alerts asks the live display to remove them"""
+    from unittest.mock import MagicMock
+    from openlp.core.common.registry import Registry
+    from openlp.plugins.alerts.lib.alertsmanager import AlertsManager
+    live_controller = MagicMock()
+    Registry().register('live_controller', live_controller)
+    manager = AlertsManager(None)
+    Registry().execute('alerts_clear')
+    live_controller.display.clear_alerts.assert_called_once()
+    del manager

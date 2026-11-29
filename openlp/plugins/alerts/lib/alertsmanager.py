@@ -40,6 +40,7 @@ class AlertsManager(QtCore.QObject, RegistryBase, LogMixin, RegistryProperties):
     def __init__(self, parent):
         super(AlertsManager, self).__init__()
         Registry().register_function('alerts_text', self.alert_text)
+        Registry().register_function('alerts_clear', self.clear_alerts)
         self.alerts_text.connect(self.alert_text)
 
     def alert_text(self, message):
@@ -78,6 +79,12 @@ class AlertsManager(QtCore.QObject, RegistryBase, LogMixin, RegistryProperties):
             'scroll': self.settings.value('alerts/scroll')
         }
         self.live_controller.display.alert(text, json.dumps(alert_settings))
+
+    def clear_alerts(self):
+        """
+        Take the alert off the screen now, and drop the ones waiting.
+        """
+        self.live_controller.display.clear_alerts()
 
     def _hex_to_rgb(self, rgb_values):
         """

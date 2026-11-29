@@ -594,6 +594,15 @@ var Display = {
     Display._alertState = AlertState.NotDisplaying;
   },
   /**
+   * Remove the alert that is showing and every alert waiting in the queue
+   */
+  clearAlerts: function () {
+    Display._alerts = [];
+    if (Display._alertState === AlertState.Displaying) {
+      Display.hideAlert();
+    }
+  },
+  /**
    * Add an alert to the alert queue
    * @param {string} text - The alert text to be displayed
    * @param {Object} setttings - JSON object containing the settings for the alert

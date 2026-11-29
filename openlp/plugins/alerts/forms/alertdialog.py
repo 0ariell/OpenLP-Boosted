@@ -79,8 +79,9 @@ class AlertDialog(object):
         self.display_button = create_button(alert_dialog, 'display_button', icon=UiIcons().live, enabled=False)
         self.display_close_button = create_button(alert_dialog, 'display_close_button', icon=UiIcons().live,
                                                   enabled=False)
+        self.clear_alert_button = create_button(alert_dialog, 'clear_alert_button', icon=UiIcons().delete)
         self.button_box = create_button_box(alert_dialog, 'button_box', ['close', 'help'],
-                                            [self.display_button, self.display_close_button])
+                                            [self.clear_alert_button, self.display_button, self.display_close_button])
         self.alert_dialog_layout.addWidget(self.button_box, 2, 0, 1, 2)
         self.retranslate_ui(alert_dialog)
 
@@ -97,3 +98,7 @@ class AlertDialog(object):
         self.save_button.setText(translate('AlertsPlugin.AlertForm', '&Save'))
         self.display_button.setText(translate('AlertsPlugin.AlertForm', 'Displ&ay'))
         self.display_close_button.setText(translate('AlertsPlugin.AlertForm', 'Display && Cl&ose'))
+        self.clear_alert_button.setText(translate('AlertsPlugin.AlertForm', 'Remove from screen'))
+        self.clear_alert_button.setToolTip(translate('AlertsPlugin.AlertForm',
+                                                     'Take the alert off the screen now, and drop the alerts waiting '
+                                                     'to be shown.'))

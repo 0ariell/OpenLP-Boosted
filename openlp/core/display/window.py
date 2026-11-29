@@ -564,6 +564,12 @@ class DisplayWindow(QtWidgets.QWidget, RegistryProperties, LogMixin):
         """
         self._run_javascript('Display.alert("{text}", {settings});'.format(text=text, settings=settings))
 
+    def clear_alerts(self):
+        """
+        Remove the alert on screen and the alerts waiting to be shown
+        """
+        self._run_javascript('Display.clearAlerts();')
+
     @QtCore.Slot(result='QPixmap')
     def _grab_screenshot_safe_signal(self):
         return self.save_screenshot()
