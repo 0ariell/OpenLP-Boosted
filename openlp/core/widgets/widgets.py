@@ -21,7 +21,7 @@
 """
 The :mod:`~openlp.core.widgets.widgets` module contains custom widgets used in OpenLP
 """
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore, QtGui, QtWidgets
 
 from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
@@ -200,6 +200,49 @@ class ScreenButton(QtWidgets.QPushButton):
         self.screen = screen
 
 
+TEST_PATTERN_MS = 6000
+
+
+class TestPatternWindow(QtWidgets.QWidget):
+    """
+    A frameless window covering a screen with a test pattern: a border, a grid, the screen name and its size, so the
+    operator can check that the right screen is used and that nothing is cut off at the edges.
+    """
+    def __init__(self, name, geometry):
+        super().__init__(None, QtCore.Qt.WindowType.FramelessWindowHint | QtCore.Qt.WindowType.Tool |
+                         QtCore.Qt.WindowType.WindowStaysOnTopHint)
+        self.setObjectName('test_pattern_window')
+        self.name = name
+        self.setGeometry(geometry)
+
+    def mousePressEvent(self, event):
+        self.close()
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        rect = self.rect()
+        painter.fillRect(rect, QtGui.QColor('#101218'))
+        painter.setPen(QtGui.QPen(QtGui.QColor('#2a2f37'), 1))
+        step = max(rect.width() // 16, 20)
+        for x in range(0, rect.width(), step):
+            painter.drawLine(x, 0, x, rect.height())
+        for y in range(0, rect.height(), step):
+            painter.drawLine(0, y, rect.width(), y)
+        painter.setPen(QtGui.QPen(QtGui.QColor('#f04848'), 8))
+        painter.drawRect(rect.adjusted(4, 4, -4, -4))
+        painter.setPen(QtGui.QPen(QtGui.QColor('#4c8dff'), 2))
+        painter.drawLine(rect.topLeft(), rect.bottomRight())
+        painter.drawLine(rect.topRight(), rect.bottomLeft())
+        font = painter.font()
+        font.setPointSize(max(rect.height() // 14, 14))
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QtGui.QColor('#ffffff'))
+        text = '{name}\n{width} × {height}'.format(name=self.name, width=rect.width(), height=rect.height())
+        painter.drawText(rect, QtCore.Qt.AlignmentFlag.AlignCenter, text)
+        painter.end()
+
+
 class ScreenSelectionWidget(QtWidgets.QWidget):
     def __init__(self, parent=None, screens=None):
         super().__init__(parent)
@@ -282,6 +325,10 @@ class ScreenSelectionWidget(QtWidgets.QWidget):
         self.identify_layout.addWidget(
             self.identify_button, stretch=1,
             alignment=QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignTop)
+        self.test_screen_button = QtWidgets.QPushButton(self)
+        self.test_screen_button.setObjectName('test_screen_button')
+        self.identify_layout.addWidget(
+            self.test_screen_button, alignment=QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignTop)
         self.screen_button_group = QtWidgets.QButtonGroup(self.screen_frame)
         self.screen_button_group.setExclusive(True)
         self.screen_button_group.setObjectName('screen_button_group')
@@ -297,6 +344,7 @@ class ScreenSelectionWidget(QtWidgets.QWidget):
         self.custom_geometry_button.toggled.connect(self.top_spin_box.setEnabled)
         self.custom_geometry_button.toggled.connect(self.width_spin_box.setEnabled)
         self.identify_button.clicked.connect(self.on_identify_button_clicked)
+        self.test_screen_button.clicked.connect(self.on_test_screen_button_clicked)
 
         self._setup_spin_box(self.left_spin_box, -99999, 99999, 0)
         self._setup_spin_box(self.top_spin_box, -99999, 99999, 0)
@@ -316,6 +364,10 @@ class ScreenSelectionWidget(QtWidgets.QWidget):
         self.top_label.setText(translate('OpenLP.ScreensTab', 'Top:'))
         self.height_label.setText(translate('OpenLP.ScreensTab', 'Height:'))
         self.identify_button.setText(translate('OpenLP.ScreensTab', 'Identify Screens'))
+        self.test_screen_button.setText(translate('OpenLP.ScreensTab', 'Test This Screen'))
+        self.test_screen_button.setToolTip(translate('OpenLP.ScreensTab',
+                                                     'Show a test pattern on the selected screen for a few seconds, '
+                                                     'to check that it is the projector and that nothing is cut off.'))
 
     def on_display_clicked(self, is_checked):
         if not is_checked:
@@ -429,6 +481,19 @@ class ScreenSelectionWidget(QtWidgets.QWidget):
             label.show()
             self.identify_labels.append(label)
         self.timer.start()
+
+    def on_test_screen_button_clicked(self):
+        """
+        Show a full screen test pattern on the selected screen for a few seconds (a click closes it earlier).
+        """
+        screen = self.current_screen
+        if screen is None:
+            return None
+        geometry = screen.custom_geometry if isinstance(screen.custom_geometry, QtCore.QRect) else screen.geometry
+        self.test_pattern = TestPatternWindow(str(screen), geometry)
+        self.test_pattern.show()
+        QtCore.QTimer.singleShot(TEST_PATTERN_MS, self.test_pattern.close)
+        return self.test_pattern
 
     def on_screen_button_clicked(self):
         """

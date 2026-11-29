@@ -608,3 +608,28 @@ def test_screen_selection_save(mock_settings):
     mocked_save_screen.assert_called_once_with(mocked_screen)
     mocked_screen.to_dict.assert_called_once()
     mock_settings.setValue.assert_called_once_with('core/screens', {0: {'number': 0}})
+
+
+def test_test_pattern_on_selected_screen(settings):
+    """The test pattern covers the selected screen and can be painted"""
+    from unittest.mock import MagicMock
+    from PySide6 import QtCore
+    from openlp.core.widgets.widgets import ScreenSelectionWidget, TestPatternWindow
+    widget = ScreenSelectionWidget(None, [])
+    screen = MagicMock(custom_geometry=None, geometry=QtCore.QRect(1920, 0, 1280, 720))
+    screen.__str__.return_value = 'Screen 2'
+    widget.current_screen = screen
+
+    window = widget.on_test_screen_button_clicked()
+
+    assert isinstance(window, TestPatternWindow)
+    assert window.geometry() == QtCore.QRect(1920, 0, 1280, 720)
+    window.repaint()
+    window.close()
+
+
+def test_test_pattern_without_screen(settings):
+    from openlp.core.widgets.widgets import ScreenSelectionWidget
+    widget = ScreenSelectionWidget(None, [])
+    widget.current_screen = None
+    assert widget.on_test_screen_button_clicked() is None
