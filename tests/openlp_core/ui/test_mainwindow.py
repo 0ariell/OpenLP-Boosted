@@ -1010,3 +1010,18 @@ def test_wait_for_threads_runtime_error(MockApp, main_window_reduced):
     assert mocked_http_thread.isRunning.call_count == 1, 'isRunning() should have been called once'
     mocked_http_thread.wait.assert_not_called()
     mocked_http_thread.terminate.assert_not_called()
+
+
+def test_view_mode_label_follows_layout_preset(main_window, settings):
+    """The status bar names the layout preset in use, with its shortcut"""
+    main_window.on_mode_live_item_clicked()
+    assert main_window.view_mode_label.text() == 'Layout: Live (Ctrl+3)'
+    main_window.on_mode_default_item_clicked()
+    assert main_window.view_mode_label.text() == 'Layout: Show all (Ctrl+1)'
+
+
+def test_layout_presets_have_shortcuts(settings):
+    """Ctrl+1/2/3 switch between the layout presets"""
+    assert [s.toString() for s in settings.value('shortcuts/modeDefaultItem')] == ['Ctrl+1']
+    assert [s.toString() for s in settings.value('shortcuts/modeSetupItem')] == ['Ctrl+2']
+    assert [s.toString() for s in settings.value('shortcuts/modeLiveItem')] == ['Ctrl+3']

@@ -135,6 +135,10 @@ class Ui_MainWindow(object):
         self.load_progress_bar.hide()
         self.load_progress_bar.setValue(0)
         self.load_progress_bar.setStyleSheet(PROGRESSBAR_STYLE)
+        # Which layout preset is in use (Show all / Setup / Live), so the operator knows why panels are hidden
+        self.view_mode_label = QtWidgets.QLabel(self.status_bar)
+        self.view_mode_label.setObjectName('view_mode_label')
+        self.status_bar.addPermanentWidget(self.view_mode_label)
         self.default_theme_label = QtWidgets.QLabel(self.status_bar)
         self.default_theme_label.setObjectName('default_theme_label')
         self.status_bar.addPermanentWidget(self.default_theme_label)
@@ -704,6 +708,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             elif view_mode == 'live':
                 self.set_view_mode(False, True, False, False, True, True)
                 self.mode_live_item.setChecked(True)
+            self.update_view_mode_label(view_mode)
         else:
             self.set_view_mode(
                 self.settings.value('user interface/show library'),
@@ -1029,7 +1034,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         Put OpenLP into "Setup" view mode.
         """
-        self.set_view_mode(True, True, False, True, False, True, 'setup')
+        self.set_view_mode(True, True, False, True, False, False, 'setup')
         self.settings.setValue('user interface/is preset layout', True)
         self.settings.setValue('projector/show after wizard', True)
 
@@ -1037,9 +1042,22 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         Put OpenLP into "Live" view mode.
         """
-        self.set_view_mode(False, True, False, False, True, True, 'live')
+        self.set_view_mode(False, True, False, False, True, False, 'live')
         self.settings.setValue('user interface/is preset layout', True)
         self.settings.setValue('projector/show after wizard', True)
+
+    def update_view_mode_label(self, mode):
+        """
+        Show the name of the layout preset in the status bar.
+        """
+        names = {
+            'default': translate('OpenLP.MainWindow', 'Layout: Show all (Ctrl+1)'),
+            'setup': translate('OpenLP.MainWindow', 'Layout: Setup (Ctrl+2)'),
+            'live': translate('OpenLP.MainWindow', 'Layout: Live (Ctrl+3)'),
+        }
+        label = getattr(self, 'view_mode_label', None)
+        if isinstance(label, QtWidgets.QLabel):
+            label.setText(names.get(mode, ''))
 
     def set_view_mode(self, media: bool = True, service: bool = True, theme: bool = True, preview: bool = True,
                       live: bool = True, projector: bool = True, mode: str = '') -> None:
@@ -1048,6 +1066,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         if mode:
             self.settings.setValue('core/view mode', mode)
+            self.update_view_mode_label(mode)
         self.media_manager_dock.setVisible(media)
         self.service_manager_dock.setVisible(service)
         self.theme_manager_dock.setVisible(theme)
