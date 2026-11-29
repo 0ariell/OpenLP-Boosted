@@ -143,6 +143,21 @@ def compute_item_states(service_items, live_identifier):
     return states
 
 
+def estimate_service_duration(service_items):
+    """Return milliseconds from timed slides and trimmed media, plus the number of untimed items."""
+    duration = untimed = 0
+    for entry in service_items:
+        item = entry['service_item']
+        if item.media_length > 0 and not item.auto_play_slides_loop:
+            end = min(item.end_time or item.media_length, item.media_length)
+            duration += max(0, end - item.start_time)
+        elif item.auto_play_slides_once and not item.auto_play_slides_loop and item.timed_slide_interval > 0:
+            duration += len(item.get_frames()) * item.timed_slide_interval * 1000
+        else:
+            untimed += 1
+    return duration, untimed
+
+
 class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
     """
     Set up key bindings and mouse behaviour for the service list
@@ -159,6 +174,7 @@ class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
         # Several items can be selected (Ctrl/Shift+click) to delete them in one go
         self.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
         self.service_manager = service_manager
+        self.drop_line_y = None
         self.empty_text = translate('OpenLP.ServiceManager',
                                     'The service is empty.\n\nDrag songs, Bible passages or media here from the '
                                     'library, or press Ctrl+K to find something and add it with Shift+Enter.')
@@ -172,6 +188,10 @@ class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
         """
         super().paintEvent(event)
         self.paint_empty_state_if_needed()
+        if self.drop_line_y is not None:
+            painter = QtGui.QPainter(self.viewport())
+            painter.setPen(QtGui.QPen(self.palette().highlight().color(), 3))
+            painter.drawLine(0, self.drop_line_y, self.viewport().width(), self.drop_line_y)
 
     def dragEnterEvent(self, event):
         """
@@ -179,11 +199,35 @@ class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
         """
         event.accept()
 
+    def insertion_position(self, point):
+        """Find the insertion slot and feedback line for an internal drop."""
+        item = self.itemAt(point)
+        if item is None:
+            last = self.topLevelItem(self.topLevelItemCount() - 1)
+            if last is not None and last.isExpanded() and last.childCount():
+                last = last.child(last.childCount() - 1)
+            return self.topLevelItemCount(), self.visualItemRect(last).bottom() if last else 0
+        root = item.parent() or item
+        rect = self.visualItemRect(root)
+        after = item is not root or point.y() >= rect.center().y()
+        if after and root.isExpanded() and root.childCount():
+            rect = self.visualItemRect(root.child(root.childCount() - 1))
+        return self.indexOfTopLevelItem(root) + int(after), rect.bottom() if after else rect.top()
+
     def dragMoveEvent(self, event):
-        """
-        React to a drage move event
-        """
+        super().dragMoveEvent(event)
+        if event.source() is self:
+            _, self.drop_line_y = self.insertion_position(event.position().toPoint())
+            self.viewport().update()
         event.accept()
+
+    def dragLeaveEvent(self, event):
+        self.clear_drop_line()
+        super().dragLeaveEvent(event)
+
+    def clear_drop_line(self):
+        self.drop_line_y = None
+        self.viewport().update()
 
     def keyPressEvent(self, event):
         """
@@ -212,23 +256,14 @@ class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
         else:
             event.ignore()
 
-    def mouseMoveEvent(self, event):
-        """
-        Drag and drop event does not care what data is selected as the recipient will use events to request the data
-        move just tell it what plugin to call
-        :param event:
-        """
-        if event.buttons() != QtCore.Qt.MouseButton.LeftButton:
-            event.ignore()
-            return
-        if not self.itemAt(self.mapFromGlobal(QtGui.QCursor.pos())):
-            event.ignore()
-            return
+    def startDrag(self, supported_actions):
+        """Start dragging after Qt's normal mouse movement threshold."""
         drag = QtGui.QDrag(self)
         mime_data = QtCore.QMimeData()
-        drag.setMimeData(mime_data)
         mime_data.setText('ServiceManager')
-        drag.exec(QtCore.Qt.DropAction.CopyAction)
+        drag.setMimeData(mime_data)
+        drag.exec(QtCore.Qt.DropAction.MoveAction)
+        self.clear_drop_line()
 
 
 class Ui_ServiceManager(object):
@@ -1845,13 +1880,21 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             tree_item = self.service_manager_list.topLevelItem(index)
             if tree_item is not None:
                 tree_item.setData(0, ITEM_STATE_ROLE, state)
+        summary = []
         if 'live' in states:
-            position = states.index('live') + 1
-            self.progress_label.setText(translate('OpenLP.ServiceManager', 'Item {position} of {count}').format(
-                position=position, count=len(states)))
-            self.progress_label.setVisible(True)
-        else:
-            self.progress_label.setVisible(False)
+            summary.append(translate('OpenLP.ServiceManager', 'Item {position} of {count}').format(
+                position=states.index('live') + 1, count=len(states)))
+        duration, untimed = estimate_service_duration(self.service_items)
+        if duration:
+            seconds = round(duration / 1000)
+            hours, seconds = divmod(seconds, 3600)
+            minutes, seconds = divmod(seconds, 60)
+            time = f'{hours}:{minutes:02d}:{seconds:02d}' if hours else f'{minutes}:{seconds:02d}'
+            summary.append(translate('OpenLP.ServiceManager', 'Timed content: {time}').format(time=time))
+        if untimed:
+            summary.append(translate('OpenLP.ServiceManager', 'Untimed items: {count}').format(count=untimed))
+        self.progress_label.setText(' · '.join(summary))
+        self.progress_label.setVisible(bool(summary))
         self.service_manager_list.viewport().update()
 
     def clean_up(self):
@@ -2201,17 +2244,18 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                     self.load_service(file_path)
         elif link.hasText():
             plugin = link.text()
-            item = self.service_manager_list.itemAt(event.pos())
+            point = event.position().toPoint()
+            item = self.service_manager_list.itemAt(point)
             # ServiceManager started the drag and drop
-            if plugin == 'ServiceManager':
+            if plugin == 'ServiceManager' and event.source() is self.service_manager_list:
                 start_pos, child = self.find_service_item()
                 # If no items selected
                 if start_pos == -1:
                     return
-                if item is None:
-                    end_pos = len(self.service_items) - 1
-                else:
-                    end_pos = get_parent_item_data(item) - 1
+                slot, _ = self.service_manager_list.insertion_position(point)
+                self.service_manager_list.clear_drop_line()
+                end_pos = slot - int(slot > start_pos)
+                event.acceptProposedAction()
                 service_item = self.service_items[start_pos]
                 if start_pos != end_pos:
                     self.push_undo(translate('OpenLP.ServiceManager', 'Move item'))

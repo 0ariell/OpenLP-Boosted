@@ -2567,6 +2567,14 @@ Do you want to add the other images anyway?</source>
         <source>Display &amp;&amp; Cl&amp;ose</source>
         <translation>M&amp;ostrar y Cerrar</translation>
     </message>
+    <message>
+        <source>Remove from screen</source>
+        <translation>Quitar de la pantalla</translation>
+    </message>
+    <message>
+        <source>Take the alert off the screen now, and drop the alerts waiting to be shown.</source>
+        <translation>Quita la alerta actual de la pantalla y descarta las alertas en espera.</translation>
+    </message>
 </context>
 <context>
     <name>AlertsPlugin.AlertForm</name>
@@ -3011,6 +3019,14 @@ Extensión de archivo no admitida</translation>
         <source>You need to select at least one screen to be used as a display. Select the screen you wish to use as a display, and check the checkbox for that screen.</source>
         <translation>Debe seleccionar al menos una pantalla. Seleccione la pantalla que desea utilizar, y marque la casilla para esa pantalla.</translation>
     </message>
+    <message>
+        <source>Show a test pattern on the selected screen for a few seconds, to check that it is the projector and that nothing is cut off.</source>
+        <translation>Muestra un patrón de prueba unos segundos para comprobar que elegiste el proyector y que nada queda cortado.</translation>
+    </message>
+    <message>
+        <source>Test This Screen</source>
+        <translation>Probar esta pantalla</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.PathEdit</name>
@@ -3280,6 +3296,70 @@ Extensión de archivo no admitida</translation>
         <source>Audio Volume.</source>
         <translation>Volumen de audio.</translation>
     </message>
+    <message>
+        <source>Add to Service</source>
+        <translation>Agregar al servicio</translation>
+    </message>
+    <message>
+        <source>Go Live</source>
+        <translation>Enviar en vivo</translation>
+    </message>
+    <message>
+        <source>Hidden</source>
+        <translation>Oculto</translation>
+    </message>
+    <message>
+        <source>Last item of the service</source>
+        <translation>Último ítem del servicio</translation>
+    </message>
+    <message>
+        <source>Next item: {title}</source>
+        <translation>Siguiente ítem: {title}</translation>
+    </message>
+    <message>
+        <source>Next: {text}</source>
+        <translation>Siguiente: {text}</translation>
+    </message>
+    <message>
+        <source>Notes: {notes}</source>
+        <translation>Notas: {notes}</translation>
+    </message>
+    <message>
+        <source>Nothing is live.
+
+Send an item here with "Go Live", Ctrl+Enter in the quick search, or a double click in the service.</source>
+        <translation>No hay nada en vivo.
+
+Enviá un ítem con «Enviar en vivo», Ctrl+Enter en la búsqueda rápida o doble clic en el servicio.</translation>
+    </message>
+    <message>
+        <source>Nothing to preview.
+
+Click an item in the library or the service, or press Ctrl+K and Enter.</source>
+        <translation>No hay nada en vista previa.
+
+Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</translation>
+    </message>
+    <message>
+        <source>Screen is black</source>
+        <translation>Pantalla en negro</translation>
+    </message>
+    <message>
+        <source>Showing desktop</source>
+        <translation>Mostrando el escritorio</translation>
+    </message>
+    <message>
+        <source>Showing theme only</source>
+        <translation>Mostrando solo el tema</translation>
+    </message>
+    <message>
+        <source>Time the current item has been live, and the time of day</source>
+        <translation>Tiempo transcurrido desde que el ítem salió en vivo y hora actual</translation>
+    </message>
+    <message>
+        <source>slide {number}</source>
+        <translation>diapositiva {number}</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.SongBeamerImport</name>
@@ -3319,6 +3399,46 @@ Extensión de archivo no admitida</translation>
         <location filename="../../openlp/core/common/i18n.py" line="454"/>
         <source>The screen setup has changed. OpenLP will try to automatically select a display screen, but you should consider updating the screen settings.</source>
         <translation>La configuración de pantalla cambió. OpenLP seleccionará una automáticamente, pero debe considerar actualizar las preferencias de pantalla.</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts</source>
+        <translation>&amp;Atajos de teclado</translation>
+    </message>
+    <message>
+        <source>&amp;Quick Search</source>
+        <translation>&amp;Búsqueda rápida</translation>
+    </message>
+    <message>
+        <source>&amp;Reset layout</source>
+        <translation>&amp;Restablecer diseño</translation>
+    </message>
+    <message>
+        <source>Layout: Live (Ctrl+3)</source>
+        <translation>Diseño: En vivo (Ctrl+3)</translation>
+    </message>
+    <message>
+        <source>Layout: Setup (Ctrl+2)</source>
+        <translation>Diseño: Preparar (Ctrl+2)</translation>
+    </message>
+    <message>
+        <source>Layout: Show all (Ctrl+1)</source>
+        <translation>Diseño: Mostrar todo (Ctrl+1)</translation>
+    </message>
+    <message>
+        <source>Put all the panels back in their original place.</source>
+        <translation>Devuelve todos los paneles a su posición original.</translation>
+    </message>
+    <message>
+        <source>Screen settings</source>
+        <translation>Ajustes de pantalla</translation>
+    </message>
+    <message>
+        <source>Search songs, Bibles, slides and media from anywhere (Ctrl+K).</source>
+        <translation>Buscá canciones, Biblias, diapositivas y medios desde cualquier lugar (Ctrl+K).</translation>
+    </message>
+    <message>
+        <source>Show all the keyboard shortcuts.</source>
+        <translation>Muestra todos los atajos de teclado.</translation>
     </message>
 </context>
 <context>
@@ -6667,6 +6787,162 @@ OpenLP intentará continuar.</translation>
         <source>Playing time: </source>
         <translation>Tiempo de reproducción:</translation>
     </message>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>&amp;Deshacer</translation>
+    </message>
+    <message>
+        <source>A template called "{name}" already exists. Replace it?</source>
+        <translation>Ya existe una plantilla llamada «{name}». ¿Querés reemplazarla?</translation>
+    </message>
+    <message>
+        <source>Add some items to the service before saving it as a template.</source>
+        <translation>Agregá ítems al servicio antes de guardarlo como plantilla.</translation>
+    </message>
+    <message>
+        <source>Delete item "{title}"</source>
+        <translation>Eliminar ítem «{title}»</translation>
+    </message>
+    <message>
+        <source>Delete {count} items</source>
+        <translation>Eliminar {count} ítems</translation>
+    </message>
+    <message>
+        <source>Done: {action}</source>
+        <translation>Hecho: {action}</translation>
+    </message>
+    <message>
+        <source>Item {position} of {count}</source>
+        <translation>Ítem {position} de {count}</translation>
+    </message>
+    <message>
+        <source>LIVE</source>
+        <translation>EN VIVO</translation>
+    </message>
+    <message>
+        <source>Move item</source>
+        <translation>Mover ítem</translation>
+    </message>
+    <message>
+        <source>Move item down</source>
+        <translation>Mover ítem hacia abajo</translation>
+    </message>
+    <message>
+        <source>Move item to bottom</source>
+        <translation>Mover ítem al final</translation>
+    </message>
+    <message>
+        <source>Move item to top</source>
+        <translation>Mover ítem al principio</translation>
+    </message>
+    <message>
+        <source>Move item up</source>
+        <translation>Mover ítem hacia arriba</translation>
+    </message>
+    <message>
+        <source>NEXT</source>
+        <translation>SIGUIENTE</translation>
+    </message>
+    <message>
+        <source>No templates yet</source>
+        <translation>Todavía no hay plantillas</translation>
+    </message>
+    <message>
+        <source>Open templates folder</source>
+        <translation>Abrir carpeta de plantillas</translation>
+    </message>
+    <message>
+        <source>OpenLP did not close properly and a service with unsaved changes was found (saved {date}).
+
+Do you want to recover it?</source>
+        <translation>OpenLP no se cerró correctamente y se encontró un servicio con cambios sin guardar (copia del {date}).
+
+¿Querés recuperarlo?</translation>
+    </message>
+    <message>
+        <source>Recover unsaved service</source>
+        <translation>Recuperar servicio sin guardar</translation>
+    </message>
+    <message>
+        <source>Rename item</source>
+        <translation>Renombrar ítem</translation>
+    </message>
+    <message>
+        <source>Replace template</source>
+        <translation>Reemplazar plantilla</translation>
+    </message>
+    <message>
+        <source>Save as template</source>
+        <translation>Guardar como plantilla</translation>
+    </message>
+    <message>
+        <source>Save current service as template...</source>
+        <translation>Guardar el servicio actual como plantilla...</translation>
+    </message>
+    <message>
+        <source>Service theme:</source>
+        <translation>Tema del servicio:</translation>
+    </message>
+    <message>
+        <source>Start a new service from a template, or save this one as a template.</source>
+        <translation>Creá un servicio a partir de una plantilla o guardá el actual como plantilla.</translation>
+    </message>
+    <message>
+        <source>Template "{name}" saved.</source>
+        <translation>Se guardó la plantilla «{name}».</translation>
+    </message>
+    <message>
+        <source>Template name (e.g. "Sunday morning"):</source>
+        <translation>Nombre de la plantilla (p. ej., «Domingo a la mañana»):</translation>
+    </message>
+    <message>
+        <source>Templates</source>
+        <translation>Plantillas</translation>
+    </message>
+    <message>
+        <source>The following file(s) in the service are missing: {name}
+
+The items that use them will not be included in the saved file, but they stay in the service until you remove them.</source>
+        <translation>Faltan los siguientes archivos del servicio: {name}
+
+Los ítems que los usan seguirán en la lista hasta que los quites y se omitirán del archivo guardado.</translation>
+    </message>
+    <message>
+        <source>The service is empty.
+
+Drag songs, Bible passages or media here from the library, or press Ctrl+K to find something and add it with Shift+Enter.</source>
+        <translation>El servicio está vacío.
+
+Arrastrá canciones, pasajes bíblicos o medios desde la biblioteca, o buscá con Ctrl+K y agregá con Mayús+Enter.</translation>
+    </message>
+    <message>
+        <source>The template {name} could not be read.</source>
+        <translation>No se pudo leer la plantilla {name}.</translation>
+    </message>
+    <message>
+        <source>The theme used by the items of this service, unless an item has its own theme (see Settings &gt; Themes for which one wins).</source>
+        <translation>Tema que usan los ítems del servicio, salvo los que tienen uno propio (consultá la prioridad en Ajustes &gt; Temas).</translation>
+    </message>
+    <message>
+        <source>Timed content: {time}</source>
+        <translation>Contenido con duración: {time}</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Deshacer</translation>
+    </message>
+    <message>
+        <source>Undo the last change to the service (Ctrl+Z).</source>
+        <translation>Deshace el último cambio en el servicio (Ctrl+Z).</translation>
+    </message>
+    <message>
+        <source>Undone: {action}</source>
+        <translation>Se deshizo: {action}</translation>
+    </message>
+    <message>
+        <source>Untimed items: {count}</source>
+        <translation>Ítems sin duración: {count}</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.SongProImport</name>
@@ -6682,6 +6958,18 @@ OpenLP intentará continuar.</translation>
         <location filename="../../openlp/core/ui/settingsdialog.py" line="62"/>
         <source>Configure OpenLP</source>
         <translation>Configurar OpenLP</translation>
+    </message>
+    <message>
+        <source>Search settings</source>
+        <translation>Buscar en Ajustes</translation>
+    </message>
+    <message>
+        <source>Show advanced settings</source>
+        <translation>Mostrar ajustes avanzados</translation>
+    </message>
+    <message>
+        <source>Workarounds, data location, projectors and other settings that most people never need to change.</source>
+        <translation>Opciones de compatibilidad, ubicación de datos, proyectores y otros ajustes de uso ocasional.</translation>
     </message>
 </context>
 <context>
@@ -8430,6 +8718,54 @@ en el Control de Diapositivas:</translation>
         <source>Hide mouse cursor when over display window</source>
         <translation>Ocultar el cursor en la pantalla principal</translation>
     </message>
+    <message>
+        <source>Boosted (automatic)</source>
+        <translation>Boosted (automático)</translation>
+    </message>
+    <message>
+        <source>Boosted Dark</source>
+        <translation>Boosted oscuro</translation>
+    </message>
+    <message>
+        <source>Boosted High Contrast</source>
+        <translation>Boosted de alto contraste</translation>
+    </message>
+    <message>
+        <source>Boosted Light</source>
+        <translation>Boosted claro</translation>
+    </message>
+    <message>
+        <source>Change it only if OpenLP looks too small, too big or blurry on a high resolution screen. Needs a restart.</source>
+        <translation>Cambialo solo si OpenLP se ve demasiado chico, grande o borroso en una pantalla de alta resolución. Requiere reiniciar.</translation>
+    </message>
+    <message>
+        <source>Classic Dark</source>
+        <translation>Clásico oscuro</translation>
+    </message>
+    <message>
+        <source>Classic Light</source>
+        <translation>Clásico claro</translation>
+    </message>
+    <message>
+        <source>Classic: use system theme</source>
+        <translation>Clásico: usar tema del sistema</translation>
+    </message>
+    <message>
+        <source>Linux only: use it if the projection window does not stay on top or shows window borders.</source>
+        <translation>Solo Linux: usalo si la ventana de proyección no permanece al frente o muestra bordes.</translation>
+    </message>
+    <message>
+        <source>Stretch slides to fill the screen even when the screen has another shape. Use it if there are black bars around the slides on the projector.</source>
+        <translation>Estira las diapositivas para llenar la pantalla aunque tenga otras proporciones. Usalo si aparecen barras negras alrededor de las diapositivas.</translation>
+    </message>
+    <message>
+        <source>Use it if the live preview in OpenLP stays black while the projector shows the slides.</source>
+        <translation>Usalo si la vista previa en vivo se queda en negro aunque el proyector muestre las diapositivas.</translation>
+    </message>
+    <message>
+        <source>Use it if the projected screen flickers or shows the desktop behind the slides.</source>
+        <translation>Usalo si la proyección parpadea o muestra el escritorio detrás de las diapositivas.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.GeneralTab</name>
@@ -8488,6 +8824,14 @@ en el Control de Diapositivas:</translation>
         <location filename="../../openlp/core/ui/generaltab.py" line="211"/>
         <source>CCLI Details</source>
         <translation>Detalles de CCLI</translation>
+    </message>
+    <message>
+        <source>Interface text size (needs restart):</source>
+        <translation>Tamaño del texto de la interfaz (requiere reiniciar):</translation>
+    </message>
+    <message>
+        <source>Large buttons (touch screens; needs restart)</source>
+        <translation>Botones grandes (pantallas táctiles; requiere reiniciar)</translation>
     </message>
 </context>
 <context>
@@ -9410,6 +9754,10 @@ porque sin costo Él nos hizo libres.</translation>
         <source>Unable to download some files</source>
         <translation>No se pudo descargar algunos archivos</translation>
     </message>
+    <message>
+        <source>Use recommended setup</source>
+        <translation>Usar configuración recomendada</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.PluginForm</name>
@@ -9718,6 +10066,14 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
         <source>No Displays have been configured, so Live Media has been disabled</source>
         <translation>No se configuró una pantalla, se deshabilitó la salida en vivo</translation>
     </message>
+    <message>
+        <source>Fade out and stop</source>
+        <translation>Bajar el volumen gradualmente y detener</translation>
+    </message>
+    <message>
+        <source>Play consecutive media items</source>
+        <translation>Reproducir ítems multimedia consecutivos</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.WordsofWorshipSongImport</name>
@@ -9984,6 +10340,18 @@ aparentemente contiene archivos de datos de OpenLP.  Desea reemplazar estos arch
         <location filename="../../openlp/core/api/tab.py" line="409"/>
         <source>There&apos;s a new version of the web remote available.</source>
         <translation>Está disponible una nueva versión del control web.</translation>
+    </message>
+    <message>
+        <source>Mobile control</source>
+        <translation>Control móvil</translation>
+    </message>
+    <message>
+        <source>OpenLP Boosted:</source>
+        <translation>OpenLP Boosted:</translation>
+    </message>
+    <message>
+        <source>Stage view</source>
+        <translation>Vista de escenario</translation>
     </message>
 </context>
 <context>
@@ -12673,6 +13041,256 @@ creado satisfactoriamente.</translation>
         <location filename="../../openlp/plugins/songs/lib/importers/cclifile.py" line="90"/>
         <source>The file does not have a valid extension.</source>
         <translation>El archivo no tiene una extensión válida.</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.CommandBar</name>
+    <message>
+        <source>All</source>
+        <translation>Todo</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Negro</translation>
+    </message>
+    <message>
+        <source>Command bar</source>
+        <translation>Barra de comandos</translation>
+    </message>
+    <message>
+        <source>Desktop</source>
+        <translation>Escritorio</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Diseño</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>En vivo</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nuevo</translation>
+    </message>
+    <message>
+        <source>New service</source>
+        <translation>Nuevo servicio</translation>
+    </message>
+    <message>
+        <source>No screen found</source>
+        <translation>No se encontró ninguna pantalla</translation>
+    </message>
+    <message>
+        <source>Only one screen: {size}</source>
+        <translation>Una sola pantalla: {size}</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Prepare</source>
+        <translation>Preparar</translation>
+    </message>
+    <message>
+        <source>Projecting to {screen} · {size}</source>
+        <translation>Proyectando en {screen} · {size}</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Guardado</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Pantalla</translation>
+    </message>
+    <message>
+        <source>Search everything…  Ctrl+K</source>
+        <translation>Buscar en todo…  Ctrl+K</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Cambios sin guardar</translation>
+    </message>
+    <message>
+        <source>Unsaved changes (recovery copy kept)</source>
+        <translation>Cambios sin guardar (hay una copia de recuperación)</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.HealthCheck</name>
+    <message>
+        <source>No screen was found.</source>
+        <translation>No se encontró ninguna pantalla.</translation>
+    </message>
+    <message>
+        <source>Only one screen found: the projection will cover this screen. Connect the projector, then choose it in Settings &gt; Screens.</source>
+        <translation>Se encontró una sola pantalla: la proyección la cubrirá. Conectá el proyector y elegilo en Ajustes &gt; Pantallas.</translation>
+    </message>
+    <message>
+        <source>OpenLP cannot save in its data folder ({path}). Songs and settings changes may be lost.</source>
+        <translation>OpenLP no puede guardar en su carpeta de datos ({path}). Podrían perderse canciones y cambios de ajustes.</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.LibrarySearch</name>
+    <message>
+        <source>Add to service</source>
+        <translation>Agregar al servicio</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Todo</translation>
+    </message>
+    <message>
+        <source>Go live</source>
+        <translation>Enviar en vivo</translation>
+    </message>
+    <message>
+        <source>Nothing found. Bible passages are found by reference, e.g. "John 3:16".</source>
+        <translation>No se encontraron resultados. Buscá pasajes bíblicos por referencia, por ejemplo «Juan 3:16».</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vista previa</translation>
+    </message>
+    <message>
+        <source>Search the whole library</source>
+        <translation>Buscar en toda la biblioteca</translation>
+    </message>
+    <message>
+        <source>{count} results · Esc to go back</source>
+        <translation>{count} resultados · Esc para volver</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.Onboarding</name>
+    <message>
+        <source>Add a song to the service: Ctrl+K, type a title, Shift+Enter</source>
+        <translation>Agregá una canción al servicio: Ctrl+K, escribí un título y pulsá Mayús+Enter</translation>
+    </message>
+    <message>
+        <source>Hide the screen with "Black" (or Esc), then show it again</source>
+        <translation>Ocultá la proyección con «Negro» (o Esc) y volvé a mostrarla</translation>
+    </message>
+    <message>
+        <source>Hide this checklist for good</source>
+        <translation>Ocultar esta lista para siempre</translation>
+    </message>
+    <message>
+        <source>Save the service: Ctrl+S</source>
+        <translation>Guardá el servicio con Ctrl+S</translation>
+    </message>
+    <message>
+        <source>Send it to the screen: double click it in the service</source>
+        <translation>Envialo a la pantalla con doble clic en el servicio</translation>
+    </message>
+    <message>
+        <source>Well done! You know the essentials. Ctrl+/ lists every shortcut.</source>
+        <translation>¡Listo! Ya conocés lo esencial. Ctrl+/ muestra todos los atajos.</translation>
+    </message>
+    <message>
+        <source>Your first service</source>
+        <translation>Tu primer servicio</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.QuickSearch</name>
+    <message>
+        <source>&lt;b&gt;Enter&lt;/b&gt; preview &amp;nbsp;·&amp;nbsp; &lt;b&gt;Ctrl+Enter&lt;/b&gt; go live &amp;nbsp;·&amp;nbsp; &lt;b&gt;Shift+Enter&lt;/b&gt; add to service &amp;nbsp;·&amp;nbsp; &lt;b&gt;Esc&lt;/b&gt; close</source>
+        <translation>&lt;b&gt;Enter&lt;/b&gt; vista previa &amp;nbsp;·&amp;nbsp; &lt;b&gt;Ctrl+Enter&lt;/b&gt; enviar en vivo &amp;nbsp;·&amp;nbsp; &lt;b&gt;Mayús+Enter&lt;/b&gt; agregar al servicio &amp;nbsp;·&amp;nbsp; &lt;b&gt;Esc&lt;/b&gt; cerrar</translation>
+    </message>
+    <message>
+        <source>No command matches.</source>
+        <translation>Ningún comando coincide.</translation>
+    </message>
+    <message>
+        <source>No results. Try part of a title or a reference like "John 3:16".</source>
+        <translation>Sin resultados. Probá con parte de un título o una referencia como «Juan 3:16».</translation>
+    </message>
+    <message>
+        <source>Recently used</source>
+        <translation>Usados recientemente</translation>
+    </message>
+    <message>
+        <source>Search songs, Bible references, slides, images and media...  (type &gt; for commands)</source>
+        <translation>Buscar canciones, referencias bíblicas, diapositivas, imágenes y medios...  (escribí &gt; para ver comandos)</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.ShortcutsOverlay</name>
+    <message>
+        <source>Change them in Settings &gt; Configure Shortcuts. Ctrl+K searches everything; type &gt; there to run any command.</source>
+        <translation>Cambialos en Ajustes &gt; Configurar atajos. Ctrl+K busca en todo; escribí &gt; para ejecutar comandos.</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>General</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Atajos de teclado</translation>
+    </message>
+</context>
+<context>
+    <name>PresentationPlugin.ImpressController</name>
+    <message>
+        <source>LibreOffice or OpenOffice was not found. Install LibreOffice, or save presentations as PDF.</source>
+        <translation>No se encontró LibreOffice ni OpenOffice. Instalá LibreOffice o guardá las presentaciones como PDF.</translation>
+    </message>
+    <message>
+        <source>LibreOffice's Python bridge ("uno") is not available to OpenLP. Install LibreOffice and, on Linux, the python3-uno package; or save presentations as PDF.</source>
+        <translation>El puente de Python de LibreOffice («uno») no está disponible para OpenLP. Instalá LibreOffice y, en Linux, el paquete python3-uno, o guardá las presentaciones como PDF.</translation>
+    </message>
+</context>
+<context>
+    <name>PresentationPlugin.PowerpointController</name>
+    <message>
+        <source>Microsoft PowerPoint (Windows) was not found. Install PowerPoint, use LibreOffice, or save presentations as PDF.</source>
+        <translation>No se encontró Microsoft PowerPoint (Windows). Instalá PowerPoint, usá LibreOffice o guardá las presentaciones como PDF.</translation>
+    </message>
+</context>
+<context>
+    <name>PresentationPlugin.PresentationController</name>
+    <message>
+        <source>The program needed for {name} was not found on this computer. PDF files always work: save the presentation as PDF to show it.</source>
+        <translation>No se encontró el programa que necesita {name} en este equipo. Guardá la presentación como PDF para mostrarla.</translation>
+    </message>
+</context>
+<context>
+    <name>SongsPlugin.VerseOrderChips</name>
+    <message>
+        <source>Add</source>
+        <translation>Agregar</translation>
+    </message>
+    <message>
+        <source>Add a verse to the order</source>
+        <translation>Agregar un verso al orden</translation>
+    </message>
+    <message>
+        <source>All in order</source>
+        <translation>Todos en orden</translation>
+    </message>
+    <message>
+        <source>Drag to reorder. Double click or press Delete to remove.</source>
+        <translation>Arrastrá para reordenar. Hacé doble clic o pulsá Supr para quitar.</translation>
+    </message>
+    <message>
+        <source>Use every verse once, in the order of the list</source>
+        <translation>Usa cada verso una vez, en el orden de la lista</translation>
     </message>
 </context>
 </TS>

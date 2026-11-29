@@ -44,3 +44,14 @@ def test_bundled_remote_pages():
         assert client.get('/boosted/assets/remote.css').status_code == 200
         assert client.get('/boosted/assets/remote.js').status_code == 200
         assert client.get('/boosted/assets/missing.js').status_code == 404
+
+
+def test_bundled_stage_uses_browser_language():
+    from openlp.core.api import app
+
+    with app.test_client() as client:
+        stage = client.get('/boosted/stage', headers={'Accept-Language': 'es-AR,es;q=0.9,en;q=0.7'})
+
+    assert b'<html lang="es">' in stage.data
+    assert b'<h1>Escenario</h1>' in stage.data
+    assert 'Accept-Language' in stage.vary

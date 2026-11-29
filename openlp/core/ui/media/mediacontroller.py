@@ -35,6 +35,7 @@ from openlp.core.ui import DisplayControllerType, HideMode
 from openlp.core.ui.media import MediaPlayItem, MediaState, MediaType, \
     format_play_time, format_volume, get_volume, media_state, parse_stream_path, \
     save_volume, saved_looping_playback, toggle_looping_playback
+from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.media.audioplayer import AudioPlayer
 from openlp.core.ui.media.mediainfo import media_info
 from openlp.core.ui.media.mediaplayer import MediaPlayer
@@ -71,6 +72,13 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         self.preview_hide_timer = None
         self.preview_kill_timer = None
         self.has_started = False
+        self.play_next_media = False
+        self.queued_media_id = None
+        self.fade = QtCore.QVariantAnimation(self)
+        self.fade.setDuration(1200)
+        self.fade.setEndValue(0)
+        self.fade.valueChanged.connect(self._fade_volume)
+        self.fade.finished.connect(self._fade_finished)
 
     def setup(self):
         """
@@ -184,7 +192,58 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         """
         The player has stopped so updated the live UI
         """
-        self._media_bar(self.live_controller, "stop")
+        controller = self.live_controller
+        was_playing = (controller.media_play_item.is_playing == MediaState.Playing
+                       and self.fade.state() != QtCore.QAbstractAnimation.State.Running)
+        self.fade.stop()
+        controller.media_play_item.is_playing = MediaState.Stopped
+        self._media_bar(controller, "stop")
+        if was_playing and self.play_next_media and not controller.media_play_item.is_background:
+            item = controller.service_item
+            if item is not None:
+                playback = controller.media_play_item
+                QtCore.QTimer.singleShot(0, lambda: self._advance_media_queue(item, playback))
+
+    def _advance_media_queue(self, current, playback):
+        controller = self.live_controller
+        if (not self.play_next_media or controller.service_item is not current
+                or controller.media_play_item is not playback or playback.is_playing != MediaState.Stopped
+                or any(action.isChecked() for action in (
+                    controller.blank_screen, controller.theme_screen, controller.desktop_screen))):
+            return
+        manager = self.service_manager
+        for index, entry in enumerate(manager.service_items[:-1]):
+            if entry['service_item'].unique_identifier != current.unique_identifier:
+                continue
+            following = manager.service_items[index + 1]['service_item']
+            if (following.is_valid and following.name == 'media'
+                    and not following.is_capable(ItemCapabilities.CanStream)):
+                self.queued_media_id = following.unique_identifier
+                try:
+                    manager.set_item(index + 1)
+                finally:
+                    self.queued_media_id = None
+            break
+
+    def _set_media_queue(self, checked):
+        self.play_next_media = checked
+
+    def _fade_live_media(self):
+        controller = self.live_controller
+        if (controller.media_play_item.is_playing == MediaState.Playing
+                and self.fade.state() != QtCore.QAbstractAnimation.State.Running):
+            self.fade.setStartValue(get_volume(controller))
+            self.fade.start()
+
+    def _fade_volume(self, value):
+        controller = self.live_controller
+        if controller.media_play_item.is_playing == MediaState.Playing:
+            self._set_player_volume(controller, value)
+
+    def _fade_finished(self):
+        controller = self.live_controller
+        if controller.media_play_item.is_playing == MediaState.Playing:
+            self.media_stop(controller)
 
     def _media_status_changed_preview(self) -> None:
         """
@@ -224,6 +283,13 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         controller.media_player.setup(controller, self._define_display(controller))
         controller.audio_player = AudioPlayer()
         controller.audio_player.setup(controller, self._define_display(controller))
+        if controller.is_live:
+            controller.mediabar.add_toolbar_action(
+                'playbackFade', text=translate('OpenLP.MediaController', 'Fade out and stop'),
+                icon=UiIcons().stop, triggers=self._fade_live_media)
+            controller.mediabar.add_toolbar_action(
+                'playbackQueue', text=translate('OpenLP.MediaController', 'Play consecutive media items'),
+                icon=UiIcons().get_icon_variant_selected('repeat'), checked=False, triggers=self._set_media_queue)
 
     @staticmethod
     def set_controls_visible(controller: SlideController, value: bool) -> None:
@@ -336,6 +402,7 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
             return
 
         if controller.media_play_item.is_background \
+            or (self.queued_media_id is not None and service_item.unique_identifier == self.queued_media_id) \
             or service_item.will_auto_start \
             or self.settings.value("media/media auto start") == QtCore.Qt.CheckState.Checked \
             or controller.media_play_item.is_theme_background \
@@ -444,6 +511,9 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         :param mode: The mode the code is being called from
         :return: None
         """
+        fade_action = controller.mediabar.actions_map.get('playbackFade')
+        if fade_action is not None:
+            fade_action.setEnabled(mode == 'play')
         controller.mediabar.blockSignals(True)
         if controller.media_play_item.is_theme_background:
             loop_set = False
@@ -510,6 +580,8 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         :return bool
         """
         self.log_debug(f"media_stop is_live:{controller.is_live}")
+        if controller.is_live:
+            self.fade.stop()
         # lets save current playing state for restart
         controller.media_play_item.media_autostart = controller.media_player.status()
         controller.media_play_item.audio_autostart = controller.audio_player.status()
@@ -571,6 +643,8 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         :param controller: The controller that needs to be stopped
         """
         self.log_debug(f"media_stop is_live:{controller.is_live}")
+        if controller.is_live:
+            self.fade.stop()
         if controller.audio_player and controller.media_play_item.audio_file:
             controller.audio_player.stop()
         if controller.media_player and controller.media_play_item.media_file:
@@ -611,14 +685,20 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         :param volume: The volume to be set
         """
         self.log_debug(f"media_volume {volume}")
+        if controller.is_live:
+            self.fade.stop()
         save_volume(controller, volume)
+        self._set_player_volume(controller, volume)
+        controller.mediabar.volume_slider.setValue(volume)
+        controller.mediabar.volume_label.setText(format_volume(volume))
+
+    @staticmethod
+    def _set_player_volume(controller, volume):
         if controller.media_play_item.media_type == MediaType.Dual:
             controller.media_player.volume(0)
             controller.audio_player.volume(volume)
         else:
             controller.media_player.volume(volume)
-        controller.mediabar.volume_slider.setValue(volume)
-        controller.mediabar.volume_label.setText(format_volume(volume))
 
     def media_seek_msg(self, msg: list):
         """
@@ -652,6 +732,8 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         :param delayed: Should the controller briefly remain visible.
         """
         self.log_debug("media_reset")
+        if controller.is_live:
+            self.fade.stop()
         self.set_controls_visible(controller, False)
         controller.media_player.reset()
         if controller.is_live and delayed:

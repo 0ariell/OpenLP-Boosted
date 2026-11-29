@@ -2,6 +2,8 @@
 
 const stage = document.body.dataset.stage === 'true';
 const byId = id => document.getElementById(id);
+const translations = JSON.parse(byId('translations').textContent);
+const t = text => translations[text] ?? text;
 const api = new URL('../api/v2/', document.querySelector('.brand').href + '/');
 let online = false;
 let busy = false;
@@ -83,8 +85,8 @@ function renderLive(item, items) {
     const nextItem = currentSlide ? items[serviceIndex + 1] : null;
     byId('title').textContent = item.title ?? '';
     byId('current').textContent = currentSlide
-        ? (currentSlide.text || currentSlide.title || 'Slide without text')
-        : 'Nothing on air.';
+        ? (currentSlide.text || currentSlide.title || t('Slide without text'))
+        : t('Nothing on air.');
     byId('next').textContent = nextSlide?.text || nextSlide?.title || nextItem?.title || '—';
     const notes = [item.notes, currentSlide?.slide_notes].filter(Boolean).join('\n\n');
     byId('notes').textContent = notes;
@@ -107,7 +109,7 @@ async function poll() {
     } catch {
         online = false;
     } finally {
-        byId('connection').textContent = online ? 'Connected' : 'Disconnected · content may be out of date';
+        byId('connection').textContent = online ? t('Connected') : t('Disconnected · content may be out of date');
         byId('connection').dataset.state = online ? 'online' : 'offline';
         if (!stage) {
             updateControls();
@@ -130,9 +132,9 @@ async function command(path, body, onSuccess) {
         if (error.message === '401') {
             token = '';
             requiresLogin = true;
-            feedback(path === 'core/login' ? 'Invalid username or password.' : 'Sign in again to unlock controls.');
+            feedback(path === 'core/login' ? t('Invalid username or password.') : t('Sign in again to unlock controls.'));
         } else {
-            feedback('Could not confirm the command. Check the live view before trying again.');
+            feedback(t('Could not confirm the command. Check the live view before trying again.'));
         }
     } finally {
         busy = false;

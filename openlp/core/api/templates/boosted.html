@@ -1,10 +1,11 @@
+{% macro t(text) %}{{ strings.get(text, text) }}{% endmacro %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10141c">
-    <title>{{ 'Stage' if stage else 'Mobile Control' }} · OpenLP Boosted</title>
+    <title>{{ t('Stage' if stage else 'Mobile Control') }} · OpenLP Boosted</title>
     <link rel="stylesheet" href="{{ url_for('main.boosted_asset', filename='remote.css') }}">
     <script defer src="{{ url_for('main.boosted_asset', filename='remote.js') }}"></script>
 </head>
@@ -12,59 +13,60 @@
     <header>
         <div>
             <a class="brand" href="{{ url_for('main.boosted_view', stage=False) }}">OpenLP Boosted</a>
-            <h1>{{ 'Stage' if stage else 'Mobile Control' }}</h1>
+            <h1>{{ t('Stage' if stage else 'Mobile Control') }}</h1>
         </div>
-        {% if stage %}<time id="clock" aria-label="Local time"></time>{% endif %}
-        <span id="connection" role="status" data-state="offline">Connecting…</span>
+        {% if stage %}<time id="clock" aria-label="{{ t('Local time') }}"></time>{% endif %}
+        <span id="connection" role="status" data-state="offline">{{ t('Connecting…') }}</span>
     </header>
     <main>
         {% if not stage %}
         <section class="panel" aria-labelledby="display-heading">
-            <h2 id="display-heading">Projection</h2>
+            <h2 id="display-heading">{{ t('Projection') }}</h2>
             <div id="display-controls" class="controls">
-                <button type="button" data-display="show" disabled>Show</button>
-                <button type="button" data-display="blank" disabled>Black</button>
-                <button type="button" data-display="theme" disabled>Theme</button>
-                <button type="button" data-display="desktop" disabled>Desktop</button>
+                <button type="button" data-display="show" disabled>{{ t('Show') }}</button>
+                <button type="button" data-display="blank" disabled>{{ t('Black') }}</button>
+                <button type="button" data-display="theme" disabled>{{ t('Theme') }}</button>
+                <button type="button" data-display="desktop" disabled>{{ t('Desktop') }}</button>
             </div>
         </section>
         <form id="login" class="panel" hidden>
-            <h2>Unlock controls</h2>
-            <label>Username <input name="username" autocomplete="username" required></label>
-            <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-            <button type="submit">Sign in</button>
+            <h2>{{ t('Unlock controls') }}</h2>
+            <label>{{ t('Username') }} <input name="username" autocomplete="username" required></label>
+            <label>{{ t('Password') }} <input name="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">{{ t('Sign in') }}</button>
         </form>
         <p id="feedback" role="status" hidden></p>
         {% endif %}
         <div class="slides">
             <section class="panel current">
-                <h2>Current slide</h2>
+                <h2>{{ t('Current slide') }}</h2>
                 <p id="title"></p>
-                <p id="current">Waiting for OpenLP…</p>
+                <p id="current">{{ t('Waiting for OpenLP…') }}</p>
                 {% if not stage %}
                 <div class="controls" id="slide-controls">
-                    <button type="button" data-progress="previous" disabled>Previous slide</button>
-                    <button type="button" data-progress="next" disabled>Next slide</button>
+                    <button type="button" data-progress="previous" disabled>{{ t('Previous slide') }}</button>
+                    <button type="button" data-progress="next" disabled>{{ t('Next slide') }}</button>
                 </div>
                 {% endif %}
             </section>
             <section class="panel next">
-                <h2>Up next</h2>
+                <h2>{{ t('Up next') }}</h2>
                 <p id="next">—</p>
             </section>
         </div>
         <section id="notes-panel" class="panel" hidden>
-            <h2>Notes</h2>
+            <h2>{{ t('Notes') }}</h2>
             <p id="notes"></p>
         </section>
         {% if not stage %}
         <section class="panel">
-            <h2>Service</h2>
-            <p id="service-empty" hidden>The service is empty.</p>
+            <h2>{{ t('Service') }}</h2>
+            <p id="service-empty" hidden>{{ t('The service is empty.') }}</p>
             <ol id="service"></ol>
         </section>
-        <footer><a href="{{ url_for('main.boosted_view', stage=True) }}">Open stage view</a></footer>
+        <footer><a href="{{ url_for('main.boosted_view', stage=True) }}">{{ t('Open stage view') }}</a></footer>
         {% endif %}
     </main>
+    <script id="translations" type="application/json">{{ strings | tojson }}</script>
 </body>
 </html>

@@ -109,10 +109,14 @@ class FirstTimeForm(QtWidgets.QWizard, UiFirstTimeWizard, RegistryProperties):
                                             QtCore.Qt.WindowType.WindowSystemMenuHint |
                                             QtCore.Qt.WindowType.WindowTitleHint |
                                             QtCore.Qt.WindowType.WindowCloseButtonHint)
+        self.has_run_wizard = True
         self.has_web_access = True
         self.web = ''
         self.is_index_downloaded = False
         self.setup_ui(self)
+        self.setOption(QtWidgets.QWizard.WizardOption.HaveCustomButton2, True)
+        self.setButtonText(QtWidgets.QWizard.WizardButton.CustomButton2,
+                           translate('OpenLP.FirstTimeWizard', 'Use recommended setup'))
         self.customButtonClicked.connect(self._on_custom_button_clicked)
         self.themes_list_widget.itemSelectionChanged.connect(self.on_themes_list_widget_selection_changed)
         self.themes_deselect_all_button.clicked.connect(self.themes_list_widget.clearSelection)
@@ -255,6 +259,7 @@ class FirstTimeForm(QtWidgets.QWizard, UiFirstTimeWizard, RegistryProperties):
         self.theme_combo_box.clear()
         self.remote_page.can_download_remote = False
         self.button(QtWidgets.QWizard.WizardButton.CustomButton1).setVisible(False)
+        self.button(QtWidgets.QWizard.WizardButton.CustomButton2).setVisible(not self.has_run_wizard)
         if self.has_run_wizard and self.plugin_manager is not None:
             self.songs_check_box.setChecked(self.plugin_manager.get_plugin_by_name('songs').is_active())
             self.bible_check_box.setChecked(self.plugin_manager.get_plugin_by_name('bibles').is_active())
@@ -289,6 +294,8 @@ class FirstTimeForm(QtWidgets.QWizard, UiFirstTimeWizard, RegistryProperties):
         back_button.setVisible(True)
         next_button.setVisible(True)
         internet_settings_button.setVisible(False)
+        self.button(QtWidgets.QWizard.WizardButton.CustomButton2).setVisible(
+            not self.has_run_wizard and page_id == FirstTimePage.Welcome)
         self.application.process_events()
         if page_id == FirstTimePage.SampleOption:
             internet_settings_button.setVisible(True)
@@ -365,6 +372,8 @@ class FirstTimeForm(QtWidgets.QWizard, UiFirstTimeWizard, RegistryProperties):
             proxy_dialog = ProxyDialog(self)
             proxy_dialog.retranslate_ui()
             proxy_dialog.exec()
+        elif which == QtWidgets.QWizard.WizardButton.CustomButton2 and not self.has_run_wizard:
+            self.reject()
 
     def on_projectors_check_box_clicked(self):
         # When clicking projectors_check box, change the visibility setting for Projectors panel.

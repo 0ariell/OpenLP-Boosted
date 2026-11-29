@@ -1050,13 +1050,14 @@ def test_service_manager_list_drag_move_event():
     """
     # GIVEN: A service manager and a mocked event
     service_manager_list = ServiceManagerList(None)
-    mocked_event = MagicMock()
+    mime_data = QtCore.QMimeData()
+    mime_data.setText('media')
+    event = QtGui.QDragMoveEvent(QtCore.QPoint(), QtCore.Qt.DropAction.CopyAction, mime_data,
+                                 QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.NoModifier)
 
-    # WHEN: The dragMoveEvent method is called
-    service_manager_list.dragMoveEvent(mocked_event)
+    service_manager_list.dragMoveEvent(event)
 
-    # THEN: The accept() method on the event is called
-    mocked_event.accept.assert_called_once_with()
+    assert event.isAccepted()
 
 
 def test_service_manager_list_key_press_event():
@@ -1074,67 +1075,28 @@ def test_service_manager_list_key_press_event():
     mocked_event.ignore.assert_called_once_with()
 
 
-def test_service_manager_list_mouse_move_event_not_left_button():
-    """
-    Test that the ServiceManagerList.mouseMoveEvent slot ignores the event if it's not a left-click
-    """
-    # GIVEN: A service manager and a mocked event
-    service_manager_list = ServiceManagerList(None)
-    mocked_event = MagicMock()
-    mocked_event.buttons.return_value = QtCore.Qt.MouseButton.RightButton
-
-    # WHEN: The mouseMoveEvent method is called
-    service_manager_list.mouseMoveEvent(mocked_event)
-
-    # THEN: The ignore() method on the event is called
-    mocked_event.ignore.assert_called_once_with()
-
-
-@patch('openlp.core.ui.servicemanager.QtGui.QCursor')
-def test_service_manager_list_mouse_move_event_no_item(MockQCursor: MagicMock):
-    """
-    Test that the ServiceManagerList.mouseMoveEvent slot ignores the event if it's not over an item
-    """
-    # GIVEN: A service manager and a mocked event
-    service_manager_list = ServiceManagerList(None)
-    service_manager_list.itemAt = MagicMock(return_value=None)
-    service_manager_list.mapFromGlobal = MagicMock()
-    mocked_event = MagicMock()
-    mocked_event.buttons.return_value = QtCore.Qt.MouseButton.LeftButton
-
-    # WHEN: The mouseMoveEvent method is called
-    service_manager_list.mouseMoveEvent(mocked_event)
-
-    # THEN: The ignore() method on the event is called
-    mocked_event.ignore.assert_called_once_with()
-
-
-@patch('openlp.core.ui.servicemanager.QtGui.QCursor')
 @patch('openlp.core.ui.servicemanager.QtGui.QDrag')
-@patch('openlp.core.ui.servicemanager.QtCore.QMimeData')
-def test_service_manager_list_mouse_move_event(MockQMimeData: MagicMock, MockQDrag: MagicMock,
-                                               MockQCursor: MagicMock):
-    """
-    Test that the ServiceManagerList.mouseMoveEvent slot ignores the event if it's not over an item
-    """
-    # GIVEN: A service manager and a mocked event
+def test_service_manager_list_start_drag(mock_drag):
+    """Qt's drag threshold starts an internal move with the service MIME marker."""
     service_manager_list = ServiceManagerList(None)
-    service_manager_list.itemAt = MagicMock(return_value=True)
-    service_manager_list.mapFromGlobal = MagicMock()
-    mocked_event = MagicMock()
-    mocked_event.buttons.return_value = QtCore.Qt.MouseButton.LeftButton
-    mocked_drag = MagicMock()
-    MockQDrag.return_value = mocked_drag
-    mocked_mime_data = MagicMock()
-    MockQMimeData.return_value = mocked_mime_data
 
-    # WHEN: The mouseMoveEvent method is called
-    service_manager_list.mouseMoveEvent(mocked_event)
+    service_manager_list.startDrag(QtCore.Qt.DropAction.MoveAction)
 
-    # THEN: The ignore() method on the event is called
-    mocked_drag.setMimeData.assert_called_once_with(mocked_mime_data)
-    mocked_mime_data.setText.assert_called_once_with('ServiceManager')
-    mocked_drag.exec.assert_called_once_with(QtCore.Qt.DropAction.CopyAction)
+    drag = mock_drag.return_value
+    assert drag.setMimeData.call_args.args[0].text() == 'ServiceManager'
+    drag.exec.assert_called_once_with(QtCore.Qt.DropAction.MoveAction)
+
+
+def test_internal_drop_slot_uses_half_row():
+    service_manager_list = ServiceManagerList(None)
+    first = QtWidgets.QTreeWidgetItem(['First'])
+    second = QtWidgets.QTreeWidgetItem(['Second'])
+    service_manager_list.addTopLevelItems([first, second])
+    service_manager_list.show()
+    rect = service_manager_list.visualItemRect(first)
+
+    assert service_manager_list.insertion_position(rect.topLeft())[0] == 0
+    assert service_manager_list.insertion_position(rect.bottomLeft())[0] == 1
 
 
 def test_on_new_service_clicked_not_saved_cancel(registry: Registry):

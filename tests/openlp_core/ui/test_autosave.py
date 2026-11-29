@@ -317,5 +317,5 @@ def test_update_item_states_shows_progress(service_manager, settings, registry):
     from openlp.core.ui.servicemanager import ITEM_STATE_ROLE
     states = [service_manager.service_manager_list.topLevelItem(i).data(0, ITEM_STATE_ROLE) for i in range(3)]
     assert states == ['done', 'live', 'next']
-    assert service_manager.progress_label.text() == 'Item 2 of 3'
+    assert service_manager.progress_label.text() == 'Item 2 of 3 · Untimed items: 3'
     assert not service_manager.progress_label.isHidden()

@@ -54,13 +54,22 @@ dispositivo conectado a la misma red que el equipo de proyección.
 Las dos vistas vienen incluidas con OpenLP y usan su servidor y su API existentes. La vista de escenario y las
 lecturas de estado siguen el acceso de lectura de la API en la red local.
 
-### Pendientes de la hoja inicial
+### Cambios para la primera publicación
 
-- [ ] Traducir al español los textos nuevos de escritorio y web.
-- [ ] Revisar el arrastre de ítems y agregar una duración estimada del servicio.
-- [ ] Revisar la longitud del asistente de primer uso.
-- [ ] Unificar los controles de medios e incorporar fundidos y cola de reproducción.
-- [ ] Verificar y corregir la migración de ajustes con PySide6 en la versión de Linux usada para distribuir el fork.
+- Traducciones de escritorio en el catálogo **Español** y vistas web en español según el idioma del navegador.
+- La lista del servicio marca dónde se insertará el elemento al arrastrarlo y suma la duración conocida de medios
+  recortados y diapositivas con avance automático. También cuenta los ítems cuya duración decide el operador.
+- **Usar configuración recomendada** abre OpenLP desde la primera página del asistente sin descargar ejemplos.
+- En la barra de medios de **En vivo**, el fundido baja el volumen y detiene la reproducción. La cola opcional
+  reproduce los medios consecutivos del servicio y se corta al llegar a otro tipo de ítem.
+- Los ajustes heredados en archivos INI se migran antes de que Qt cargue los valores antiguos.
+
+## Instalación
+
+Buscá la versión más reciente en [GitHub Releases](https://github.com/0ariell/OpenLp-boosted/releases).
+Para Debian 13 de 64 bits, abrí el archivo `.deb` con el instalador de paquetes o ejecutá
+`sudo apt install ./OpenLP-Boosted-*-Debian13-amd64.deb`. Luego buscá **OpenLP Boosted** en el menú.
+Si la publicación incluye el archivo `Windows-x64-Setup.exe`, abrilo en Windows para instalar la aplicación.
 
 ## Desarrollo
 
