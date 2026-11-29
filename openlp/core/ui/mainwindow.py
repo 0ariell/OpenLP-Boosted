@@ -55,11 +55,13 @@ from openlp.core.ui.formattingtagform import FormattingTagForm
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.pluginform import PluginForm
 from openlp.core.ui.printserviceform import PrintServiceForm
+from openlp.core.ui.boosted import repolish
+from openlp.core.ui.commandbar import build_command_bar, describe_save_state, describe_screen
 from openlp.core.ui.quicksearch import QuickSearchDialog
 from openlp.core.ui.servicemanager import ServiceManager
 from openlp.core.ui.settingsform import SettingsForm
 from openlp.core.ui.shortcutlistform import ShortcutListForm
-from openlp.core.ui.style import PROGRESSBAR_STYLE, get_library_stylesheet
+from openlp.core.ui.style import PROGRESSBAR_STYLE, get_library_stylesheet, is_boosted_theme
 from openlp.core.ui.thememanager import ThemeManager
 from openlp.core.version import get_version
 from openlp.core.widgets.dialogs import FileDialog
@@ -136,6 +138,13 @@ class Ui_MainWindow(object):
         self.load_progress_bar.hide()
         self.load_progress_bar.setValue(0)
         self.load_progress_bar.setStyleSheet(PROGRESSBAR_STYLE)
+        # Where OpenLP projects to, and whether the service is saved: the two things an operator must never guess
+        self.screen_status_label = QtWidgets.QLabel(self.status_bar)
+        self.screen_status_label.setObjectName('screen_status_label')
+        self.status_bar.addPermanentWidget(self.screen_status_label)
+        self.save_status_label = QtWidgets.QLabel(self.status_bar)
+        self.save_status_label.setObjectName('save_status_label')
+        self.status_bar.addPermanentWidget(self.save_status_label)
         # Which layout preset is in use (Show all / Setup / Live), so the operator knows why panels are hidden
         self.view_mode_label = QtWidgets.QLabel(self.status_bar)
         self.view_mode_label.setObjectName('view_mode_label')
@@ -356,13 +365,6 @@ class Ui_MainWindow(object):
         add_actions(self.menu_bar, (self.file_menu.menuAction(), self.view_menu.menuAction(),
                     self.tools_menu.menuAction(), self.settings_menu.menuAction(), self.help_menu.menuAction()))
         add_actions(self, [self.search_shortcut_action, self.quick_search_item])
-        # A visible button for the quick search, so that the feature can be discovered without knowing the shortcut
-        self.quick_search_button = QtWidgets.QToolButton(self.menu_bar)
-        self.quick_search_button.setObjectName('quick_search_button')
-        self.quick_search_button.setIcon(UiIcons().search)
-        self.quick_search_button.clicked.connect(self.on_quick_search_triggered)
-        self.quick_search_button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.menu_bar.setCornerWidget(self.quick_search_button, QtCore.Qt.Corner.TopRightCorner)
         # Initialise the translation
         self.retranslate_ui(main_window)
         self.media_tool_box.setCurrentIndex(0)
@@ -465,9 +467,6 @@ class Ui_MainWindow(object):
         self.web_site_item.setText(translate('OpenLP.MainWindow', '&Web Site'))
         self.quick_search_item.setText(translate('OpenLP.MainWindow', '&Quick Search'))
         self.quick_search_item.setToolTip(
-            translate('OpenLP.MainWindow', 'Search songs, Bibles, slides and media from anywhere (Ctrl+K).'))
-        self.quick_search_button.setText(translate('OpenLP.MainWindow', 'Quick Search'))
-        self.quick_search_button.setToolTip(
             translate('OpenLP.MainWindow', 'Search songs, Bibles, slides and media from anywhere (Ctrl+K).'))
         for item in self.language_group.actions():
             item.setText(item.objectName())
@@ -618,6 +617,9 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         process the bootstrap post setup request
         """
+        if is_boosted_theme():
+            self.command_bar = build_command_bar(self, self.live_controller)
+        self.update_screen_status()
         self.load_settings()
         self.restore_current_media_manager_item()
         Registry().execute('theme_change_global')
@@ -1113,6 +1115,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             self.screen_updating_lock.acquire()
             self.application.set_busy_cursor()
             self.renderer.resize(self.live_controller.screens.current.display_geometry.size())
+            self.update_screen_status()
             self.preview_controller.screen_size_changed()
             self.live_controller.setup_displays()
             self.live_controller.screen_size_changed()
@@ -1237,6 +1240,36 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         else:
             title = '{title} - {name}'.format(title=UiStrings().OpenLP, name=file_name)
         self.setWindowTitle(title)
+        self.update_save_status(modified)
+
+    def update_save_status(self, modified):
+        """
+        Show in the status bar whether the service is saved.
+        """
+        label = getattr(self, 'save_status_label', None)
+        if not isinstance(label, QtWidgets.QLabel):
+            return
+        try:
+            service_manager = self.service_manager_contents
+            file_name = service_manager.file_name()
+            autosave = bool(self.settings.value('advanced/autosave interval'))
+        except (AttributeError, KeyError):
+            file_name, autosave = None, False
+        label.setText(describe_save_state(modified, file_name, autosave))
+        label.setProperty('state', 'unsaved' if modified else 'saved')
+        repolish(label)
+
+    def update_screen_status(self):
+        """
+        Show in the status bar which screen OpenLP projects to.
+        """
+        label = getattr(self, 'screen_status_label', None)
+        if not isinstance(label, QtWidgets.QLabel):
+            return
+        text, ok = describe_screen()
+        label.setText(text)
+        label.setProperty('state', 'ok' if ok else 'warning')
+        repolish(label)
 
     def show_status_message(self, message: str):
         """

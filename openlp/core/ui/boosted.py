@@ -619,6 +619,54 @@ QFrame#preview_frame[mode="hidden"] {{
     border: 2px dashed {t.warning};
 }}
 
+/* ---------- Command bar ---------- */
+QToolBar#command_bar {{
+    background: {t.window};
+    border: none;
+    border-bottom: 1px solid {t.border};
+    padding: 4px 8px;
+    spacing: 4px;
+}}
+QToolBar#command_bar QToolButton {{
+    padding: 5px 10px;
+}}
+QLabel#command_bar_label {{
+    color: {t.text_muted};
+    padding: 0 4px 0 10px;
+    font-weight: 600;
+}}
+QToolBar#command_bar QToolButton#layout_button {{
+    border: 1px solid {t.border};
+    border-radius: 0;
+    margin: 0 -1px 0 0;
+}}
+QToolBar#command_bar QToolButton#layout_button:checked {{
+    background: {t.accent_soft};
+    border-color: {t.accent};
+}}
+QToolBar#command_bar QToolButton#screen_button {{
+    border: 1px solid {t.border};
+    font-weight: 600;
+}}
+QToolBar#command_bar QToolButton#screen_button[mode="live"]:checked {{
+    background: {t.live};
+    border-color: {t.live};
+    color: #ffffff;
+}}
+QToolBar#command_bar QToolButton#screen_button[mode="theme"]:checked,
+QToolBar#command_bar QToolButton#screen_button[mode="black"]:checked,
+QToolBar#command_bar QToolButton#screen_button[mode="desktop"]:checked {{
+    background: {t.warning};
+    border-color: {t.warning};
+    color: #111317;
+}}
+QLabel#screen_status_label[state="warning"], QLabel#save_status_label[state="unsaved"] {{
+    color: {t.warning};
+}}
+QLabel#screen_status_label[state="ok"], QLabel#save_status_label[state="saved"] {{
+    color: {t.text_muted};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};
