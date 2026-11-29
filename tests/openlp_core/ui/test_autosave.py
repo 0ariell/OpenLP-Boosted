@@ -222,3 +222,29 @@ def test_save_keeps_items_with_missing_files_in_the_open_service(service_manager
     with zipfile.ZipFile(str(tmp_path / 'service.osz')) as zip_file:
         data = json.loads(zip_file.read('service_data.osj'))
     assert [entry['serviceitem']['header']['title'] for entry in data if 'serviceitem' in entry] == ['fine']
+
+
+def test_delete_several_selected_items_and_undo(service_manager, settings):  # noqa: F811
+    """Selected items are deleted together and come back together with one undo"""
+    # GIVEN: A painted service list with four items, the first and third selected
+    for title in ('one', 'two', 'three', 'four'):
+        _add_titled_item(service_manager, title)
+    service_manager._repaint_service_list()
+    top_level = [service_manager.service_manager_list.topLevelItem(i) for i in range(4)]
+    service_manager.service_manager_list.clearSelection()
+    top_level[0].setSelected(True)
+    top_level[2].setSelected(True)
+
+    # WHEN: Delete is used
+    service_manager.delete_item()
+
+    # THEN: Both are gone, and a single undo brings both back
+    assert _titles(service_manager) == ['two', 'four']
+    service_manager.repaint_service_list = MagicMock()
+    service_manager.undo()
+    assert _titles(service_manager) == ['one', 'two', 'three', 'four']
+
+
+def test_service_list_allows_extended_selection(service_manager):  # noqa: F811
+    assert service_manager.service_manager_list.selectionMode() == \
+        QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection

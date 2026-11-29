@@ -77,6 +77,8 @@ class ServiceManagerList(QtWidgets.QTreeWidget):
         self.setAlternatingRowColors(True)
         self.setHeaderHidden(True)
         self.setExpandsOnDoubleClick(False)
+        # Several items can be selected (Ctrl/Shift+click) to delete them in one go
+        self.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
         self.service_manager = service_manager
 
     def dragEnterEvent(self, event):
@@ -113,7 +115,8 @@ class ServiceManagerList(QtWidgets.QTreeWidget):
             elif event.key() == QtCore.Qt.Key.Key_Delete:
                 self.service_manager.on_delete_from_service()
                 event.accept()
-            event.ignore()
+            else:
+                event.ignore()
         else:
             event.ignore()
 
@@ -162,12 +165,14 @@ class Ui_ServiceManager(object):
                                         tooltip=translate('OpenLP.ServiceManager', 'Save this service.'),
                                         triggers=self.decide_save_method)
         self.toolbar.addSeparator()
-        self.theme_label = QtWidgets.QLabel('{theme}:'.format(theme=UiStrings().Theme), widget)
+        self.theme_label = QtWidgets.QLabel(translate('OpenLP.ServiceManager', 'Service theme:'), widget)
         self.theme_label.setContentsMargins(3, 3, 3, 3)
         self.theme_label.setObjectName('theme_label')
         self.toolbar.add_toolbar_widget(self.theme_label)
         self.theme_combo_box = QtWidgets.QComboBox(self.toolbar)
-        self.theme_combo_box.setToolTip(translate('OpenLP.ServiceManager', 'Select a theme for the service.'))
+        self.theme_combo_box.setToolTip(translate('OpenLP.ServiceManager',
+                                                  'The theme used by the items of this service, unless an item has '
+                                                  'its own theme (see Settings > Themes for which one wins).'))
         self.theme_combo_box.setSizeAdjustPolicy(
             QtWidgets.QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.theme_combo_box.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
@@ -1755,18 +1760,41 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.drop_position = -1
         self.set_modified()
 
+    def selected_item_indexes(self):
+        """
+        The positions of all the service items that are selected (an item counts when one of its slides is selected).
+
+        :return list[int]: Sorted, zero based positions
+        """
+        indexes = set()
+        for item in self.service_manager_list.selectedItems():
+            parent_item = item.parent() or item
+            position = parent_item.data(0, QtCore.Qt.ItemDataRole.UserRole)
+            if isinstance(position, int):
+                indexes.add(position - 1)
+        return sorted(index for index in indexes if 0 <= index < len(self.service_items))
+
     def delete_item(self):
         """
-        Remove the current item from the service.
+        Remove the selected items from the service.
         """
-        item = self.find_service_item()[0]
-        if item != -1:
-            self.push_undo(translate('OpenLP.ServiceManager', 'Delete item "{title}"').format(
-                title=self.service_items[item]['service_item'].title))
-            self.service_items.remove(self.service_items[item])
-            self.repaint_service_list(item - 1, -1)
-            self.set_modified()
-            self.servicemanager_changed.emit()
+        indexes = self.selected_item_indexes()
+        if not indexes:
+            item = self.find_service_item()[0]
+            indexes = [item] if item != -1 else []
+        if not indexes:
+            return
+        if len(indexes) == 1:
+            label = translate('OpenLP.ServiceManager', 'Delete item "{title}"').format(
+                title=self.service_items[indexes[0]]['service_item'].title)
+        else:
+            label = translate('OpenLP.ServiceManager', 'Delete {count} items').format(count=len(indexes))
+        self.push_undo(label)
+        for index in reversed(indexes):
+            del self.service_items[index]
+        self.repaint_service_list(indexes[0] - 1, -1)
+        self.set_modified()
+        self.servicemanager_changed.emit()
 
     def make_preview(self):
         """
