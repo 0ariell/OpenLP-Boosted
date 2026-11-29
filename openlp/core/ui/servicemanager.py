@@ -803,7 +803,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                 title = translate('OpenLP.ServiceManager', 'Service File(s) Missing')
                 message = translate('OpenLP.ServiceManager',
                                     'The following file(s) in the service are missing: {name}\n\n'
-                                    'These files will be removed if you continue to save.'
+                                    'The items that use them will not be included in the saved file, but they stay '
+                                    'in the service until you remove them.'
                                     ).format(name='\n\t'.join(missing_list))
                 answer = QtWidgets.QMessageBox.critical(self, title, message,
                                                         QtWidgets.QMessageBox.StandardButton(
@@ -816,7 +817,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             if not self._save_lite:
                 item['service_item'].remove_invalid_frames(missing_list)
                 if item['service_item'].missing_frames():
-                    self.service_items.remove(item)
+                    # Leave the item out of the saved file, but do not destroy it in the service that is open: the
+                    # file may only be on a drive that is not connected right now
                     continue
             service_item = item['service_item'].get_service_repr(self._save_lite)
             # Add the service item to the service.

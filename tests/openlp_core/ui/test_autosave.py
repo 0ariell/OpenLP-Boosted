@@ -199,3 +199,26 @@ def test_undo_is_limited_and_empty_undo_does_nothing(service_manager, settings):
     for i in range(40):
         service_manager.push_undo(str(i))
     assert len(service_manager._undo_stack) == 30
+
+
+def test_save_keeps_items_with_missing_files_in_the_open_service(service_manager, settings, tmp_path):  # noqa: F811
+    """Saving must not delete items whose files are missing from the service that is open"""
+    # GIVEN: A service with an item whose only file is missing and one that is fine
+    missing_item = _add_titled_item(service_manager, 'missing')
+    ok_item = _add_titled_item(service_manager, 'fine')
+    missing_item.missing_frames = MagicMock(return_value=True)
+    ok_item.missing_frames = MagicMock(return_value=False)
+    service_manager.set_file_name(tmp_path / 'service.osz')
+    service_manager.get_write_file_list = MagicMock(return_value=([], ['/gone/file.png']))
+    service_manager.repaint_service_list = MagicMock()
+
+    # WHEN: The service is saved after confirming the warning
+    with patch('openlp.core.ui.servicemanager.QtWidgets.QMessageBox.critical',
+               return_value=QtWidgets.QMessageBox.StandardButton.Ok):
+        assert service_manager.save_file() is True
+
+    # THEN: Both items are still in the open service, and only the good one was written to the file
+    assert _titles(service_manager) == ['missing', 'fine']
+    with zipfile.ZipFile(str(tmp_path / 'service.osz')) as zip_file:
+        data = json.loads(zip_file.read('service_data.osj'))
+    assert [entry['serviceitem']['header']['title'] for entry in data if 'serviceitem' in entry] == ['fine']
