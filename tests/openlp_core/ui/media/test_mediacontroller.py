@@ -818,3 +818,12 @@ def test_media_pause_dual(media_env):
     mocked_controller.audio_player.pause.assert_called_once()
     mocked_controller.media_player.pause.assert_not_called()
     mocked_controller.output_has_changed.assert_called_once()
+
+
+def test_format_volume():
+    """The volume is shown as a percentage, not as a time"""
+    from openlp.core.ui.media import format_volume
+    assert format_volume(50) == '50 %'
+    assert format_volume(100.4) == '100 %'
+    assert format_volume(-5) == '0 %'
+    assert format_volume(None) == '0 %'

@@ -208,4 +208,15 @@ def format_play_seconds(seconds: float) -> str:
     return f"{secs:01d}.{psec:01d}"
 
 
+def format_volume(volume) -> str:
+    """
+    Format a volume (0 to 100) for the media toolbar, e.g. "50 %".
+    """
+    try:
+        volume = int(round(float(volume)))
+    except (TypeError, ValueError):
+        volume = 0
+    return '{volume} %'.format(volume=max(0, min(volume, 100)))
+
+
 media_empty_song = [{"title": "", "text": "", "verse": 0, "footer": ""}]

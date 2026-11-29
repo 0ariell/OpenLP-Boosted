@@ -196,7 +196,7 @@ class MediaToolbar(OpenLPToolbar):
             self.add_toolbar_widget(self.seek_slider)
             self.seek_slider.valueChanged.connect(self._on_action)
         self.volume_label = QtWidgets.QLabel()
-        self.volume_label.setText(' 00:00')
+        self.volume_label.setText('100 %')
         self.volume_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
         self.volume_label.setToolTip(translate('OpenLP.SlideController', 'Volume.'))
         self.volume_label.setMinimumSize(90, 0)

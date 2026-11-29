@@ -33,7 +33,7 @@ from openlp.core.lib.ui import critical_error_message_box, warning_message_box
 from openlp.core.state import State
 from openlp.core.ui import DisplayControllerType, HideMode
 from openlp.core.ui.media import MediaPlayItem, MediaState, MediaType, \
-    format_play_seconds, format_play_time, get_volume, media_state, parse_stream_path, \
+    format_play_time, format_volume, get_volume, media_state, parse_stream_path, \
     save_volume, saved_looping_playback, toggle_looping_playback
 from openlp.core.ui.media.audioplayer import AudioPlayer
 from openlp.core.ui.media.mediainfo import media_info
@@ -618,7 +618,7 @@ class MediaController(QtWidgets.QWidget, RegistryBase, LogMixin, RegistryPropert
         else:
             controller.media_player.volume(volume)
         controller.mediabar.volume_slider.setValue(volume)
-        controller.mediabar.volume_label.setText(f"{format_play_seconds(volume)}")
+        controller.mediabar.volume_label.setText(format_volume(volume))
 
     def media_seek_msg(self, msg: list):
         """
