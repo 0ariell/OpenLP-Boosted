@@ -391,6 +391,7 @@ class Settings(QtCore.QSettings):
         'advanced/prefer windowed screen capture': False,
         'advanced/search as type': True,
         'advanced/ui_theme_name': UiThemes.BoostedAutomatic,
+        'advanced/autosave interval': 2,
         'advanced/delete service item confirmation': False,
         'advanced/hidpi mode': HiDPIMode.Default,
         'alerts/font face': QtGui.QFont().family(),

@@ -686,6 +686,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.log_info(self.application.args)
         if self.application.args and len(self.application.args) > 1:
             self.open_cmd_line_files(self.application.args)
+        elif self.service_manager_contents.recover_autosave():
+            pass
         elif self.settings.value('core/auto open'):
             self.service_manager_contents.load_last_file()
         # This will store currently used layout preset so it remains enabled on next startup.
@@ -1126,6 +1128,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             else:
                 event.accept()
         if event.isAccepted():
+            # The service was saved or the user chose to throw it away: no recovery copy is needed
+            self.service_manager_contents.discard_autosave()
             with self._show_wait_dialog(translate('OpenLP.MainWindow', 'Please Wait'),
                                         translate('OpenLP.MainWindow', 'Waiting for some things to finish...')):
                 # Wait for all the threads to complete

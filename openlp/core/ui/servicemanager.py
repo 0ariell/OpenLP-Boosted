@@ -25,6 +25,7 @@ import html
 import json
 import shutil
 import os
+import time
 import zipfile
 from contextlib import suppress
 from datetime import datetime, timedelta
@@ -46,6 +47,7 @@ from openlp.core.lib.plugin import PluginStatus
 from openlp.core.lib.serviceitem import ServiceItem
 from openlp.core.lib.ui import create_widget_action, critical_error_message_box, find_and_set_in_combo_box
 from openlp.core.state import State
+from openlp.core.ui.autosave import get_autosave_path, has_autosave, remove_autosave, write_autosave
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.media import get_supported_media_suffix
 from openlp.core.ui.serviceitemeditform import ServiceItemEditForm
@@ -53,6 +55,10 @@ from openlp.core.ui.servicenoteform import ServiceNoteForm
 from openlp.core.ui.starttimeform import StartTimeForm
 from openlp.core.widgets.dialogs import FileDialog
 from openlp.core.widgets.toolbar import OpenLPToolbar
+
+
+# How often (ms) it is checked whether the recovery copy of the service needs to be written
+AUTOSAVE_CHECK_INTERVAL_MS = 30 * 1000
 
 
 class ServiceManagerList(QtWidgets.QTreeWidget):
@@ -340,6 +346,12 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.repaint_service_list_timer.timeout.connect(self._try_run_repaint_service_list)
         self.is_running_repaint = False
         self.repaint_select_indexes = (None, None)
+        # Recovery copy of the service, written regularly while the service has unsaved changes
+        self._autosaved_id = None
+        self._last_autosave = None
+        self.autosave_timer = QtCore.QTimer(self)
+        self.autosave_timer.setInterval(AUTOSAVE_CHECK_INTERVAL_MS)
+        self.autosave_timer.timeout.connect(self.autosave)
 
     def bootstrap_initialise(self):
         """
@@ -370,6 +382,71 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.service_note_form = ServiceNoteForm()
         self.service_item_edit_form = ServiceItemEditForm()
         self.start_time_form = StartTimeForm()
+        if self.settings.value('advanced/autosave interval'):
+            self.autosave_timer.start()
+
+    def autosave(self):
+        """
+        Write the recovery copy of the service if it has unsaved changes that are not in the copy yet.
+        """
+        interval = self.settings.value('advanced/autosave interval')
+        if not interval or not self.is_modified() or self._autosaved_id == self.service_id:
+            return
+        # Only write when the last write was long enough ago, so that a busy operator is not slowed down
+        now = time.monotonic()
+        if self._last_autosave is not None and now - self._last_autosave < interval * 60:
+            return
+        try:
+            service = [{'openlp_core': {'lite-service': True, 'service-theme': self.service_theme,
+                                        'openlp-servicefile-version': 3}}]
+            for item in self.service_items:
+                service.append({'serviceitem': item['service_item'].get_service_repr(True)})
+            write_autosave(service)
+            self._autosaved_id = self.service_id
+            self._last_autosave = now
+            self.log_debug('Service recovery copy written')
+        except Exception:
+            # An autosave must never get in the way of the service itself
+            self.log_exception('Could not write the service recovery copy')
+
+    def discard_autosave(self):
+        """
+        The service is saved, closed or replaced: the recovery copy is no longer needed.
+        """
+        self._autosaved_id = None
+        self._last_autosave = None
+        remove_autosave()
+
+    def recover_autosave(self):
+        """
+        Offer to restore the service that was being edited when OpenLP last stopped without saving.
+
+        :return: True if a service was restored
+        """
+        path = get_autosave_path()
+        if not has_autosave(path):
+            return False
+        saved_at = datetime.fromtimestamp(path.stat().st_mtime).strftime('%Y-%m-%d %H:%M')
+        answer = QtWidgets.QMessageBox.question(
+            self.main_window, translate('OpenLP.ServiceManager', 'Recover unsaved service'),
+            translate('OpenLP.ServiceManager',
+                      'OpenLP did not close properly and a service with unsaved changes was found (saved '
+                      '{date}).\n\nDo you want to recover it?').format(date=saved_at),
+            QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+            QtWidgets.QMessageBox.StandardButton.Yes)
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            self.discard_autosave()
+            return False
+        # Work on a copy: loading a service starts a new one, which removes the recovery file
+        recovered_path = self.service_path / 'recovered.oszl'
+        shutil.copy2(str(path), str(recovered_path))
+        self.load_file(recovered_path)
+        self.set_file_name(None)
+        # Not saved anywhere yet: the next save must ask for a file name
+        self.set_modified(True)
+        self._last_autosave = None
+        self.autosave()
+        return True
 
     def _delete_confirmation_dialog(self):
         msg_box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Icon.Question,
@@ -562,6 +639,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.set_file_name(None)
         self.service_id += 1
         self.set_modified(False)
+        self.discard_autosave()
         self.settings.setValue('servicemanager/last file', None)
         self.plugin_manager.new_service_created()
         self.live_controller.slide_count = 0
@@ -741,6 +819,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.application.set_normal_cursor()
         self.main_window.add_recent_file(file_path)
         self.set_modified(False)
+        self.discard_autosave()
         return True
 
     def save_file_as(self):
