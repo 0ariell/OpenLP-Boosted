@@ -38,7 +38,7 @@ from openlp.core.ui.icons import UiIcons
 from openlp.core.widgets.edits import SearchEdit
 from openlp.plugins.bibles.forms.bibleimportform import BibleImportForm
 from openlp.plugins.bibles.forms.editbibleform import EditBibleForm
-from openlp.plugins.bibles.lib import get_reference_match, get_reference_separator
+from openlp.plugins.bibles.lib import get_reference_match, get_reference_separator, normalise_reference_text
 from openlp.plugins.bibles.lib.versereferencelist import VerseReferenceList
 
 log = logging.getLogger(__name__)
@@ -1084,6 +1084,8 @@ class BibleMediaItem(MediaManagerItem):
         """
         if self.bible is None:
             return []
+        # "John 3 16" is understood as "John 3:16"
+        string = normalise_reference_text(string)
         reference = self.plugin.manager.parse_ref(self.bible.name, string)
         search_results = self.plugin.manager.get_verses(self.bible.name, reference, show_error)
         if search_results:

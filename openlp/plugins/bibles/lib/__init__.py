@@ -203,6 +203,27 @@ def get_reference_separator(separator_type):
     return REFERENCE_SEPARATORS[separator_type]
 
 
+SPACE_REFERENCE = re.compile(r'^\s*(?P<book>\d?\.?\s*[^\d\s][^\d]*?)\s+(?P<chapter>\d+)\s+'
+                             r'(?P<verses>\d+(?:\s*-\s*\d+)?)\s*$')
+
+
+def normalise_reference_text(text):
+    """
+    Accept a reference typed with spaces only, as people often do ("John 3 16", "Jn 3 16-18"), by putting the verse
+    separator of the current language between the chapter and the verse. Anything else is returned unchanged.
+
+    :param str text: What the user typed
+    :return str: The reference, ready for :func:`parse_reference`
+    """
+    match = SPACE_REFERENCE.match(text or '')
+    if not match:
+        return text
+    separator = get_reference_separator('sep_v_display') or ':'
+    verses = re.sub(r'\s*-\s*', get_reference_separator('sep_r_display') or '-', match.group('verses'))
+    return '{book} {chapter}{separator}{verses}'.format(
+        book=match.group('book').strip(), chapter=match.group('chapter'), separator=separator, verses=verses)
+
+
 def get_reference_match(match_type):
     """
     Provides matches for parsing scripture references strings.

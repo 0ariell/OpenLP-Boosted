@@ -293,3 +293,19 @@ def test_update_reference_separators_custom_seps(request, settings):
         'sep_v_display': ':'
     }
     assert lib.REFERENCE_SEPARATORS == expected_separators
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('John 3 16', 'John 3:16'),
+    ('Jn 3 16-18', 'Jn 3:16-18'),
+    ('1 John 4 8', '1 John 4:8'),
+    ('Juan 3:16', 'Juan 3:16'),
+    ('Genesis 1', 'Genesis 1'),
+    ('amazing grace', 'amazing grace'),
+])
+def test_normalise_reference_text(text, expected):
+    """References typed with spaces only get the verse separator; everything else is unchanged"""
+    from openlp.plugins.bibles.lib import normalise_reference_text
+    with patch('openlp.plugins.bibles.lib.get_reference_separator',
+               side_effect=lambda kind: {'sep_v_display': ':', 'sep_r_display': '-'}[kind]):
+        assert normalise_reference_text(text) == expected
