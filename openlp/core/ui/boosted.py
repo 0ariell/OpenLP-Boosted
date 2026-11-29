@@ -378,6 +378,12 @@ QHeaderView::section {{
     padding: 6px 8px;
     font-weight: 600;
 }}
+QTableView QHeaderView::section:vertical {{
+    background: {t.surface_raised};
+    border: none;
+    border-right: 1px solid {t.border};
+    padding: 2px 6px;
+}}
 QTableCornerButton::section {{
     background: {t.surface_raised};
     border: none;

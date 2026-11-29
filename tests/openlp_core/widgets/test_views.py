@@ -751,3 +751,13 @@ def test_change_slide(preview_widget, state_media):
     preview_widget.change_slide(1)
     # THEN: The current_slide_number should reflect the change.
     assert preview_widget.current_slide_number() == 1, 'The current slide number should  be 1.'
+
+
+def test_section_colour():
+    """Sections get their own colour; unknown letters still get a stable one; numbers get none"""
+    from openlp.core.widgets.views import SECTION_COLOURS, section_colour
+    assert section_colour('V') == SECTION_COLOURS['V']
+    assert section_colour('c') == SECTION_COLOURS['C']
+    assert section_colour('Z') == section_colour('Z')
+    assert section_colour('1') is None
+    assert section_colour('') is None

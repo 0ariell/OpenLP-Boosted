@@ -72,6 +72,41 @@ def remove_url_prefix(filename):
     return filename.replace('file://', '')
 
 
+# Colours of the song sections, by the first letter of the (translated) tag: verse, chorus, bridge, pre-chorus...
+SECTION_COLOURS = {'V': '#4c8dff', 'C': '#f5a524', 'B': '#2fbf71', 'P': '#b07cff', 'I': '#22b8cf', 'E': '#f06595'}
+OTHER_SECTION_COLOURS = ['#22b8cf', '#f06595', '#94d82d', '#ff922b']
+
+
+SECTION_COLOUR_ROLE = QtCore.Qt.ItemDataRole.UserRole + 10
+
+
+class SectionColourDelegate(QtWidgets.QStyledItemDelegate):
+    """
+    Draws the slide as usual, with a bar in the colour of its section on the left.
+    """
+    def paint(self, painter, option, index):
+        colour = index.data(SECTION_COLOUR_ROLE)
+        if not colour:
+            super().paint(painter, option, index)
+            return
+        bar = QtCore.QRect(option.rect.left(), option.rect.top() + 1, 4, option.rect.height() - 2)
+        option = QtWidgets.QStyleOptionViewItem(option)
+        option.rect.setLeft(option.rect.left() + 8)
+        super().paint(painter, option, index)
+        painter.fillRect(bar, QtGui.QColor(colour))
+
+
+def section_colour(letter):
+    """
+    The colour for a section label, from its first letter. Letters not in :data:`SECTION_COLOURS` (other languages)
+    still get a stable colour.
+    """
+    if not letter or not letter.isalpha():
+        return None
+    letter = letter.upper()
+    return SECTION_COLOURS.get(letter, OTHER_SECTION_COLOURS[ord(letter) % len(OTHER_SECTION_COLOURS)])
+
+
 class ListPreviewWidget(EmptyStateMixin, QtWidgets.QTableWidget, RegistryProperties):
     """
     A special type of QTableWidget which lists the slides in the slide controller
@@ -106,6 +141,7 @@ class ListPreviewWidget(EmptyStateMixin, QtWidgets.QTableWidget, RegistryPropert
         Set up the widget
         """
         self.setColumnCount(1)
+        self.setItemDelegate(SectionColourDelegate(self))
         self.horizontalHeader().setVisible(False)
         self.setColumnWidth(0, self.parent().width())
         self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
@@ -261,9 +297,22 @@ class ListPreviewWidget(EmptyStateMixin, QtWidgets.QTableWidget, RegistryPropert
                 self.setRowHeight(slide_index, int(slide_height))
         self.setVerticalHeaderLabels(text)
         if self.service_item.is_text():
+            self.colour_section_labels()
             self.resizeRowsToContents()
         self.setColumnWidth(0, self.viewport().width())
         self.change_slide(slide_number)
+
+    def colour_section_labels(self):
+        """
+        Give each kind of section (verse, chorus, bridge...) its own colour, drawn as a bar on the left of the slide, so
+        that the structure of a song can be read at a glance.
+        """
+        for row in range(self.rowCount()):
+            header_item = self.verticalHeaderItem(row)
+            item = self.item(row, 0)
+            if header_item is None or item is None or not header_item.text():
+                continue
+            item.setData(SECTION_COLOUR_ROLE, section_colour(header_item.text()[0]))
 
     def change_slide(self, slide):
         """
