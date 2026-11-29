@@ -1310,6 +1310,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             if action.isSeparator():
                 self.order_toolbar.removeAction(action)
         self.order_toolbar.insertAction(self.make_live_action, self.preview_action)
+        live_button = self.order_toolbar.widgetForAction(self.make_live_action)
+        live_button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         options = QtWidgets.QToolButton(self.order_toolbar)
         options.setText(translate('OpenLP.ServiceManager', 'Item options'))
         options.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
@@ -1317,9 +1319,21 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.order_toolbar.addWidget(options)
         self.menu.aboutToShow.connect(
             lambda: self.prepare_item_menu(self.service_manager_list.currentItem()))
-        self.service_manager_list.itemSelectionChanged.connect(
-            lambda: options.setEnabled(bool(self.service_manager_list.selectedItems())))
-        options.setEnabled(bool(self.service_manager_list.selectedItems()))
+
+        def update_actions():
+            selected = bool(self.service_manager_list.selectedItems())
+            options.setEnabled(selected)
+            self.make_live_action.setEnabled(selected)
+            self.preview_action.setEnabled(selected)
+
+        self.service_manager_list.itemSelectionChanged.connect(update_actions)
+        update_actions()
+
+    def set_operator_mode(self, mode):
+        """Make the visible service action match the current workflow."""
+        self.operator_mode = mode
+        self.preview_action.setVisible(mode != 'live')
+        self.make_live_action.setVisible(mode != 'setup')
 
     def context_menu(self, point):
         """Open the same item actions from the list or the toolbar."""
@@ -2129,6 +2143,9 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         """
         Send the current item to the Live slide controller but triggered by a tablewidget click event.
         """
+        if getattr(self, 'operator_mode', '') == 'setup':
+            self.make_preview()
+            return
         self.list_double_clicked = True
         self.make_live()
 
@@ -2137,6 +2154,9 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         If single click previewing is enabled, and triggered by a tablewidget click event,
         start a timeout to verify a double-click hasn't triggered.
         """
+        if getattr(self, 'operator_mode', '') == 'setup':
+            self.make_preview()
+            return
         if self.settings.value('advanced/single click service preview'):
             if not self.list_double_clicked:
                 # If a double click has not registered start a timer, otherwise wait for the existing timer to finish.

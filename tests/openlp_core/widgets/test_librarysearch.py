@@ -119,6 +119,6 @@ def test_browse_bible_books_and_chapters_in_same_list(settings, registry):
     panel, _, _ = _panel(registry)
     panel.category.setCurrentIndex(panel.category.findData('bibles'))
     assert panel.results.currentItem().text() == 'John'
-    panel.add.click()
+    panel.results.itemClicked.emit(panel.results.currentItem())
     assert panel.results.count() == 21
     assert panel.results.currentItem().text() == 'John 1'

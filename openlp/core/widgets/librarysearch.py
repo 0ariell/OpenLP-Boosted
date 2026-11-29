@@ -89,6 +89,9 @@ class LibrarySearchPanel(QtWidgets.QWidget):
         self.results.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.results.currentItemChanged.connect(self.update_selection)
         self.results.itemActivated.connect(self.activate_item)
+        self.results.itemClicked.connect(self.preview_clicked_result)
+        self.results.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        self.results.customContextMenuRequested.connect(self.open_result_menu)
         layout.addWidget(self.results, stretch=1)
 
         self.status = QtWidgets.QLabel(self)
@@ -96,19 +99,26 @@ class LibrarySearchPanel(QtWidgets.QWidget):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.actions = QtWidgets.QWidget(self)
-        actions_layout = QtWidgets.QGridLayout(self.actions)
+        actions_layout = QtWidgets.QHBoxLayout(self.actions)
         actions_layout.setContentsMargins(0, 0, 0, 0)
-        self.preview = QtWidgets.QPushButton(library_text('Preview'), self.actions)
         self.add = QtWidgets.QPushButton(library_text('Add to service'), self.actions)
-        self.live = QtWidgets.QPushButton(library_text('Go live'), self.actions)
-        self.edit = QtWidgets.QPushButton(library_text('Edit'), self.actions)
-        self.edit.clicked.connect(self.edit_selected_result)
         self.add.setObjectName('library_add_to_service')
-        for column, button, action in ((0, self.preview, QuickAction.Preview), (1, self.live, QuickAction.Live),
-                                       (0, self.add, QuickAction.AddToService)):
-            actions_layout.addWidget(button, int(button is self.add), column)
-            button.clicked.connect(lambda checked=False, action=action: self.apply_action(action))
-        actions_layout.addWidget(self.edit, 1, 1)
+        self.add.clicked.connect(lambda: self.apply_action(QuickAction.AddToService))
+        actions_layout.addWidget(self.add)
+        self.result_menu = QtWidgets.QMenu(self)
+        self.preview = self.result_menu.addAction(library_text('Preview'))
+        self.preview.triggered.connect(lambda: self.apply_action(QuickAction.Preview))
+        self.live = self.result_menu.addAction(library_text('Go live'))
+        self.live.triggered.connect(lambda: self.apply_action(QuickAction.Live))
+        self.edit = self.result_menu.addAction(library_text('Edit'))
+        self.edit.triggered.connect(self.edit_selected_result)
+        self.more = QtWidgets.QToolButton(self.actions)
+        self.more.setText('…')
+        self.more.setAccessibleName(library_text('More actions'))
+        self.more.setToolTip(library_text('More actions'))
+        self.more.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.more.setMenu(self.result_menu)
+        actions_layout.addWidget(self.more)
         layout.addWidget(self.actions)
 
         self.timer = QtCore.QTimer(self)
@@ -328,8 +338,7 @@ class LibrarySearchPanel(QtWidgets.QWidget):
             button.setEnabled(has_result)
         self.add.setEnabled(has_result or is_location)
         self.edit.setVisible(has_result and result.plugin_name in ('songs', 'custom'))
-        self.add.setText(library_text('Choose') if is_location else library_text('Add to service'))
-        self.actions.setVisible(not self.manage.isChecked() and not self.search_edit.text().lstrip().startswith('>'))
+        self.actions.setVisible(has_result and not self.manage.isChecked())
 
     def apply_action(self, action):
         item = self.results.currentItem()
@@ -343,11 +352,33 @@ class LibrarySearchPanel(QtWidgets.QWidget):
                 self.activate_item(item)
             return
         if run_action(action, result):
-            remember_recent(result)
+            if action == QuickAction.Preview:
+                window = Registry().get('main_window')
+                if window and not window.preview_controller.panel.isVisible():
+                    window.set_preview_panel_visibility(True)
+            else:
+                remember_recent(result)
+                if action == QuickAction.Live and (window := Registry().get('main_window')):
+                    window.show_live_workspace()
             if action == QuickAction.AddToService:
                 self.status.setText(library_text('Added to service: {title}').format(title=result.title))
         else:
             self.status.setText(library_text('This item is no longer available.'))
+
+    def preview_clicked_result(self, item):
+        """Clicking content shows its preview without changing the projected screen."""
+        result = item.data(RESULT_ROLE)
+        if isinstance(result, (str, tuple)):
+            self.activate_item(item)
+        elif result is not None and not isinstance(result, int):
+            self.apply_action(QuickAction.Preview)
+
+    def open_result_menu(self, point):
+        item = self.results.itemAt(point)
+        if item is not None:
+            self.results.setCurrentItem(item)
+            if self.more.isVisible():
+                self.result_menu.exec(self.results.viewport().mapToGlobal(point))
 
     def edit_selected_result(self):
         item = self.results.currentItem()

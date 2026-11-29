@@ -160,20 +160,24 @@ class MediaToolbar(OpenLPToolbar):
         self.identification_label.setContentsMargins(0, 0, 8, 0)
         self.set_label(None)  # Hiding it by default
         self.add_toolbar_widget(self.identification_label)
-        self.add_toolbar_action(self.action_prefixes + 'playbackPlay', text='media_playback_play',
+        self.add_toolbar_action(self.action_prefixes + 'playbackPlay',
+                                text=translate('OpenLP.MediaToolbar', 'Play'),
                                 icon=UiIcons().play,
                                 tooltip=translate('OpenLP.SlideController', 'Start playing media.'),
                                 triggers=self._on_action)
-        self.add_toolbar_action(self.action_prefixes + 'playbackPause', text='media_playback_pause',
+        self.add_toolbar_action(self.action_prefixes + 'playbackPause',
+                                text=translate('OpenLP.MediaToolbar', 'Pause'),
                                 icon=UiIcons().pause,
                                 tooltip=translate('OpenLP.SlideController', 'Pause playing media.'),
                                 triggers=self._on_action)
-        self.add_toolbar_action(self.action_prefixes + 'playbackStop', text='media_playback_stop',
+        self.add_toolbar_action(self.action_prefixes + 'playbackStop',
+                                text=translate('OpenLP.MediaToolbar', 'Stop'),
                                 icon=UiIcons().stop,
                                 tooltip=translate('OpenLP.SlideController', 'Stop playing media.'),
                                 triggers=self._on_action)
         if 'loop' not in self.hide_components:
-            self.add_toolbar_action(self.action_prefixes + 'playbackLoop', text='media_playback_loop',
+            self.add_toolbar_action(self.action_prefixes + 'playbackLoop',
+                                    text=translate('OpenLP.MediaToolbar', 'Repeat'),
                                     icon=UiIcons().get_icon_variant_selected('repeat'), checked=False,
                                     tooltip=translate('OpenLP.SlideController', 'Loop playing media.'),
                                     triggers=self._on_action)

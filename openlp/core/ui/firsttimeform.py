@@ -474,7 +474,7 @@ class FirstTimeForm(QtWidgets.QWizard, UiFirstTimeWizard, RegistryProperties):
         else:
             self.progress_bar.setVisible(False)
             self.progress_page.setTitle(translate('OpenLP.FirstTimeWizard', 'Setting Up'))
-            self.progress_page.setSubTitle('Setup complete.')
+            self.progress_page.setSubTitle(translate('OpenLP.FirstTimeWizard', 'Setup complete.'))
         self.repaint()
         self.application.process_events()
         # Try to give the wizard a chance to repaint itself

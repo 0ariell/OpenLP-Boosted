@@ -337,12 +337,10 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.preview_widget = ListPreviewWidget(self, self.ratio)
         if self.is_live:
             self.preview_widget.empty_text = translate(
-                'OpenLP.SlideController', 'Nothing is live.\n\nSend an item here with "Go Live", Ctrl+Enter in the '
-                'quick search, or a double click in the service.')
+                'OpenLP.SlideController', 'Select an item in the service and choose Project.')
         else:
             self.preview_widget.empty_text = translate(
-                'OpenLP.SlideController', 'Nothing to preview.\n\nClick an item in the library or the service, or '
-                'press Ctrl+K and Enter.')
+                'OpenLP.SlideController', 'Select something in the library or service to preview it here.')
         self.controller_layout.addWidget(self.preview_widget)
         # Build the full toolbar
         self.toolbar = OpenLPToolbar(self)
@@ -1798,6 +1796,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                 self.service_manager.preview_live(self.service_item.unique_identifier, row)
             else:
                 self.live_controller.add_service_manager_item(self.service_item, row)
+            if main_window := Registry().get('main_window'):
+                main_window.show_live_workspace()
             self.live_controller.preview_widget.setFocus()
 
     def on_media_start(self, item):

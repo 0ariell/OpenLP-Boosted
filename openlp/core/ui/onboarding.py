@@ -40,7 +40,7 @@ def get_steps():
     """
     return [
         ('add', translate('OpenLP.Onboarding', 'Add a song to the service: Ctrl+K, type a title, Shift+Enter')),
-        ('live', translate('OpenLP.Onboarding', 'Send it to the screen: double click it in the service')),
+        ('live', translate('OpenLP.Onboarding', 'Open Live, select an item in the service and choose Project')),
         ('hide', translate('OpenLP.Onboarding', 'Hide the screen with "Black" (or Esc), then show it again')),
         ('save', translate('OpenLP.Onboarding', 'Save the service: Ctrl+S')),
     ]

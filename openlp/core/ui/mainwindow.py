@@ -790,17 +790,19 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         # If any panel is enabled/disabled after preset is set, this setting is not saved.
         view_mode = self.settings.value('core/view mode')
         # If we are using a default mode set accordingly
-        if self.settings.value('user interface/is preset layout'):
+        if is_boosted_theme() and not self.settings.contains('user interface/main window state'):
+            self.mode_setup_item.setChecked(True)
+            self.on_mode_setup_item_clicked()
+        elif self.settings.value('user interface/is preset layout'):
             if view_mode == 'default':
-                self.set_view_mode(True, True, True, True, True, True)
                 self.mode_default_item.setChecked(True)
+                self.on_mode_default_item_clicked()
             elif view_mode == 'setup':
-                self.set_view_mode(True, True, False, True, False, True)
                 self.mode_setup_item.setChecked(True)
+                self.on_mode_setup_item_clicked()
             elif view_mode == 'live':
-                self.set_view_mode(False, True, False, False, True, True)
                 self.mode_live_item.setChecked(True)
-            self.update_view_mode_label(view_mode)
+                self.on_mode_live_item_clicked()
         else:
             self.set_view_mode(
                 self.settings.value('user interface/show library'),
@@ -1120,7 +1122,6 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         self.set_view_mode(True, True, True, True, True, True, 'default')
         self.settings.setValue('user interface/is preset layout', True)
-        self.settings.setValue('projector/show after wizard', True)
 
     def on_mode_setup_item_clicked(self):
         """
@@ -1128,7 +1129,6 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         self.set_view_mode(True, True, False, True, False, False, 'setup')
         self.settings.setValue('user interface/is preset layout', True)
-        self.settings.setValue('projector/show after wizard', True)
 
     def on_mode_live_item_clicked(self):
         """
@@ -1136,7 +1136,12 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         """
         self.set_view_mode(False, True, False, False, True, False, 'live')
         self.settings.setValue('user interface/is preset layout', True)
-        self.settings.setValue('projector/show after wizard', True)
+
+    def show_live_workspace(self):
+        """After an explicit projection command, open the controls for what is on screen."""
+        if self.settings.value('core/view mode') == 'setup' and self.settings.value('user interface/is preset layout'):
+            self.mode_live_item.setChecked(True)
+            self.on_mode_live_item_clicked()
 
     def notify(self, text, action_text=None, callback=None):
         """
@@ -1177,6 +1182,9 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.projector_manager_dock.setVisible(projector)
         self.set_preview_panel_visibility(preview)
         self.set_live_panel_visibility(live)
+        if hasattr(self, 'command_bar'):
+            self.service_manager_contents.set_operator_mode(mode)
+            self.preview_controller.toolbar.set_widget_visible('addToService', mode != 'setup')
 
     def screen_changed(self):
         """
@@ -1387,11 +1395,6 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.view_projector_manager_item.setChecked(self.projector_manager_dock.isVisible())
         self.settings.setValue('user interface/is preset layout', False)
         self.settings.setValue('user interface/show projectors', self.projector_manager_dock.isVisible())
-        # Check/uncheck checkbox on First time wizard based on visibility of this panel.
-        if not self.settings.value('projector/show after wizard'):
-            self.settings.setValue('projector/show after wizard', True)
-        else:
-            self.settings.setValue('projector/show after wizard', False)
 
     def toggle_service_manager(self):
         """

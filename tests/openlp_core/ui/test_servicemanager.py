@@ -2556,3 +2556,15 @@ def test_regenerate_changed_service_items(service_manager: ServiceManager):
 
     # THEN: regenerate_service_items() should have been called with the changed parameter
     service_manager.regenerate_service_items.assert_called_once_with(changed=True)
+
+
+def test_double_click_in_preparation_only_previews(settings):
+    manager = ServiceManager(None)
+    manager.operator_mode = 'setup'
+    manager.make_preview = MagicMock()
+    manager.make_live = MagicMock()
+
+    manager.on_double_click_live()
+
+    manager.make_preview.assert_called_once_with()
+    manager.make_live.assert_not_called()

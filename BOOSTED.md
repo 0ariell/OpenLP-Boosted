@@ -66,18 +66,17 @@ lecturas de estado siguen el acceso de lectura de la API en la red local.
 
 ## Biblioteca y operación
 
-**Buscar contenido** (Ctrl+K) abre el buscador de la biblioteca. Elegí **Biblias** para ver la versión y
-seleccionar primero un libro y luego un capítulo en la lista de resultados. También podés escribir una
-referencia completa, como `Juan 3:16-18`, o palabras que aparezcan en una Biblia descargada. Si no tenés
-una Biblia disponible, **Importar Biblia** abre el asistente.
+**Preparar** pone la biblioteca, la vista previa y el servicio a mano. Abrí la biblioteca con Ctrl+K y
+hacé clic en un resultado para verlo. **Agregar al servicio** lo deja listo para usar. En **Biblias** podés
+elegir la versión, hacer clic en un libro y un capítulo, o escribir una cita como `Juan 3:16-18`.
+Las Biblias descargadas también permiten buscar palabras. Si falta una Biblia, elegí **Importar Biblia**.
 
-En **Canciones**, buscá por título o letra. Seleccioná un resultado para **Vista previa**, **Agregar al
-servicio**, **Enviar en vivo** o **Editar**, según el tipo. **Gestionar** abre las herramientas de importación
-y organización. La misma búsqueda acepta `>` para encontrar comandos.
+**En vivo** muestra el servicio y el control de la proyección. Seleccioná un elemento y pulsá **Proyectar**.
+También podés proyectar desde la vista previa. Las acciones de pantalla, incluida **Poner en negro**, están
+siempre en la barra superior. **Ver → Mostrar todo** permite abrir todos los paneles.
 
-La barra principal agrupa archivos y plantillas en **Servicio**, y los modos de trabajo en **Diseño**.
-**Mostrar** y **Negro** están disponibles junto a **Proyección**, que reúne las otras salidas. Las herramientas
-del ítem seleccionado se abren desde **Opciones del ítem** en el panel del servicio.
+Las herramientas de edición e importación están en **Más acciones** y **Gestionar**. Escribí `>` en la
+biblioteca para encontrar comandos.
 
 ## Instalación
 

@@ -54,11 +54,13 @@
     <name>BiblesPlugin</name>
     <message>
         <location filename="../../openlp/plugins/bibles/lib/importers/http.py" line="714"/>
+        <location filename="../../openlp/plugins/bibles/lib/db.py" line="363"/>
         <source>No Book Found</source>
         <translation>Libro no encontrado</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/bibles/lib/importers/http.py" line="715"/>
+        <location filename="../../openlp/plugins/bibles/lib/db.py" line="364"/>
         <source>No matching book could be found in this Bible. Check that you have spelled the name of the book correctly.</source>
         <translation>No se encontró el Libro en esta Biblia. Revise que el nombre del Libro esté escrito correctamente.</translation>
     </message>
@@ -1005,16 +1007,6 @@ de {count} caracteres y un espacio por razones de rendimiento)</translation>
 </context>
 <context>
     <name>BiblesPlugin</name>
-    <message>
-        <location filename="../../openlp/plugins/bibles/lib/db.py" line="363"/>
-        <source>No Book Found</source>
-        <translation>Libro no encontrado</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/plugins/bibles/lib/db.py" line="364"/>
-        <source>No matching book could be found in this Bible. Check that you have spelled the name of the book correctly.</source>
-        <translation>No se encontró el Libro en esta Biblia. Revise que el nombre del Libro esté escrito correctamente.</translation>
-    </message>
 </context>
 <context>
     <name>SongsPlugin.SongImport</name>
@@ -1061,52 +1053,52 @@ de {count} caracteres y un espacio por razones de rendimiento)</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="245"/>
         <source>words by</source>
-        <translation type="unfinished"/>
+        <translation>letra de</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="246"/>
         <source>words:</source>
-        <translation type="unfinished"/>
+        <translation>letra:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="247"/>
         <source>lyrics by</source>
-        <translation type="unfinished"/>
+        <translation>letra de</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="248"/>
         <source>lyrics:</source>
-        <translation type="unfinished"/>
+        <translation>letra:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="249"/>
         <source>written by</source>
-        <translation type="unfinished"/>
+        <translation>escrito por</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="250"/>
         <source>writer:</source>
-        <translation type="unfinished"/>
+        <translation>autor:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="251"/>
         <source>authored by</source>
-        <translation type="unfinished"/>
+        <translation>de</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="252"/>
         <source>author:</source>
-        <translation type="unfinished"/>
+        <translation>autor:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="253"/>
         <source>translated by</source>
-        <translation type="unfinished"/>
+        <translation>traducido por</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/songimport.py" line="254"/>
         <source>translation:</source>
-        <translation type="unfinished"/>
+        <translation>traducción:</translation>
     </message>
 </context>
 <context>
@@ -1630,18 +1622,21 @@ No es posible personalizar los Nombres de Libro.</translation>
     <message>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="79"/>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="81"/>
+        <location filename="../../openlp/core/lib/formattingtags.py" line="185"/>
         <source>Bold</source>
         <translation>Negrita</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="87"/>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="89"/>
+        <location filename="../../openlp/core/lib/formattingtags.py" line="205"/>
         <source>Underline</source>
         <translation>Subrayado</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="95"/>
         <location filename="../../openlp/plugins/planningcenter/lib/customimport.py" line="97"/>
+        <location filename="../../openlp/core/lib/formattingtags.py" line="195"/>
         <source>Italics</source>
         <translation>Cursiva</translation>
     </message>
@@ -1710,18 +1705,31 @@ en las cajas de texto abajo.  Los Tokens de Acceso Personal se crean como sigue:
     <message>
         <location filename="../../openlp/plugins/planningcenter/lib/planningcentertab.py" line="119"/>
         <source>Defaults</source>
-        <translation type="unfinished"/>
+        <translation>Valores predeterminados</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/lib/planningcentertab.py" line="121"/>
         <source>Default service type:</source>
-        <translation type="unfinished"/>
+        <translation>Tipo de servicio predeterminado:</translation>
+    </message>
+    <message>
+        <source>Enter your &lt;b&gt;Planning Center Online&lt;/b&gt; &lt;i&gt;Personal Access Token&lt;/i&gt; details in the text boxes below. Personal Access Tokens are created by doing the following:
+&lt;ol&gt;
+  &lt;li&gt;Login to your Planning Center Online account at&lt;br&gt;
+      &lt;a href=https://api.planningcenteronline.com/oauth/applications&gt;
+      https://api.planningcenteronline.com/oauth/applications&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;Click the "New Personal Access Token" button at the bottom of the screen.&lt;/li&gt;
+  &lt;li&gt;Enter a description of your use case (eg. "OpenLP Integration")&lt;/li&gt;
+  &lt;li&gt;Copy and paste the provided Application ID and Secret values below.&lt;/li&gt;
+&lt;/ol&gt;</source>
+        <translation>Ingresá los datos de tu &lt;i&gt;token de acceso personal&lt;/i&gt; de &lt;b&gt;Planning Center Online&lt;/b&gt;.&lt;ol&gt;&lt;li&gt;Iniciá sesión en &lt;a href="https://api.planningcenteronline.com/oauth/applications"&gt;Planning Center Online&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;Elegí «New Personal Access Token».&lt;/li&gt;&lt;li&gt;Escribí un nombre, por ejemplo «Integración con OpenLP».&lt;/li&gt;&lt;li&gt;Copiá el ID y la clave secreta de la aplicación en los campos de abajo.&lt;/li&gt;&lt;/ol&gt;</translation>
     </message>
 </context>
 <context>
     <name>PlanningCenterPlugin</name>
     <message>
         <location filename="../../openlp/plugins/planningcenter/forms/selectplanform.py" line="115"/>
+        <location filename="../../openlp/plugins/planningcenter/planningcenterplugin.py" line="94"/>
         <source>PlanningCenter</source>
         <translation>PlanningCenter</translation>
     </message>
@@ -1731,22 +1739,22 @@ en las cajas de texto abajo.  Los Tokens de Acceso Personal se crean como sigue:
     <message>
         <location filename="../../openlp/plugins/planningcenter/forms/selectplanform.py" line="74"/>
         <source>Authentication Failed</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo iniciar sesión</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/forms/selectplanform.py" line="75"/>
         <source>Authentiation Failed. Check your credentials in OpenLP Settings.</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo iniciar sesión. Revisá tus credenciales en Ajustes.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/forms/selectplanform.py" line="289"/>
         <source>Import failed</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo importar</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/forms/selectplanform.py" line="290"/>
         <source>Could not import bible text because no bible is installed.</source>
-        <translation type="unfinished"/>
+        <translation>Importá una Biblia para poder agregar el pasaje.</translation>
     </message>
 </context>
 <context>
@@ -1818,11 +1826,6 @@ en las cajas de texto abajo.  Los Tokens de Acceso Personal se crean como sigue:
         <location filename="../../openlp/plugins/planningcenter/planningcenterplugin.py" line="78"/>
         <source>Import Planning Center Service Plan from Planning Center Online.</source>
         <translation>Importar Servicio de Planning Center desde el Planning Center Virtual.</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/plugins/planningcenter/planningcenterplugin.py" line="94"/>
-        <source>PlanningCenter</source>
-        <translation>PlanningCenter</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/planningcenter/planningcenterplugin.py" line="107"/>
@@ -2066,7 +2069,7 @@ Do you want to add the other images anyway?</source>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/datasoul.py" line="65"/>
         <source>Invalid Datasoul song file. Missing Song tag.</source>
-        <translation type="unfinished"/>
+        <translation>El archivo de Datasoul no es válido. Falta la etiqueta Song.</translation>
     </message>
 </context>
 <context>
@@ -2087,6 +2090,7 @@ Do you want to add the other images anyway?</source>
     <name>OpenLP.MediaManagerItem</name>
     <message>
         <location filename="../../openlp/plugins/custom/lib/mediaitem.py" line="85"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="117"/>
         <source>&amp;Clone</source>
         <translation>&amp;Duplicar</translation>
     </message>
@@ -2095,11 +2099,13 @@ Do you want to add the other images anyway?</source>
     <name>SongsPlugin.MediaItem</name>
     <message>
         <location filename="../../openlp/plugins/custom/lib/mediaitem.py" line="108"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="160"/>
         <source>Titles</source>
         <translation>Títulos</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/custom/lib/mediaitem.py" line="109"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="161"/>
         <source>Search Titles...</source>
         <translation>Buscar Títulos...</translation>
     </message>
@@ -2315,6 +2321,7 @@ Do you want to add the other images anyway?</source>
     </message>
     <message>
         <location filename="../../openlp/plugins/media/forms/networkstreamselectorform.py" line="71"/>
+        <location filename="../../openlp/plugins/media/forms/streamselectordialog.py" line="139"/>
         <source>Stream name</source>
         <translation>Nombre de transmisión</translation>
     </message>
@@ -2345,11 +2352,6 @@ Do you want to add the other images anyway?</source>
         <location filename="../../openlp/plugins/media/forms/streamselectordialog.py" line="137"/>
         <source>Select Input Stream</source>
         <translation>Seleccione Transmisión de Entrada</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/plugins/media/forms/streamselectordialog.py" line="139"/>
-        <source>Stream name</source>
-        <translation>Nombre de transmisión</translation>
     </message>
 </context>
 <context>
@@ -2678,21 +2680,6 @@ Do you want to continue anyway?</source>
         <translation>Párrafo</translation>
     </message>
     <message>
-        <location filename="../../openlp/core/lib/formattingtags.py" line="185"/>
-        <source>Bold</source>
-        <translation>Negrita</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/lib/formattingtags.py" line="195"/>
-        <source>Italics</source>
-        <translation>Cursiva</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/lib/formattingtags.py" line="205"/>
-        <source>Underline</source>
-        <translation>Subrayado</translation>
-    </message>
-    <message>
         <location filename="../../openlp/core/lib/formattingtags.py" line="215"/>
         <source>UpperCase</source>
         <translation>Mayúscula</translation>
@@ -2764,6 +2751,7 @@ Do you want to continue anyway?</source>
     <name>OpenLP.MediaManagerItem</name>
     <message>
         <location filename="../../openlp/core/lib/mediamanageritem.py" line="273"/>
+        <location filename="../../openlp/core/ui/library.py" line="202"/>
         <source>&amp;Add to selected Service Item</source>
         <translation>&amp;Agregar al elemento del Servico</translation>
     </message>
@@ -2825,22 +2813,26 @@ Extensión de archivo no admitida</translation>
     <message>
         <location filename="../../openlp/core/lib/filelock.py" line="107"/>
         <source>Data Directory Lock Error</source>
-        <translation type="unfinished"/>
+        <translation>Error de bloqueo de la carpeta de datos</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/filelock.py" line="108"/>
         <source>You have lost OpenLPs shared Data Directory Lock, which instead has been claimed by &quot;{user}&quot; on &quot;{host}&quot;! You should close OpenLP immediately to avoid data corruption! You can try to reclaim the Data Directory Lock by restarting OpenLP</source>
-        <translation type="unfinished"/>
+        <translation>«{user}» en «{host}» tomó el control de la carpeta de datos compartida. Cerrá OpenLP para evitar que se dañen los archivos. Podés volver a abrirlo para intentar recuperar el acceso.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/filelock.py" line="148"/>
         <source>Data Directory Locked</source>
-        <translation type="unfinished"/>
+        <translation>La carpeta de datos está en uso</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/filelock.py" line="149"/>
         <source>OpenLPs shared Data Directory is being used by &quot;{user}&quot; on &quot;{host}&quot;. To avoid data corruption only one user can access the data at a time! Please wait a few minutes and try again.</source>
-        <translation type="unfinished"/>
+        <translation>«{user}» en «{host}» está usando la carpeta de datos compartida. Para proteger los archivos, solo puede acceder una persona a la vez. Esperá unos minutos y volvé a intentar.</translation>
+    </message>
+    <message>
+        <source>Image Files</source>
+        <translation>Archivos de imagen</translation>
     </message>
 </context>
 <context>
@@ -2876,22 +2868,22 @@ Extensión de archivo no admitida</translation>
     <message>
         <location filename="../../openlp/core/lib/ui.py" line="457"/>
         <source>List View</source>
-        <translation type="unfinished"/>
+        <translation>Lista</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/ui.py" line="460"/>
         <source>Shows the list in a list view.</source>
-        <translation type="unfinished"/>
+        <translation>Muestra los elementos en una lista.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/ui.py" line="463"/>
         <source>Grid View</source>
-        <translation type="unfinished"/>
+        <translation>Cuadrícula</translation>
     </message>
     <message>
         <location filename="../../openlp/core/lib/ui.py" line="466"/>
         <source>Shows the list in a grid view.</source>
-        <translation type="unfinished"/>
+        <translation>Muestra los elementos en una cuadrícula.</translation>
     </message>
 </context>
 <context>
@@ -3133,6 +3125,7 @@ Extensión de archivo no admitida</translation>
     </message>
     <message>
         <location filename="../../openlp/core/widgets/wizard.py" line="64"/>
+        <location filename="../../openlp/core/common/i18n.py" line="469"/>
         <source>Starting import...</source>
         <translation>Iniciando importación...</translation>
     </message>
@@ -3216,7 +3209,7 @@ Extensión de archivo no admitida</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/easyworship.py" line="358"/>
         <source>This is not a valid Easy Worship 6/7 service file.</source>
-        <translation type="unfinished"/>
+        <translation>El archivo de servicio de EasyWorship 6 o 7 no es válido.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importers/easyworship.py" line="418"/>
@@ -3279,7 +3272,7 @@ Extensión de archivo no admitida</translation>
     <message>
         <location filename="../../openlp/core/widgets/toolbar.py" line="177"/>
         <source>Media timer.</source>
-        <translation type="unfinished"/>
+        <translation>Tiempo de reproducción</translation>
     </message>
     <message>
         <location filename="../../openlp/core/widgets/toolbar.py" line="187"/>
@@ -3289,7 +3282,7 @@ Extensión de archivo no admitida</translation>
     <message>
         <location filename="../../openlp/core/widgets/toolbar.py" line="195"/>
         <source>Volume.</source>
-        <translation type="unfinished"/>
+        <translation>Volumen</translation>
     </message>
     <message>
         <location filename="../../openlp/core/widgets/toolbar.py" line="207"/>
@@ -3302,11 +3295,11 @@ Extensión de archivo no admitida</translation>
     </message>
     <message>
         <source>Go Live</source>
-        <translation>Enviar en vivo</translation>
+        <translation>Proyectar</translation>
     </message>
     <message>
         <source>Hidden</source>
-        <translation>Oculto</translation>
+        <translation>Proyección oculta</translation>
     </message>
     <message>
         <source>Last item of the service</source>
@@ -3314,7 +3307,7 @@ Extensión de archivo no admitida</translation>
     </message>
     <message>
         <source>Next item: {title}</source>
-        <translation>Siguiente ítem: {title}</translation>
+        <translation>Sigue: {title}</translation>
     </message>
     <message>
         <source>Next: {text}</source>
@@ -3359,6 +3352,14 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
     <message>
         <source>slide {number}</source>
         <translation>diapositiva {number}</translation>
+    </message>
+    <message>
+        <source>Select an item in the service and choose Project.</source>
+        <translation>Elegí un elemento del servicio y pulsá Proyectar.</translation>
+    </message>
+    <message>
+        <source>Select something in the library or service to preview it here.</source>
+        <translation>Elegí contenido de la biblioteca o del servicio para verlo acá.</translation>
     </message>
 </context>
 <context>
@@ -3414,15 +3415,15 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
     </message>
     <message>
         <source>Layout: Live (Ctrl+3)</source>
-        <translation>Diseño: En vivo (Ctrl+3)</translation>
+        <translation>En vivo · Ctrl+3</translation>
     </message>
     <message>
         <source>Layout: Setup (Ctrl+2)</source>
-        <translation>Diseño: Preparar (Ctrl+2)</translation>
+        <translation>Preparar · Ctrl+2</translation>
     </message>
     <message>
         <source>Layout: Show all (Ctrl+1)</source>
-        <translation>Diseño: Mostrar todo (Ctrl+1)</translation>
+        <translation>Todos los paneles · Ctrl+1</translation>
     </message>
     <message>
         <source>Put all the panels back in their original place.</source>
@@ -3450,7 +3451,7 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="405"/>
         <source>Live preview shows blank screen</source>
-        <translation type="unfinished"/>
+        <translation>La vista de la proyección se ve en negro</translation>
     </message>
 </context>
 <context>
@@ -3580,6 +3581,7 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
     </message>
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="365"/>
+        <location filename="../../openlp/core/ui/servicemanager.py" line="484"/>
         <source>Create a new service.</source>
         <translation>Crear un servicio nuevo.</translation>
     </message>
@@ -3708,7 +3710,7 @@ See http://docs.python.org/library/datetime.html#strftime-strptime-behavior for 
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="404"/>
         <source>Live</source>
-        <translation>En Vivo</translation>
+        <translation>En vivo</translation>
     </message>
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="406"/>
@@ -3987,11 +3989,6 @@ Cerrando esta instancia</translation>
         <translation>Dividir la diapositiva, solo si no se puede mostrar como una sola.</translation>
     </message>
     <message>
-        <location filename="../../openlp/core/common/i18n.py" line="469"/>
-        <source>Starting import...</source>
-        <translation>Iniciando importación...</translation>
-    </message>
-    <message>
         <location filename="../../openlp/core/common/i18n.py" line="470"/>
         <source>Stop Play Slides in Loop</source>
         <translation>Detener Bucle</translation>
@@ -4026,7 +4023,7 @@ Cerrando esta instancia</translation>
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="477"/>
         <source>Unable to read the file(s) listed below, please check that your user has permission to read the file(s) or that the file(s) are not using cloud storage (e.g. Dropbox, OneDrive).</source>
-        <translation type="unfinished"/>
+        <translation>No se pudieron leer estos archivos. Revisá los permisos y, si están en Dropbox, OneDrive u otro servicio, verificá que estén descargados.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/common/i18n.py" line="480"/>
@@ -6440,11 +6437,13 @@ Cerrando esta instancia</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/background.py" line="176"/>
+        <location filename="../../openlp/core/pages/alignment.py" line="127"/>
         <source>Horizontal</source>
         <translation>Horizontal</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/background.py" line="178"/>
+        <location filename="../../openlp/core/pages/alignment.py" line="129"/>
         <source>Vertical</source>
         <translation>Vertical</translation>
     </message>
@@ -6475,6 +6474,7 @@ Cerrando esta instancia</translation>
     <name>OpenLP.ThemeWizard</name>
     <message>
         <location filename="../../openlp/core/pages/areaposition.py" line="127"/>
+        <location filename="../../openlp/core/pages/alignment.py" line="113"/>
         <source>&amp;Main Area</source>
         <translation>Área &amp;Principal</translation>
     </message>
@@ -6521,6 +6521,7 @@ Cerrando esta instancia</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/areaposition.py" line="137"/>
+        <location filename="../../openlp/core/pages/alignment.py" line="114"/>
         <source>&amp;Footer Area</source>
         <translation>&amp;Pie de Página</translation>
     </message>
@@ -6569,7 +6570,7 @@ Cerrando esta instancia</translation>
     <message>
         <location filename="../../openlp/core/pages/fontselect.py" line="207"/>
         <source>Word Wrap</source>
-        <translation type="unfinished"/>
+        <translation>Ajustar texto al ancho</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/fontselect.py" line="208"/>
@@ -6579,7 +6580,7 @@ Cerrando esta instancia</translation>
     <message>
         <location filename="../../openlp/core/pages/fontselect.py" line="209"/>
         <source>Letter Spacing:</source>
-        <translation type="unfinished"/>
+        <translation>Espaciado entre letras:</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/fontselect.py" line="210"/>
@@ -6594,16 +6595,6 @@ Cerrando esta instancia</translation>
 </context>
 <context>
     <name>OpenLP.ThemeWizard</name>
-    <message>
-        <location filename="../../openlp/core/pages/alignment.py" line="113"/>
-        <source>&amp;Main Area</source>
-        <translation>Área &amp;Principal</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/pages/alignment.py" line="114"/>
-        <source>&amp;Footer Area</source>
-        <translation>&amp;Pie de Página</translation>
-    </message>
     <message>
         <location filename="../../openlp/core/pages/alignment.py" line="115"/>
         <source>Enable transitions</source>
@@ -6663,16 +6654,6 @@ Cerrando esta instancia</translation>
         <location filename="../../openlp/core/pages/alignment.py" line="126"/>
         <source>Direction:</source>
         <translation>Dirección:</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/pages/alignment.py" line="127"/>
-        <source>Horizontal</source>
-        <translation>Horizontal</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/pages/alignment.py" line="129"/>
-        <source>Vertical</source>
-        <translation>Vertical</translation>
     </message>
     <message>
         <location filename="../../openlp/core/pages/alignment.py" line="131"/>
@@ -6829,7 +6810,7 @@ OpenLP intentará continuar.</translation>
     </message>
     <message>
         <source>Item {position} of {count}</source>
-        <translation>Ítem {position} de {count}</translation>
+        <translation>{position} de {count} en el servicio</translation>
     </message>
     <message>
         <source>LIVE</source>
@@ -6957,11 +6938,11 @@ Arrastrá canciones, pasajes bíblicos o medios desde la biblioteca, o buscá co
     </message>
     <message>
         <source>Untimed items: {count}</source>
-        <translation>Ítems sin duración: {count}</translation>
+        <translation>Sin duración fija: {count}</translation>
     </message>
     <message>
         <source>Item options</source>
-        <translation>Opciones del ítem</translation>
+        <translation>Opciones del elemento</translation>
     </message>
 </context>
 <context>
@@ -7031,11 +7012,6 @@ Arrastrá canciones, pasajes bíblicos o medios desde la biblioteca, o buscá co
 </context>
 <context>
     <name>OpenLP.MediaManagerItem</name>
-    <message>
-        <location filename="../../openlp/core/ui/library.py" line="202"/>
-        <source>&amp;Add to selected Service Item</source>
-        <translation>&amp;Agregar al elemento del Servico</translation>
-    </message>
 </context>
 <context>
     <name>OpenLP.ThemeWizard</name>
@@ -8258,7 +8234,7 @@ Estos archivos serán removidos si continua.</translation>
     <message>
         <location filename="../../openlp/core/ui/servicemanager.py" line="1714"/>
         <source>Your item cannot be displayed as the plugin required to display it is missing or inactive</source>
-        <translation>El elemento no se puede mostar porque falta el complemento requerido o esta desabilitado</translation>
+        <translation>No se puede proyectar el elemento porque su complemento falta o está desactivado.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/servicemanager.py" line="1738"/>
@@ -8277,11 +8253,6 @@ Estos archivos serán removidos si continua.</translation>
         <location filename="../../openlp/core/ui/servicemanager.py" line="482"/>
         <source>Do not show this message again</source>
         <translation>No mostrar este mensaje de nuevo</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/core/ui/servicemanager.py" line="484"/>
-        <source>Create a new service.</source>
-        <translation>Crear un servicio nuevo.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/servicemanager.py" line="485"/>
@@ -8846,7 +8817,7 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/generaltab.py" line="208"/>
         <source>Check for updates to OpenLP Remote UI</source>
-        <translation type="unfinished"/>
+        <translation>Buscar actualizaciones del control remoto</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/generaltab.py" line="211"/>
@@ -8977,7 +8948,7 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="366"/>
         <source>&amp;Recent Services</source>
-        <translation>Servicios &amp;Recientes</translation>
+        <translation>Servicios &amp;recientes</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="367"/>
@@ -9014,7 +8985,7 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="373"/>
         <source>Library</source>
-        <translation>Libreria</translation>
+        <translation>Biblioteca</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="374"/>
@@ -9034,12 +9005,12 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="377"/>
         <source>&amp;New Service</source>
-        <translation>&amp;Nuevo Servicio</translation>
+        <translation>&amp;Nuevo servicio</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="380"/>
         <source>&amp;Open Service</source>
-        <translation>Abrir Servici&amp;o</translation>
+        <translation>&amp;Abrir servicio</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="382"/>
@@ -9049,7 +9020,7 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="383"/>
         <source>&amp;Save Service</source>
-        <translation>Guardar &amp;Servicio</translation>
+        <translation>&amp;Guardar servicio</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="385"/>
@@ -9059,7 +9030,7 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="386"/>
         <source>Save Service &amp;As...</source>
-        <translation>Gu&amp;ardar Servicio como...</translation>
+        <translation>Guardar servicio &amp;como…</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="387"/>
@@ -9146,12 +9117,12 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="413"/>
         <source>Hide or show the Library.</source>
-        <translation>Ocultar o mostrar la Librería.</translation>
+        <translation>Mostrar u ocultar la biblioteca.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="414"/>
         <source>Toggle the visibility of the Library.</source>
-        <translation>Alternar la visibilidad de la Librería.</translation>
+        <translation>Mostrar u ocultar la biblioteca.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="416"/>
@@ -9326,22 +9297,22 @@ en el Control de Diapositivas:</translation>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="464"/>
         <source>&amp;Setup</source>
-        <translation>&amp;Administración</translation>
+        <translation>&amp;Preparar</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="465"/>
         <source>Use layout that focuses on setting up the Service.</source>
-        <translation>Usar distribución enfocada en crear el Servicio.</translation>
+        <translation>Muestra la biblioteca, la vista previa y el servicio.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="467"/>
         <source>&amp;Live</source>
-        <translation>En &amp;Vivo</translation>
+        <translation>En &amp;vivo</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="468"/>
         <source>Use layout that focuses on Live.</source>
-        <translation>Usar distribución enfocada en el show En Vivo.</translation>
+        <translation>Muestra el servicio y la proyección.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="632"/>
@@ -9386,12 +9357,12 @@ Abrir este asistente altera la configuración actual de OpenLP y posiblemente ag
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="758"/>
         <source>OpenLP Main Display Blanked</source>
-        <translation>Pantalla Principal de OpenLP en Blanco</translation>
+        <translation>Proyección en negro</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="759"/>
         <source>The Main Display has been blanked out</source>
-        <translation>La Pantalla Principal se ha puesto en blanco</translation>
+        <translation>La proyección está en negro.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/mainwindow.py" line="858"/>
@@ -9659,7 +9630,7 @@ porque sin costo Él nos hizo libres.</translation>
     <message>
         <location filename="../../openlp/core/ui/aboutform.py" line="757"/>
         <source>Donate</source>
-        <translation type="unfinished"/>
+        <translation>Donar</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/aboutform.py" line="769"/>
@@ -9786,6 +9757,10 @@ porque sin costo Él nos hizo libres.</translation>
         <source>Use recommended setup</source>
         <translation>Usar configuración recomendada</translation>
     </message>
+    <message>
+        <source>Setup complete.</source>
+        <translation>Configuración lista.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.PluginForm</name>
@@ -9835,7 +9810,7 @@ porque sin costo Él nos hizo libres.</translation>
     <message>
         <location filename="../../openlp/core/ui/firsttimewizard.py" line="318"/>
         <source>First Time Wizard</source>
-        <translation type="unfinished"/>
+        <translation>Configuración inicial</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/firsttimewizard.py" line="319"/>
@@ -9930,7 +9905,7 @@ porque sin costo Él nos hizo libres.</translation>
     <message>
         <location filename="../../openlp/core/ui/firsttimewizard.py" line="352"/>
         <source>OBS Studio - Control scenes directly from OpenLP</source>
-        <translation type="unfinished"/>
+        <translation>OBS Studio: controlar escenas desde OpenLP</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/firsttimewizard.py" line="354"/>
@@ -10069,22 +10044,22 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
     <message>
         <location filename="../../openlp/core/ui/media/mediacontroller.py" line="300"/>
         <source>Unable to Preview Stream</source>
-        <translation type="unfinished"/>
+        <translation>No se puede previsualizar la transmisión</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediacontroller.py" line="301"/>
         <source>Closing Preview to allow Live Stream</source>
-        <translation type="unfinished"/>
+        <translation>Se cerrará la vista previa para iniciar la transmisión en vivo.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediacontroller.py" line="308"/>
         <source>Unable to Preview Stream </source>
-        <translation type="unfinished"/>
+        <translation>No se puede previsualizar la transmisión</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediacontroller.py" line="309"/>
         <source>Unable to preview when live is currently streaming</source>
-        <translation type="unfinished"/>
+        <translation>La transmisión ya está en vivo y no se puede previsualizar a la vez.</translation>
     </message>
 </context>
 <context>
@@ -10126,17 +10101,17 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
     <message>
         <location filename="../../openlp/core/ui/media/mediatab.py" line="101"/>
         <source>Audio output (requires restart)</source>
-        <translation type="unfinished"/>
+        <translation>Salida de audio (requiere reiniciar)</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediatab.py" line="102"/>
         <source>Live audio output device</source>
-        <translation type="unfinished"/>
+        <translation>Dispositivo de audio para la proyección</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediatab.py" line="103"/>
         <source>Preview audio output device</source>
-        <translation type="unfinished"/>
+        <translation>Dispositivo de audio para la vista previa</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/media/mediatab.py" line="114"/>
@@ -10144,7 +10119,7 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
         <location filename="../../openlp/core/ui/media/mediatab.py" line="135"/>
         <location filename="../../openlp/core/ui/media/mediatab.py" line="140"/>
         <source>System default audio output</source>
-        <translation type="unfinished"/>
+        <translation>Salida de audio del sistema</translation>
     </message>
 </context>
 <context>
@@ -10195,12 +10170,12 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="155"/>
         <source>Protect the data directory with a locking mechanism.</source>
-        <translation type="unfinished"/>
+        <translation>Permitir un solo acceso a la carpeta de datos</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="157"/>
         <source>Protect the data directory with a locking mechanism to avoid data corruption if multiple users access the data at the same time. Useful for instances shared via network. &lt;strong&gt;NOTE:&lt;/strong&gt; This will only work if the network sharing is available when OpenLP is running.</source>
-        <translation type="unfinished"/>
+        <translation>Evita que varias instancias modifiquen los datos al mismo tiempo. &lt;strong&gt;Nota:&lt;/strong&gt; la carpeta compartida debe estar disponible mientras se ejecuta OpenLP.</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="163"/>
@@ -10235,17 +10210,17 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="172"/>
         <source>Prefer window capture instead of screen capture</source>
-        <translation type="unfinished"/>
+        <translation>Dar prioridad a la captura de ventana</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="173"/>
         <source>Miscellaneous Workarounds</source>
-        <translation type="unfinished"/>
+        <translation>Opciones de compatibilidad</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="174"/>
         <source>HiDPI Mode:</source>
-        <translation type="unfinished"/>
+        <translation>Modo de alta resolución:</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="175"/>
@@ -10255,12 +10230,12 @@ Si presiona el botón &apos;{finish_button}&apos; puede descargar los datos post
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="176"/>
         <source>Legacy</source>
-        <translation type="unfinished"/>
+        <translation>Modo anterior</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="177"/>
         <source>DPI Unaware (Windows only)</source>
-        <translation type="unfinished"/>
+        <translation>Sin detección de DPI (solo Windows)</translation>
     </message>
     <message>
         <location filename="../../openlp/core/ui/advancedtab.py" line="240"/>
@@ -10553,6 +10528,7 @@ aparentemente contiene archivos de datos de OpenLP.  Desea reemplazar estos arch
     <name>OpenLP.Manager</name>
     <message>
         <location filename="../../openlp/core/db/helpers.py" line="107"/>
+        <location filename="../../openlp/core/db/manager.py" line="82"/>
         <source>Database Error</source>
         <translation>Error en Base de datos</translation>
     </message>
@@ -10568,11 +10544,6 @@ Base de datos: {db}</translation>
 </context>
 <context>
     <name>OpenLP.Manager</name>
-    <message>
-        <location filename="../../openlp/core/db/manager.py" line="82"/>
-        <source>Database Error</source>
-        <translation>Error en Base de datos</translation>
-    </message>
     <message>
         <location filename="../../openlp/core/db/manager.py" line="83"/>
         <source>The database being loaded was created in a more recent version of OpenLP. The database is version {db_ver}, while OpenLP expects version {db_up}. The database will not be loaded.
@@ -10657,6 +10628,8 @@ Base de Datos: {db_name}</translation>
     <name>OpenLP.Ui</name>
     <message>
         <location filename="../../openlp/core/display/render.py" line="575"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="791"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="847"/>
         <source>Written by</source>
         <translation>Escrito por</translation>
     </message>
@@ -10665,6 +10638,7 @@ Base de Datos: {db_name}</translation>
     <name>SongsPlugin.AuthorType</name>
     <message>
         <location filename="../../openlp/core/display/render.py" line="576"/>
+        <location filename="../../openlp/plugins/songs/lib/db.py" line="164"/>
         <source>Words</source>
         <comment>Author who wrote the lyrics of a song</comment>
         <translation>Letra</translation>
@@ -10674,6 +10648,7 @@ Base de Datos: {db_name}</translation>
     <name>SongsPlugin.MediaItem</name>
     <message>
         <location filename="../../openlp/core/display/render.py" line="581"/>
+        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="862"/>
         <source>CCLI License</source>
         <translation>Licensia CCLI</translation>
     </message>
@@ -10751,22 +10726,22 @@ Base de Datos: {db_name}</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importer.py" line="263"/>
         <source>EasyWorship 2007/2009 Song Database</source>
-        <translation type="unfinished"/>
+        <translation>Base de canciones de EasyWorship 2007 o 2009</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importer.py" line="271"/>
         <source>EasyWorship 6/7 Song Data Directory</source>
-        <translation type="unfinished"/>
+        <translation>Carpeta de canciones de EasyWorship 6 o 7</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importer.py" line="279"/>
         <source>EasyWorship 2007/2009 Service File</source>
-        <translation type="unfinished"/>
+        <translation>Archivo de servicio de EasyWorship 2007 o 2009</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importer.py" line="287"/>
         <source>EasyWorship 6/7 Service File</source>
-        <translation type="unfinished"/>
+        <translation>Archivo de servicio de EasyWorship 6 o 7</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/importer.py" line="294"/>
@@ -11041,28 +11016,17 @@ La codificación se encarga de la correcta representación de caracteres.</trans
 </context>
 <context>
     <name>OpenLP.MediaManagerItem</name>
-    <message>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="117"/>
-        <source>&amp;Clone</source>
-        <translation>&amp;Duplicar</translation>
-    </message>
 </context>
 <context>
     <name>OpenLP.SongsPlugin</name>
     <message>
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="121"/>
         <source>Toggle Favourite</source>
-        <translation type="unfinished"/>
+        <translation>Marcar o quitar de favoritas</translation>
     </message>
 </context>
 <context>
     <name>OpenLP.Ui</name>
-    <message>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="791"/>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="847"/>
-        <source>Written by</source>
-        <translation>Escrito por</translation>
-    </message>
 </context>
 <context>
     <name>SongsPlugin.MediaItem</name>
@@ -11074,7 +11038,7 @@ La codificación se encarga de la correcta representación de caracteres.</trans
     <message>
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="145"/>
         <source>Show only favourites</source>
-        <translation type="unfinished"/>
+        <translation>Mostrar solo favoritas</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="157"/>
@@ -11085,16 +11049,6 @@ La codificación se encarga de la correcta representación de caracteres.</trans
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="158"/>
         <source>Search Entire Song...</source>
         <translation>Buscar Canción Completa...</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="160"/>
-        <source>Titles</source>
-        <translation>Títulos</translation>
-    </message>
-    <message>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="161"/>
-        <source>Search Titles...</source>
-        <translation>Buscar Títulos...</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="163"/>
@@ -11163,11 +11117,6 @@ La codificación se encarga de la correcta representación de caracteres.</trans
         <translation>Licensia CCLI:</translation>
     </message>
     <message>
-        <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="862"/>
-        <source>CCLI License</source>
-        <translation>Licensia CCLI</translation>
-    </message>
-    <message>
         <location filename="../../openlp/plugins/songs/lib/mediaitem.py" line="875"/>
         <source>Failed to render Song footer html.
 See log for details</source>
@@ -11200,7 +11149,7 @@ Ver el registro para detalles</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="225"/>
         <source>Add first slide:</source>
-        <translation type="unfinished"/>
+        <translation>Agregar una diapositiva inicial:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="226"/>
@@ -11215,7 +11164,7 @@ Ver el registro para detalles</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="228"/>
         <source>Same as Footer</source>
-        <translation type="unfinished"/>
+        <translation>Igual que el pie de página</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="229"/>
@@ -11225,7 +11174,7 @@ Ver el registro para detalles</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="230"/>
         <source>Apply UPPERCASE globally to all songs.</source>
-        <translation type="unfinished"/>
+        <translation>Mostrar todas las canciones en mayúsculas.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="231"/>
@@ -11295,7 +11244,7 @@ Ver el registro para detalles</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="248"/>
         <source>Enable previewing the first line of the next section.</source>
-        <translation type="unfinished"/>
+        <translation>Mostrar la primera línea de la sección siguiente.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="250"/>
@@ -11411,7 +11360,7 @@ Ver el registro para detalles</translation>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="285"/>
         <source>Where rendering on first (cover) slide</source>
-        <translation type="unfinished"/>
+        <translation>Datos que aparecen en la portada</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/songstab.py" line="288"/>
@@ -11463,6 +11412,18 @@ Ver el registro para detalles</translation>
         <source>WARNING: Saving your SongSelect password is INSECURE, your password is stored in PLAIN TEXT. Click Yes to save your password or No to cancel this.</source>
         <translation>ADVERTENCIA: Es INSEGURO guardar su contraseña de SongSelect, su contraseña se guarda como TEXTO SIMPLE. Presione Si para proceder o No para cancelar.</translation>
     </message>
+    <message>
+        <source>Opacity:</source>
+        <translation>Opacidad:</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation>Tamaño:</translation>
+    </message>
+    <message>
+        <source>Style:</source>
+        <translation>Estilo:</translation>
+    </message>
 </context>
 <context>
     <name>SongsPlugin.VideoPsalmImport</name>
@@ -11482,12 +11443,6 @@ Ver el registro para detalles</translation>
 </context>
 <context>
     <name>SongsPlugin.AuthorType</name>
-    <message>
-        <location filename="../../openlp/plugins/songs/lib/db.py" line="164"/>
-        <source>Words</source>
-        <comment>Author who wrote the lyrics of a song</comment>
-        <translation>Letra</translation>
-    </message>
     <message>
         <location filename="../../openlp/plugins/songs/lib/db.py" line="167"/>
         <source>Music</source>
@@ -12027,7 +11982,7 @@ Puede deshabilitar este mensaje en preferencias de canciones.</translation>
     <message>
         <location filename="../../openlp/plugins/songs/forms/songimportform.py" line="354"/>
         <source>Save Error File</source>
-        <translation type="unfinished"/>
+        <translation>Guardar el informe de errores</translation>
     </message>
 </context>
 <context>
@@ -12088,17 +12043,17 @@ Puede deshabilitar este mensaje en preferencias de canciones.</translation>
     <message>
         <location filename="../../openlp/plugins/songs/forms/songselectform.py" line="152"/>
         <source>Unsupported format</source>
-        <translation type="unfinished"/>
+        <translation>Formato no compatible</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/songselectform.py" line="153"/>
         <source>OpenLP can only import simple lyrics or ChordPro</source>
-        <translation type="unfinished"/>
+        <translation>OpenLP admite letras en texto simple y archivos ChordPro.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/songselectform.py" line="178"/>
         <source>Import songs by clicking the &quot;Download&quot; in the Lyrics tab or &quot;Download ChordPro&quot; in the Chords tabs.</source>
-        <translation type="unfinished"/>
+        <translation>Para importar una canción, elegí «Descargar» en Letras o «Descargar ChordPro» en Acordes.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/songselectform.py" line="201"/>
@@ -12226,7 +12181,7 @@ Are you sure you want to import this song?</source>
     <message>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="425"/>
         <source>Favourite</source>
-        <translation type="unfinished"/>
+        <translation>Favorita</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="426"/>
@@ -12323,7 +12278,7 @@ Por favor corríjalas antes de continuar.</translation>
     <message>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="606"/>
         <source>Cannot link more than one audio file. Remove items from Linked Audio other than the one you wish to keep.</source>
-        <translation type="unfinished"/>
+        <translation>Solo se puede vincular un archivo. En Audio vinculado, quitá los archivos que no quieras conservar.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="930"/>
@@ -12399,7 +12354,7 @@ Por favor corríjalas antes de continuar.</translation>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="1278"/>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="1294"/>
         <source>Cannot link more than one audio file.</source>
-        <translation type="unfinished"/>
+        <translation>Solo se puede vincular un archivo de audio.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/songs/forms/editsongform.py" line="1283"/>
@@ -12856,17 +12811,17 @@ creado satisfactoriamente.</translation>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="82"/>
         <source>Network Settings</source>
-        <translation type="unfinished"/>
+        <translation>Configuración de red</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="84"/>
         <source>Host:</source>
-        <translation type="unfinished"/>
+        <translation>Servidor:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="85"/>
         <source>Port:</source>
-        <translation type="unfinished"/>
+        <translation>Puerto:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="87"/>
@@ -12881,12 +12836,12 @@ creado satisfactoriamente.</translation>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="90"/>
         <source>Test</source>
-        <translation type="unfinished"/>
+        <translation>Probar</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="91"/>
         <source>Message:</source>
-        <translation type="unfinished"/>
+        <translation>Mensaje:</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="92"/>
@@ -12896,17 +12851,17 @@ creado satisfactoriamente.</translation>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="130"/>
         <source>OBS Studio Connection Test</source>
-        <translation type="unfinished"/>
+        <translation>Prueba de conexión con OBS Studio</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="137"/>
         <source>Message was sent successfully.</source>
-        <translation type="unfinished"/>
+        <translation>Se envió el mensaje.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/lib/obs_studio_tab.py" line="146"/>
         <source>Message was not sent successfully: {exception}</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo enviar el mensaje: {exception}</translation>
     </message>
 </context>
 <context>
@@ -12915,19 +12870,19 @@ creado satisfactoriamente.</translation>
         <location filename="../../openlp/plugins/obs_studio/obs_studio_plugin.py" line="74"/>
         <source>OBS Studio</source>
         <comment>name singular</comment>
-        <translation type="unfinished"/>
+        <translation>OBS Studio</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/obs_studio_plugin.py" line="76"/>
         <source>OBS Studio</source>
         <comment>name plural</comment>
-        <translation type="unfinished"/>
+        <translation>OBS Studio</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/obs_studio/obs_studio_plugin.py" line="81"/>
         <source>OBS Studio</source>
         <comment>container title</comment>
-        <translation type="unfinished"/>
+        <translation>OBS Studio</translation>
     </message>
 </context>
 <context>
@@ -12991,7 +12946,7 @@ creado satisfactoriamente.</translation>
         <location filename="../../openlp/plugins/presentations/lib/mediaitem.py" line="303"/>
         <location filename="../../openlp/plugins/presentations/lib/mediaitem.py" line="395"/>
         <source>The presentation {name} is inaccessible.</source>
-        <translation type="unfinished"/>
+        <translation>No se pudo abrir la presentación {name}.</translation>
     </message>
     <message>
         <location filename="../../openlp/plugins/presentations/lib/mediaitem.py" line="335"/>
@@ -13079,7 +13034,7 @@ creado satisfactoriamente.</translation>
     </message>
     <message>
         <source>Black</source>
-        <translation>Negro</translation>
+        <translation>Poner en negro</translation>
     </message>
     <message>
         <source>Command bar</source>
@@ -13111,7 +13066,7 @@ creado satisfactoriamente.</translation>
     </message>
     <message>
         <source>Only one screen: {size}</source>
-        <translation>Una sola pantalla: {size}</translation>
+        <translation>Una sola pantalla ({size})</translation>
     </message>
     <message>
         <source>Open</source>
@@ -13143,7 +13098,7 @@ creado satisfactoriamente.</translation>
     </message>
     <message>
         <source>Show</source>
-        <translation>Mostrar</translation>
+        <translation>Mostrar proyección</translation>
     </message>
     <message>
         <source>Theme</source>
@@ -13163,7 +13118,7 @@ creado satisfactoriamente.</translation>
     </message>
     <message>
         <source>Find content</source>
-        <translation>Buscar contenido</translation>
+        <translation>Biblioteca</translation>
     </message>
     <message>
         <source>Projection</source>
@@ -13201,7 +13156,7 @@ creado satisfactoriamente.</translation>
     </message>
     <message>
         <source>Go live</source>
-        <translation>Enviar en vivo</translation>
+        <translation>Proyectar</translation>
     </message>
     <message>
         <source>Nothing found. Bible passages are found by reference, e.g. "John 3:16".</source>
@@ -13315,6 +13270,10 @@ creado satisfactoriamente.</translation>
         <source>This online Bible can be searched by reference only.</source>
         <translation>Esta Biblia en línea admite búsquedas por cita.</translation>
     </message>
+    <message>
+        <source>More actions</source>
+        <translation>Más acciones</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.Onboarding</name>
@@ -13349,6 +13308,10 @@ creado satisfactoriamente.</translation>
     <message>
         <source>Close checklist</source>
         <translation>Cerrar la guía</translation>
+    </message>
+    <message>
+        <source>Open Live, select an item in the service and choose Project</source>
+        <translation>Abrí En vivo, elegí un elemento del servicio y pulsá Proyectar</translation>
     </message>
 </context>
 <context>
@@ -13435,6 +13398,68 @@ creado satisfactoriamente.</translation>
     <message>
         <source>Use every verse once, in the order of the list</source>
         <translation>Usa cada verso una vez, en el orden de la lista</translation>
+    </message>
+</context>
+<context>
+    <name>SongsPlugin.SongReviewWidget</name>
+    <message>
+        <source>Last Modified:</source>
+        <translation>Última modificación:</translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation>Tema:</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Title:</source>
+        <translation>Título:</translation>
+    </message>
+    <message>
+        <source>Alternate Title:</source>
+        <translation>Título alternativo:</translation>
+    </message>
+    <message>
+        <source>CCLI Number:</source>
+        <translation>Número CCLI:</translation>
+    </message>
+    <message>
+        <source>Verse Order:</source>
+        <translation>Orden de versos:</translation>
+    </message>
+    <message>
+        <source>Copyright:</source>
+        <translation>Derechos de autor:</translation>
+    </message>
+    <message>
+        <source>Comments:</source>
+        <translation>Comentarios:</translation>
+    </message>
+    <message>
+        <source>Authors:</source>
+        <translation>Autores:</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.MediaToolbar</name>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausar</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repetir</translation>
     </message>
 </context>
 </TS>

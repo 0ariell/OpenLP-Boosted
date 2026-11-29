@@ -92,10 +92,21 @@ def build_command_bar(main_window, live_controller):
         for name in ('newService', 'openService', 'saveService', 'templates_button'):
             service_manager.toolbar.set_widget_visible(name, False)
     add_menu_button(toolbar, translate('OpenLP.CommandBar', 'Service'), service_actions)
-    _add_text_button(toolbar, main_window.quick_search_item, 'quick_search_button',
-                     translate('OpenLP.CommandBar', 'Find content'))
-    add_menu_button(toolbar, translate('OpenLP.CommandBar', 'Layout'),
-                    [main_window.mode_default_item, main_window.mode_setup_item, main_window.mode_live_item])
+    search = QtWidgets.QToolButton(toolbar)
+    search.setObjectName('quick_search_button')
+    search.setDefaultAction(main_window.quick_search_item)
+    search.setText(translate('OpenLP.CommandBar', 'Find content'))
+    search.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+    search_button = toolbar.addWidget(search)
+    if library := getattr(main_window, 'media_manager_dock', None):
+        search_button.setVisible(library.isHidden())
+        library.visibilityChanged.connect(lambda visible: search_button.setVisible(not visible))
+    toolbar.addSeparator()
+    for action, title in ((main_window.mode_setup_item, translate('OpenLP.CommandBar', 'Prepare')),
+                          (main_window.mode_live_item, translate('OpenLP.CommandBar', 'Live'))):
+        button = _add_text_button(toolbar, action, 'layout_button', title)
+        if button is not None:
+            button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextOnly)
     _spacer(toolbar)
     for action, mode, text in (
             (live_controller.show_screen, 'live', translate('OpenLP.CommandBar', 'Show')),
