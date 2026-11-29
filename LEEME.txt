@@ -1,0 +1,6 @@
+OpenLP Boosted 4.0.0 Preview 2 para Windows de 64 bits
+
+Descomprimí el ZIP completo. Hacé doble clic en Instalar OpenLP Boosted.cmd.
+Ese archivo reúne las partes, verifica el SHA-256 y abre el instalador de Boosted.
+Al terminar, dejá seleccionada la opción Abrir OpenLP Boosted.
+Para volver a abrirlo, buscá OpenLP Boosted en el menú de inicio.
