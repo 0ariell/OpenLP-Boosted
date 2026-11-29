@@ -30,11 +30,13 @@ From anywhere in the application the operator presses Ctrl+K, types a few letter
 """
 import json
 import logging
+import unicodedata
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from openlp.core.common.actions import ActionList
 from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
 from openlp.core.lib import ServiceItemContext
@@ -50,6 +52,8 @@ MIN_SEARCH_LENGTH = 2
 SEARCH_DELAY_MS = 180
 MAX_RECENTS = 8
 RECENTS_SETTING = 'advanced/quick search recents'
+COMMAND_PREFIX = '>'
+MAX_COMMANDS = 30
 
 
 class QuickAction:
@@ -136,6 +140,69 @@ def search_all(text, plugin_manager=None, max_per_plugin=MAX_RESULTS_PER_PLUGIN)
         if results:
             grouped.append((plugin, results))
     return grouped
+
+
+def _normalise(text):
+    """
+    Lower case text without accents and mnemonics, for matching what the user types.
+    """
+    text = unicodedata.normalize('NFKD', (text or '').replace('&', ''))
+    return ''.join(char for char in text if not unicodedata.combining(char)).lower()
+
+
+def _walk_menu(menu, path=''):
+    for action in menu.actions():
+        if action.isSeparator():
+            continue
+        submenu = action.menu()
+        if submenu is not None:
+            yield from _walk_menu(submenu, (path + ' › ' if path else '') + action.text().replace('&', ''))
+        else:
+            yield action, path
+
+
+def collect_commands(main_window=None):
+    """
+    All the commands the user can run: the actions in the menus and those that have shortcuts.
+
+    :return list[tuple[QtGui.QAction, str]]: The action and where it lives (menu path or category)
+    """
+    commands = []
+    seen = set()
+
+    def add(action, where):
+        if id(action) in seen or not action.text().replace('&', '').strip() or not action.isVisible():
+            return
+        seen.add(id(action))
+        commands.append((action, str(where) if where else ''))
+
+    if main_window is not None and main_window.menuBar() is not None:
+        for menu_action in main_window.menuBar().actions():
+            if menu_action.menu() is not None:
+                for action, path in _walk_menu(menu_action.menu(), menu_action.text().replace('&', '')):
+                    add(action, path)
+    for category in ActionList.get_instance().categories:
+        for action in category.actions:
+            add(action, category.name)
+    return commands
+
+
+def search_commands(text, commands):
+    """
+    Find the commands matching every word of ``text`` (accents and case are ignored).
+
+    :return list[tuple[QtGui.QAction, str]]:
+    """
+    words = _normalise(text).split()
+    found = []
+    for action, where in commands:
+        haystack = _normalise(action.text() + ' ' + where + ' ' + action.toolTip())
+        if all(word in haystack for word in words):
+            found.append((action, where))
+    # Commands whose name starts with what was typed first
+    first = words[0] if words else ''
+    found.sort(key=lambda command: (not _normalise(command[0].text()).startswith(first), _normalise(command[0].text())))
+    return found[:MAX_COMMANDS]
 
 
 def load_recents(settings=None):
@@ -246,7 +313,8 @@ class QuickSearchDialog(QtWidgets.QDialog):
 
     def retranslate_ui(self):
         self.search_input.setPlaceholderText(
-            translate('OpenLP.QuickSearch', 'Search songs, Bible references, slides, images and media...'))
+            translate('OpenLP.QuickSearch', 'Search songs, Bible references, slides, images and media...  '
+                                            '(type > for commands)'))
         self.hint_label.setText(
             translate('OpenLP.QuickSearch',
                       '<b>Enter</b> preview &nbsp;·&nbsp; <b>Ctrl+Enter</b> go live &nbsp;·&nbsp; '
@@ -281,6 +349,9 @@ class QuickSearchDialog(QtWidgets.QDialog):
         if not text.strip():
             self.show_recents()
             return
+        if text.lstrip().startswith(COMMAND_PREFIX):
+            self.show_commands(text.lstrip()[len(COMMAND_PREFIX):])
+            return
         if len(text.strip()) < MIN_SEARCH_LENGTH:
             return
         grouped = search_all(text)
@@ -306,6 +377,29 @@ class QuickSearchDialog(QtWidgets.QDialog):
                 item.setData(QtCore.Qt.ItemDataRole.UserRole, result)
                 item.setToolTip(text)
                 self.results_list.addItem(item)
+        self._select_next(0, 1)
+
+    def show_commands(self, text):
+        """
+        List the commands (menu entries and actions with shortcuts) that match the text after ">".
+        """
+        commands = search_commands(text, collect_commands(self.parentWidget()))
+        if not commands:
+            placeholder = QtWidgets.QListWidgetItem(translate('OpenLP.QuickSearch', 'No command matches.'))
+            placeholder.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
+            self.results_list.addItem(placeholder)
+            return
+        for action, where in commands:
+            label = action.text().replace('&', '')
+            shortcut = action.shortcut().toString(QtGui.QKeySequence.SequenceFormat.NativeText)
+            line = '{label}    {shortcut}'.format(label=label, shortcut=shortcut) if shortcut else label
+            item = QtWidgets.QListWidgetItem(line + ('\n' + where if where else ''))
+            if not action.icon().isNull():
+                item.setIcon(action.icon())
+            if not action.isEnabled():
+                item.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
+            item.setData(QtCore.Qt.ItemDataRole.UserRole, action)
+            self.results_list.addItem(item)
         self._select_next(0, 1)
 
     def show_recents(self):
@@ -364,6 +458,11 @@ class QuickSearchDialog(QtWidgets.QDialog):
         if self.search_timer.isActive():
             self.run_search()
         result = self.current_result()
+        if isinstance(result, QtGui.QAction):
+            # A command: run it, whatever modifier was used
+            self.hide()
+            result.trigger()
+            return
         if not isinstance(result, QuickResult):
             return
         self.hide()

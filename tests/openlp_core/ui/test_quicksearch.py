@@ -21,7 +21,7 @@
 """
 Package to test the :mod:`~openlp.core.ui.quicksearch` module.
 """
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from PySide6 import QtCore
@@ -205,3 +205,43 @@ def test_trigger_remembers_successful_action(dialog, registry, settings, monkeyp
     dialog.run_search()
     dialog.trigger(QuickAction.Preview)
     assert [r.item_id for r in load_recents(settings)] == [9]
+
+
+def test_search_commands_matches_words_ignoring_accents_and_case(qapp):
+    from PySide6 import QtGui
+    from openlp.core.ui.quicksearch import search_commands
+    blank = QtGui.QAction('Show &Black')
+    settings_action = QtGui.QAction('&Configurar OpenLP...')
+    theme = QtGui.QAction('Show Theme')
+    commands = [(blank, 'Live Toolbar'), (settings_action, 'Settings'), (theme, 'Live Toolbar')]
+    assert search_commands('black', commands) == [(blank, 'Live Toolbar')]
+    assert search_commands('CONFIGURAR', commands) == [(settings_action, 'Settings')]
+    assert [a for a, _ in search_commands('show', commands)] == [blank, theme]
+    assert [a for a, _ in search_commands('live tool', commands)] == [blank, theme]
+
+
+def test_collect_commands_walks_menus(qapp):
+    from PySide6 import QtWidgets
+    from openlp.core.ui.quicksearch import collect_commands
+    window = QtWidgets.QMainWindow()
+    menu = window.menuBar().addMenu('&Tools')
+    sub = menu.addMenu('Export')
+    exported = sub.addAction('Export theme')
+    plain = menu.addAction('&Open data folder')
+    menu.addSeparator()
+    commands = dict((action.text(), where) for action, where in collect_commands(window))
+    assert commands[plain.text()] == 'Tools'
+    assert commands[exported.text()] == 'Tools › Export'
+
+
+def test_dialog_runs_command(dialog, registry):
+    from PySide6 import QtGui
+    action = QtGui.QAction('Show Black', dialog)
+    triggered = MagicMock()
+    action.triggered.connect(triggered)
+    with patch('openlp.core.ui.quicksearch.collect_commands', return_value=[(action, 'Live')]):
+        dialog.search_input.setText('> black')
+        dialog.run_search()
+        assert dialog.current_result() is action
+        dialog.trigger(QuickAction.Preview)
+    triggered.assert_called_once()
