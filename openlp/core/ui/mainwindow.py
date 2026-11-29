@@ -65,6 +65,7 @@ from openlp.core.ui.style import PROGRESSBAR_STYLE, get_library_stylesheet, is_b
 from openlp.core.ui.thememanager import ThemeManager
 from openlp.core.version import get_version
 from openlp.core.widgets.dialogs import FileDialog
+from openlp.core.widgets.librarysearch import LibrarySearchPanel
 from openlp.core.widgets.toast import Toast
 from openlp.core.widgets.docks import MediaDockManager, OpenLPDockWidget
 
@@ -159,7 +160,19 @@ class Ui_MainWindow(object):
         # Create the media toolbox
         self.media_tool_box = QtWidgets.QToolBox(self.media_manager_dock)
         self.media_tool_box.setObjectName('media_tool_box')
-        self.media_manager_dock.setWidget(self.media_tool_box)
+        # One search box for the whole library above the per plugin views
+        if isinstance(self.media_tool_box, QtWidgets.QWidget):
+            self.library_container = QtWidgets.QWidget()
+            library_layout = QtWidgets.QVBoxLayout(self.library_container)
+            library_layout.setContentsMargins(0, 0, 0, 0)
+            library_layout.setSpacing(0)
+            self.library_search = LibrarySearchPanel(self.media_tool_box, self.library_container)
+            library_layout.addWidget(self.library_search)
+            library_layout.addWidget(self.media_tool_box, stretch=1)
+            self.media_manager_dock.setWidget(self.library_container)
+        else:
+            self.library_search = None
+            self.media_manager_dock.setWidget(self.media_tool_box)
         main_window.addDockWidget(QtCore.Qt.DockWidgetArea.LeftDockWidgetArea, self.media_manager_dock)
         # Create the service manager
         self.service_manager_dock = OpenLPDockWidget(main_window, 'service_manager_dock',

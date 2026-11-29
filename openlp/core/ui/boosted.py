@@ -667,6 +667,43 @@ QLabel#screen_status_label[state="ok"], QLabel#save_status_label[state="saved"] 
     color: {t.text_muted};
 }}
 
+/* ---------- Library search ---------- */
+QToolButton#library_chip {{
+    border: 1px solid {t.border_strong};
+    border-radius: 12px;
+    padding: 3px 10px;
+    color: {t.text_muted};
+}}
+QToolButton#library_chip:checked {{
+    background: {t.accent_soft};
+    border-color: {t.accent};
+    color: {t.text};
+}}
+QListWidget#library_results {{
+    background: transparent;
+    border: none;
+}}
+QListWidget#library_results::item {{
+    padding: 2px 0;
+}}
+QListWidget#library_results::item:hover {{
+    background: transparent;
+}}
+QFrame#library_card {{
+    background: {t.surface};
+    border: 1px solid {t.border};
+    border-radius: 8px;
+}}
+QFrame#library_card:hover {{
+    border-color: {t.accent};
+}}
+QLabel#library_card_title {{
+    font-weight: 600;
+}}
+QLabel#library_card_subtitle, QLabel#library_results_status {{
+    color: {t.text_muted};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};
