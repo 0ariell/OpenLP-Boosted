@@ -198,6 +198,7 @@ class ThemeManager(QtWidgets.QWidget, RegistryBase, Ui_ThemeManager, LogMixin, R
         view_mode_value = None
         try:
             view_mode_value = self.settings.value('user interface/theme manager view mode')
+            view_mode_value = QtWidgets.QListView.ViewMode(int(view_mode_value))
             self.theme_list_widget.setViewMode(view_mode_value)
         except Exception:
             view_mode_value = QtWidgets.QListWidget.ViewMode.ListMode

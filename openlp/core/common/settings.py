@@ -22,12 +22,15 @@
 This class contains the core default settings.
 """
 import datetime
+import io
 import itertools
 import json
 import logging
 import plistlib
 import os
-from enum import IntEnum
+import pickle
+import shutil
+from enum import Enum, IntEnum
 from contextlib import suppress
 from pathlib import Path
 from tempfile import gettempdir
@@ -151,6 +154,102 @@ if is_win():
                 yield winreg.EnumValue(k, i)
 
 
+class _EnumOnlyUnpickler(pickle.Unpickler):
+    """
+    An unpickler that only accepts OpenLP enums. Older OpenLP versions stored enums in the settings file as pickled
+    Python objects, which PySide6 can no longer read back.
+    """
+    def find_class(self, module, name):
+        if module.startswith('openlp.'):
+            klass = super().find_class(module, name)
+            if isinstance(klass, type) and issubclass(klass, Enum):
+                return klass
+        raise pickle.UnpicklingError('Refusing to load {module}.{name}'.format(module=module, name=name))
+
+
+_QT_SIMPLE_ESCAPES = {'0': 0, 'a': 7, 'b': 8, 'f': 12, 'n': 10, 'r': 13, 't': 9, 'v': 11, '\\': 92, '"': 34}
+_HEX_DIGITS = '0123456789abcdefABCDEF'
+
+
+def _decode_qt_ini_bytes(text):
+    """
+    Decode the escaped string QSettings writes in an ini file for binary data into bytes.
+    """
+    out = bytearray()
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char == '\\' and i + 1 < len(text):
+            nxt = text[i + 1]
+            if nxt == 'x':
+                j = i + 2
+                while j < len(text) and j < i + 4 and text[j] in _HEX_DIGITS:
+                    j += 1
+                out.append(int(text[i + 2:j], 16) & 0xFF)
+                i = j
+                continue
+            if nxt in _QT_SIMPLE_ESCAPES:
+                out.append(_QT_SIMPLE_ESCAPES[nxt])
+                i += 2
+                continue
+        out.extend(char.encode('utf-8'))
+        i += 1
+    return bytes(out)
+
+
+def _pyobject_variant_to_plain(value):
+    """
+    Convert the text of a ``@Variant(...)`` ini entry holding a pickled enum to the plain value of that enum.
+
+    :param str value: The text of the entry, including ``@Variant(`` and the closing bracket
+    :return: The plain value (int or str) or None if the entry could not be converted
+    """
+    data = _decode_qt_ini_bytes(value[len('@Variant('):-1])
+    start = data.find(b'\x80')
+    if start < 0:
+        return None
+    try:
+        obj = _EnumOnlyUnpickler(io.BytesIO(data[start:])).load()
+    except Exception:
+        return None
+    return obj.value if isinstance(obj, Enum) and isinstance(obj.value, (int, str)) else None
+
+
+def convert_pickled_variants(settings_filename):
+    """
+    Rewrite settings entries that hold pickled enums (``@Variant(...PyObject...)``) as plain values.
+
+    Both the PyQt5 and the PySide6 flavours are converted. The original file is kept as ``<name>.bak`` the first time
+    something is converted, and the new file is written atomically.
+
+    :param str | Path settings_filename: The ini file to convert
+    :return int: The number of entries converted
+    """
+    path = Path(settings_filename)
+    if not path.exists():
+        return 0
+    lines = path.read_text(encoding='utf-8', errors='surrogateescape').split('\n')
+    converted = 0
+    for index, line in enumerate(lines):
+        if 'PyObject' not in line or '@Variant(' not in line:
+            continue
+        key, _, raw = line.partition('=')
+        quoted = raw.startswith('"') and raw.endswith('"')
+        plain = _pyobject_variant_to_plain(raw.strip('"') if quoted else raw)
+        if plain is None:
+            continue
+        lines[index] = '{key}={value}'.format(key=key, value=plain)
+        converted += 1
+    if converted:
+        backup = path.with_name(path.name + '.bak')
+        if not backup.exists():
+            shutil.copy2(str(path), str(backup))
+        temp_path = path.with_name(path.name + '.tmp')
+        temp_path.write_text('\n'.join(lines), encoding='utf-8', errors='surrogateescape')
+        os.replace(str(temp_path), str(path))
+    return converted
+
+
 def check_for_variant_migration(settings):
     """
     Check if the settings loaded contains PyQt5 variants from before the PySide6 migration. If so, we need to do some
@@ -158,6 +257,12 @@ def check_for_variant_migration(settings):
     """
     # Check for need to upgrade variants from PyQt5 to PySide6
     settings_version = Version(settings.value('core/application version'))
+    if settings_version >= Version('3.1.99') and settings.format() == Settings.IniFormat and \
+            Path(settings.fileName()).exists():
+        # PySide6 itself pickled some enums too, and newer PySide6 versions cannot read those back
+        settings.sync()
+        if convert_pickled_variants(settings.fileName()):
+            return Settings(settings.fileName(), Settings.IniFormat)
     # last version using PyQt5 was the 3.1.x series
     if settings_version < Version('3.1.99'):
         # Do OS/format specific conversion:
@@ -165,13 +270,9 @@ def check_for_variant_migration(settings):
             settings_filename = settings.fileName()
             if not Path(settings_filename).exists():
                 return settings
-            # Do a simple search/replace that allows the PySide to load the PyQt5 variant
-            with open(settings_filename, 'r+') as settings_file:
-                file_contents = settings_file.read()
-                settings_file.seek(0)
-                # an alternative to 'tPyObject' is 'x18PySide::PyObjectWrapper'
-                settings_file.write(file_contents.replace('xePyQt_PyObject', 'tPyObject'))
-                settings_file.truncate()
+            # Convert the pickled enums written by PyQt5 into plain values that any PySide6 can read
+            settings.sync()
+            convert_pickled_variants(settings_filename)
             # reload migrated settings
             settings = Settings(settings_filename, Settings.IniFormat)
             return settings
@@ -876,9 +977,12 @@ class Settings(QtCore.QSettings):
             default_value = Settings.__default_settings__[key]
         try:
             setting = super().value(key, default_value)
-        except TypeError:
-            setting = default_value
-        return self._convert_value(setting, default_value)
+            return self._convert_value(setting, default_value)
+        except Exception:
+            # A value stored by an older version (for example a pickled Python object that this PySide6 cannot read
+            # back) must never stop OpenLP from starting: fall back to the default.
+            log.warning('Could not read the setting "%s", using the default value.', key)
+            return default_value
 
     def setValue(self, key, value):
         """
@@ -888,7 +992,10 @@ class Settings(QtCore.QSettings):
         :param value: The value to save
         :rtype: None
         """
-        if is_serializable(value) or isinstance(value, dict) or \
+        if isinstance(value, Enum):
+            # Store the plain value: PySide6 would otherwise pickle the enum, which cannot be read back reliably.
+            value = value.value
+        elif is_serializable(value) or isinstance(value, dict) or \
                 (isinstance(value, list) and value and is_serializable(value[0])):
             value = json.dumps(value, cls=OpenLPJSONEncoder)
         super().setValue(key, value)
@@ -921,6 +1028,11 @@ class Settings(QtCore.QSettings):
                 setting = setting.decode('utf8')
             if 'json_meta' in setting or '__Path__' in setting or setting.startswith('{'):
                 return json.loads(setting, cls=OpenLPJSONDecoder)
+        # Rebuild enums from their plain stored value
+        if isinstance(default_value, Enum) and not isinstance(default_value, int) and \
+                not isinstance(setting, type(default_value)):
+            with suppress(ValueError, TypeError):
+                return type(default_value)(setting)
         # Convert the setting to the correct type.
         if isinstance(default_value, bool):
             if isinstance(setting, bool):

@@ -32,7 +32,7 @@ from PySide6 import QtCore
 from openlp.core.common import settings as modsettings
 from openlp.core.common.platform import is_macosx
 from openlp.core.common.settings import Settings, media_players_conv, upgrade_dark_theme_to_ui_theme, \
-    check_for_variant_migration
+    check_for_variant_migration, convert_pickled_variants
 from openlp.core.common.enum import PluginStatus
 from openlp.core.ui.style import UiThemes
 
@@ -399,3 +399,63 @@ def test_settings_pyqt5_pyside6_migration_ini_missing():
 
     # THEN: The returned settings object should be the same as the original
     assert settings == ret_settings
+
+
+def test_settings_enum_round_trip(settings):
+    """Enums are stored as plain values and rebuilt when read back"""
+    # WHEN: A (non-int) enum is stored and read back through a new Settings object
+    settings.setValue('advanced/ui_theme_name', UiThemes.BoostedLight)
+    settings.sync()
+    raw = QtCore.QSettings(settings.fileName(), QtCore.QSettings.Format.IniFormat)
+    stored = raw.value('advanced/ui_theme_name')
+
+    # THEN: The file holds the plain string and the value comes back as the enum
+    assert stored == 'light:boosted'
+    assert settings.value('advanced/ui_theme_name') is UiThemes.BoostedLight
+
+
+def test_settings_unreadable_value_falls_back_to_default(settings):
+    """A value that cannot be converted must not crash OpenLP, the default is used instead"""
+    # GIVEN: A setting holding a value that cannot be converted to the type of the default
+    settings.setValue('core/loop delay', 'not a number')
+
+    # WHEN: The value is read
+    value = settings.value('core/loop delay')
+
+    # THEN: The default value is returned
+    assert value == settings.get_default_value('core/loop delay')
+
+
+def test_convert_pickled_variants_pyside6(tmp_path):
+    """Enums pickled by PySide6 are converted to plain values and a backup is made"""
+    # GIVEN: An ini file with an enum pickled by PySide6
+    ini_file = tmp_path / 'OpenLP.ini'
+    ini_file.write_text(
+        '[advanced]\nui_theme_name=@Variant(\\0\\0\\0\\x7f\\0\\0\\0\\x18PySide::PyObjectWrapper\\0\\0\\0\\0\\x43\\x80\\x4'
+        '\\x95\\x38\\0\\0\\0\\0\\0\\0\\0\\x8c\\x14openlp.core.ui.style\\x94\\x8c\\bUiThemes\\x94\\x93\\x94\\x8c\\f'
+        'dark:boosted\\x94\\x85\\x94R\\x94.)\n[core]\nloop%20delay=5\n', encoding='utf-8')
+
+    # WHEN: The file is converted
+    converted = convert_pickled_variants(ini_file)
+
+    # THEN: The entry is a plain value, other entries are untouched and the original is kept
+    assert converted == 1
+    content = ini_file.read_text(encoding='utf-8')
+    assert 'ui_theme_name=dark:boosted' in content
+    assert 'loop%20delay=5' in content
+    assert (tmp_path / 'OpenLP.ini.bak').exists()
+
+
+def test_convert_pickled_variants_refuses_other_classes(tmp_path):
+    """Only OpenLP enums are ever unpickled"""
+    # GIVEN: An ini file with a pickled object of another kind
+    import pickle
+    payload = ''.join('\\x{:x}'.format(b) for b in pickle.dumps(__import__('collections').OrderedDict()))
+    ini_file = tmp_path / 'OpenLP.ini'
+    ini_file.write_text('[x]\nkey=@Variant(\\0\\0\\0\\x7f\\0\\0\\0\\tPyObject\\0\\0\\0\\0A{})\n'.format(payload))
+
+    # WHEN: The file is converted
+    converted = convert_pickled_variants(ini_file)
+
+    # THEN: Nothing is converted
+    assert converted == 0
