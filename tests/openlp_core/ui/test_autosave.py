@@ -248,3 +248,48 @@ def test_delete_several_selected_items_and_undo(service_manager, settings):  # n
 def test_service_list_allows_extended_selection(service_manager):  # noqa: F811
     assert service_manager.service_manager_list.selectionMode() == \
         QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection
+
+
+def test_clean_template_name():
+    from openlp.core.ui.servicemanager import clean_template_name
+    assert clean_template_name('  Sunday / morning?  ') == 'Sunday morning'
+    assert clean_template_name('') == ''
+
+
+def test_save_and_use_template(service_manager, settings, tmp_path):  # noqa: F811
+    """A service saved as a template starts a new, unsaved service with the same items"""
+    # GIVEN: A service with two items and a templates folder
+    _add_titled_item(service_manager, 'Welcome')
+    _add_titled_item(service_manager, 'Blessing')
+    service_manager.repaint_service_list = MagicMock()
+    with patch.object(type(service_manager), 'templates_path', return_value=tmp_path):
+        # WHEN: It is saved as a template, and a new service is created from it
+        path = service_manager.save_as_template(name='Sunday morning')
+        assert path == tmp_path / 'Sunday morning.oszl'
+        assert service_manager.list_templates() == [path]
+        service_manager.new_file()
+        assert service_manager.service_items == []
+        service_manager.process_service_items = MagicMock(
+            side_effect=lambda items: [_add_titled_item(service_manager, entry['serviceitem']['header']['title'])
+                                       for entry in items if 'serviceitem' in entry])
+        assert service_manager.new_from_template(path) is True
+
+    # THEN: The items are back in a new service that has no file yet and needs saving
+    assert _titles(service_manager) == ['Welcome', 'Blessing']
+    assert service_manager.file_name() is None
+    assert service_manager.is_modified()
+
+
+def test_save_as_template_with_empty_service(service_manager, settings, tmp_path):  # noqa: F811
+    with patch.object(type(service_manager), 'templates_path', return_value=tmp_path):
+        assert service_manager.save_as_template(name='Empty') is None
+    assert not list(tmp_path.iterdir())
+
+
+def test_templates_menu_lists_templates(service_manager, settings, tmp_path):  # noqa: F811
+    (tmp_path / 'B service.oszl').write_bytes(b'')
+    (tmp_path / 'a service.oszl').write_bytes(b'')
+    with patch.object(type(service_manager), 'templates_path', return_value=tmp_path):
+        service_manager.populate_templates_menu()
+    texts = [action.text() for action in service_manager.templates_menu.actions() if action.text()]
+    assert texts[:2] == ['a service', 'B service']

@@ -23,6 +23,7 @@ The service manager sets up, loads, saves and manages services.
 """
 import html
 import json
+import re
 import shutil
 import os
 import time
@@ -164,6 +165,18 @@ class Ui_ServiceManager(object):
                                         icon=UiIcons().save,
                                         tooltip=translate('OpenLP.ServiceManager', 'Save this service.'),
                                         triggers=self.decide_save_method)
+        # Service templates: start a new service from a saved one (e.g. "Sunday morning")
+        self.templates_menu = QtWidgets.QMenu(translate('OpenLP.ServiceManager', 'Templates'), widget)
+        self.templates_menu.aboutToShow.connect(self.populate_templates_menu)
+        self.templates_button = QtWidgets.QToolButton(self.toolbar)
+        self.templates_button.setObjectName('templates_button')
+        self.templates_button.setIcon(UiIcons().clone)
+        self.templates_button.setToolTip(translate('OpenLP.ServiceManager',
+                                                   'Start a new service from a template, or save this one as a '
+                                                   'template.'))
+        self.templates_button.setMenu(self.templates_menu)
+        self.templates_button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.toolbar.add_toolbar_widget(self.templates_button)
         self.toolbar.addSeparator()
         self.theme_label = QtWidgets.QLabel(translate('OpenLP.ServiceManager', 'Service theme:'), widget)
         self.theme_label.setContentsMargins(3, 3, 3, 3)
@@ -429,6 +442,114 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
             translate('OpenLP.ServiceManager', 'Undone: {action}').format(action=label), UNDO_MESSAGE_MS)
         return True
 
+    def build_lite_service(self):
+        """
+        The service as stored in a lite service file: the items without their media files.
+        """
+        service = [{'openlp_core': {'lite-service': True, 'service-theme': self.service_theme,
+                                    'openlp-servicefile-version': 3}}]
+        for item in self.service_items:
+            service.append({'serviceitem': item['service_item'].get_service_repr(True)})
+        return service
+
+    @staticmethod
+    def templates_path():
+        """
+        The folder where service templates are kept.
+        """
+        return AppLocation.get_section_data_path('templates')
+
+    def list_templates(self):
+        """
+        The service templates, sorted by name.
+
+        :return list[Path]: The template files
+        """
+        return sorted(self.templates_path().glob('*.oszl'), key=lambda path: path.stem.lower())
+
+    def save_as_template(self, checked=None, name=None):
+        """
+        Save the items of the current service as a template that new services can start from.
+
+        :param str | None name: The name of the template; asked for when not given
+        :return Path | None: The template written
+        """
+        if not self.service_items:
+            self.main_window.status_bar.showMessage(
+                translate('OpenLP.ServiceManager', 'Add some items to the service before saving it as a template.'),
+                UNDO_MESSAGE_MS)
+            return None
+        if name is None:
+            name, ok = QtWidgets.QInputDialog.getText(
+                self, translate('OpenLP.ServiceManager', 'Save as template'),
+                translate('OpenLP.ServiceManager', 'Template name (e.g. "Sunday morning"):'))
+            if not ok:
+                return None
+        name = clean_template_name(name)
+        if not name:
+            return None
+        path = self.templates_path() / (name + '.oszl')
+        if path.exists() and QtWidgets.QMessageBox.question(
+                self, translate('OpenLP.ServiceManager', 'Replace template'),
+                translate('OpenLP.ServiceManager', 'A template called "{name}" already exists. Replace it?').format(
+                    name=name)) != QtWidgets.QMessageBox.StandardButton.Yes:
+            return None
+        write_autosave(self.build_lite_service(), path)
+        self.main_window.status_bar.showMessage(
+            translate('OpenLP.ServiceManager', 'Template "{name}" saved.').format(name=name), UNDO_MESSAGE_MS)
+        return path
+
+    def new_from_template(self, template_path):
+        """
+        Start a new, unsaved service with the items of a template.
+
+        :param Path template_path: The template file
+        :return bool: True if the service was created
+        """
+        if self.is_modified():
+            result = self.save_modified_service()
+            if result == QtWidgets.QMessageBox.StandardButton.Cancel:
+                return False
+            elif result == QtWidgets.QMessageBox.StandardButton.Save and not self.decide_save_method():
+                return False
+        try:
+            with zipfile.ZipFile(str(template_path)) as zip_file:
+                items = json.loads(zip_file.read('service_data.osj'), cls=OpenLPJSONDecoder)
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+            self.log_exception('Could not read the service template {path}'.format(path=template_path))
+            critical_error_message_box(message=translate('OpenLP.ServiceManager',
+                                                         'The template {name} could not be read.').format(
+                name=Path(template_path).stem))
+            return False
+        self.new_file()
+        self.servicefile_version = 3
+        self.process_service_items(items)
+        # A template is a starting point, not the file being edited
+        self._save_lite = False
+        self.set_file_name(None)
+        self.set_modified(True)
+        self.repaint_service_list(-1, -1)
+        return True
+
+    def populate_templates_menu(self):
+        """
+        Fill the templates menu with the templates and the actions to manage them.
+        """
+        menu = self.templates_menu
+        menu.clear()
+        templates = self.list_templates()
+        for template_path in templates:
+            action = menu.addAction(UiIcons().new, template_path.stem)
+            action.triggered.connect(lambda checked=False, path=template_path: self.new_from_template(path))
+        if not templates:
+            empty = menu.addAction(translate('OpenLP.ServiceManager', 'No templates yet'))
+            empty.setEnabled(False)
+        menu.addSeparator()
+        menu.addAction(UiIcons().save, translate('OpenLP.ServiceManager', 'Save current service as template...'),
+                       self.save_as_template)
+        menu.addAction(UiIcons().open, translate('OpenLP.ServiceManager', 'Open templates folder'),
+                       lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(self.templates_path()))))
+
     def autosave(self):
         """
         Write the recovery copy of the service if it has unsaved changes that are not in the copy yet.
@@ -441,11 +562,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         if self._last_autosave is not None and now - self._last_autosave < interval * 60:
             return
         try:
-            service = [{'openlp_core': {'lite-service': True, 'service-theme': self.service_theme,
-                                        'openlp-servicefile-version': 3}}]
-            for item in self.service_items:
-                service.append({'serviceitem': item['service_item'].get_service_repr(True)})
-            write_autosave(service)
+            write_autosave(self.build_lite_service())
             self._autosaved_id = self.service_id
             self._last_autosave = now
             self.log_debug('Service recovery copy written')
@@ -2062,6 +2179,14 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         Getter for drop_position. Used in: MediaManagerItem
         """
         return self.drop_position
+
+
+def clean_template_name(name):
+    """
+    Turn what the user typed into a name that can be used as a file name.
+    """
+    name = re.sub(r'[\\/:*?"<>|]+', ' ', name or '')
+    return ' '.join(name.split())[:80]
 
 
 def get_parent_item_data(item):
