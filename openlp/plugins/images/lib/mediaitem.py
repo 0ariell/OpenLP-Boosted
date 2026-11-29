@@ -31,8 +31,11 @@ from openlp.core.common.enum import ImageThemeMode
 from openlp.core.common.i18n import UiStrings, translate
 from openlp.core.common.path import create_paths
 from openlp.core.common.registry import Registry
-from openlp.core.lib import ServiceItemContext, build_icon, check_item_selected, create_thumb, validate_thumb
+# create_thumb stays importable from here for compatibility (tests and plugins patch it)
+from openlp.core.lib import ServiceItemContext, build_icon, check_item_selected, create_thumb, \
+    validate_thumb  # noqa: F401
 from openlp.core.lib.serviceitem import ItemCapabilities
+from openlp.core.lib.thumbnails import ThumbnailLoader
 from openlp.core.lib.ui import create_widget_action, critical_error_message_box
 from openlp.core.ui.icons import UiIcons
 from openlp.core.ui.library import FolderLibraryItem
@@ -144,6 +147,22 @@ class ImageMediaItem(FolderLibraryItem):
         ext = file_path.suffix.lower()
         return self.service_path / '{name:s}{ext}'.format(name=item.file_hash or file_path.stem, ext=ext)
 
+    @property
+    def thumbnail_loader(self):
+        """
+        Makes the thumbnails in the background.
+        """
+        if getattr(self, '_thumbnail_loader', None) is None:
+            self._thumbnail_loader = ThumbnailLoader(self.on_thumbnail_ready, self)
+        return self._thumbnail_loader
+
+    def on_thumbnail_ready(self, tree_item, thumbnail_path):
+        """
+        A thumbnail made in the background is ready: show it.
+        """
+        if thumbnail_path is not None:
+            tree_item.setIcon(0, build_icon(thumbnail_path))
+
     def load_item(self, item: Item, is_initial_load: bool = False) -> QtWidgets.QTreeWidgetItem:
         """Given an item object, return a QTreeWidgetItem"""
         tree_item = None
@@ -164,8 +183,11 @@ class ImageMediaItem(FolderLibraryItem):
                 slide_height: Union[int, None] = self.settings.value('advanced/slide max height')
                 if slide_height and slide_height > 0:
                     size = QtCore.QSize(-1, slide_height)
-                icon = create_thumb(file_path, thumbnail_path, size=size)
-            tree_item = QtWidgets.QTreeWidgetItem([file_name])
+                # Made in the background: show a placeholder until the thumbnail is ready
+                icon = UiIcons().picture
+                tree_item = QtWidgets.QTreeWidgetItem([file_name])
+                self.thumbnail_loader.request(file_path, thumbnail_path, size, tree_item)
+            tree_item = tree_item or QtWidgets.QTreeWidgetItem([file_name])
             tree_item.setData(0, QtCore.Qt.ItemDataRole.UserRole, item)
             tree_item.setIcon(0, icon)
             tree_item.setToolTip(0, str(file_path))

@@ -328,10 +328,10 @@ def test_load_item_valid_thumbnail(mocked_build_icon: MagicMock, mocked_create_t
 
 
 @patch('openlp.plugins.images.lib.mediaitem.validate_thumb')
-@patch('openlp.plugins.images.lib.mediaitem.create_thumb', wraps=create_thumb)
+@patch('openlp.core.lib.thumbnails.create_thumb', wraps=create_thumb)
 def test_load_item_missing_thumbnail(mocked_create_thumb: MagicMock, mocked_validate_thumb: MagicMock,
                                      media_item: ImageMediaItem, registry: Registry):
-    """Test the load_item method with no valid thumbnails"""
+    """Test the load_item method with no valid thumbnails: the thumbnail is made in the background"""
     # GIVEN: A media item and an Item to load
     with TemporaryDirectory() as tmpdir:
         media_item.service_path = Path(tmpdir)
@@ -339,12 +339,19 @@ def test_load_item_missing_thumbnail(mocked_create_thumb: MagicMock, mocked_vali
         image_path = Path(TEST_RESOURCES_PATH) / 'images' / 'tractor.jpg'
         item = MagicMock(file_path=image_path, file_hash=None)
         registry.get('settings').value.return_value = 400
+        media_item.on_thumbnail_ready = MagicMock()
+        media_item._thumbnail_loader = None
 
         # WHEN load_item() is called with the Item
         result = media_item.load_item(item)
+        assert media_item.thumbnail_loader.wait()
+        QtCore.QCoreApplication.processEvents()
 
-        # THEN: A QTreeWidgetItem with a "delete" icon should be returned
+        # THEN: The item is returned straight away, and the thumbnail is made and handed over when ready
         assert isinstance(result, QtWidgets.QTreeWidgetItem)
         assert result.text(0) == 'tractor.jpg'
         assert result.toolTip(0) == str(image_path)
-        mocked_create_thumb.assert_called_once_with(image_path, Path(tmpdir, 'tractor.jpg'), size=QtCore.QSize(-1, 400))
+        mocked_create_thumb.assert_called_once_with(image_path, Path(tmpdir, 'tractor.jpg'), return_icon=False,
+                                                    size=QtCore.QSize(-1, 400))
+        assert Path(tmpdir, 'tractor.jpg').exists()
+        media_item.on_thumbnail_ready.assert_called_once_with(result, Path(tmpdir, 'tractor.jpg'))
