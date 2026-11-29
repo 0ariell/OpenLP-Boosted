@@ -1014,6 +1014,8 @@ def test_wait_for_threads_runtime_error(MockApp, main_window_reduced):
 
 def test_view_mode_label_follows_layout_preset(main_window, settings):
     """The status bar names the layout preset in use, with its shortcut"""
+    main_window.set_preview_panel_visibility = MagicMock()
+    main_window.set_live_panel_visibility = MagicMock()
     main_window.on_mode_live_item_clicked()
     assert main_window.view_mode_label.text() == 'Layout: Live (Ctrl+3)'
     main_window.on_mode_default_item_clicked()
