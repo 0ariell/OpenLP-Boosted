@@ -210,6 +210,15 @@ def download_file(update_object, url, file_path, sha256=None, proxy=None):
         try:
             with file_path.open('wb') as saved_file:
                 response = requests.get(url, proxies=proxy, timeout=float(CONNECTION_TIMEOUT), stream=True)
+                status_code = getattr(response, 'status_code', 200)
+                if isinstance(status_code, int) and status_code >= 400:
+                    # An error page is not the file: do not save it as if it were
+                    log.error('Download of %s failed with HTTP status %s', url, status_code)
+                    response.close()
+                    saved_file.close()
+                    if file_path.exists():
+                        file_path.unlink()
+                    return False
                 if sha256:
                     hasher = hashlib.sha256()
                 # Download until finished or canceled.

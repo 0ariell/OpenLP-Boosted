@@ -356,3 +356,15 @@ def test_mode_incorrect_arg_specified(mock_settings):
     # THEN: An None should be returned
     mock_settings.value.assert_not_called()
     assert result is None
+
+
+def test_download_file_http_error_is_a_failure(tmp_path):
+    """A 404 (or any error page) must not be saved as the downloaded file"""
+    from unittest.mock import MagicMock, patch
+    from openlp.core.common.httputils import download_file
+    file_path = tmp_path / 'theme.otz'
+    response = MagicMock(status_code=404)
+    response.iter_content.return_value = [b'<html>Not found</html>']
+    with patch('openlp.core.common.httputils.requests.get', return_value=response):
+        assert download_file(MagicMock(), 'https://example.invalid/theme.otz', file_path, proxy={}) is False
+    assert not file_path.exists()
