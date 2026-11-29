@@ -146,3 +146,34 @@ def test_set_search_option(media_env):
 
     # THEN: should return false
     assert result is False
+
+
+@patch('openlp.core.lib.mediamanageritem.QtWidgets.QMessageBox')
+def test_show_hint_uses_status_bar(MockMessageBox, media_env, registry, qapp):
+    """A hint is shown in the status bar and does not open a window that blocks the operator"""
+    # GIVEN: A media item and a main window
+    main_window = MagicMock()
+    registry.register('main_window', main_window)
+    mmi = MediaManagerItem(None)
+
+    # WHEN: A hint is shown
+    mmi.show_hint('Select something')
+
+    # THEN: It goes to the status bar
+    main_window.status_bar.showMessage.assert_called_once_with('Select something', 6000)
+    MockMessageBox.information.assert_not_called()
+
+
+@patch('openlp.core.lib.mediamanageritem.QtWidgets.QMessageBox')
+def test_on_live_click_without_selection_shows_hint(MockMessageBox, media_env, registry, qapp):
+    """Sending live with nothing selected shows a hint instead of a message box"""
+    main_window = MagicMock()
+    registry.register('main_window', main_window)
+    mmi = MediaManagerItem(None)
+    mmi.list_view = MagicMock()
+    mmi.list_view.selectedIndexes.return_value = []
+
+    mmi.on_live_click()
+
+    main_window.status_bar.showMessage.assert_called_once()
+    MockMessageBox.information.assert_not_called()

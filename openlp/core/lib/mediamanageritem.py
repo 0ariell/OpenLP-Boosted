@@ -546,6 +546,18 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
                 and self.list_view.selectedIndexes() and self.auto_select_id == -1:
             self.on_preview_click(True)
 
+    def show_hint(self, text):
+        """
+        Tell the user something short that does not need an answer, without a window that blocks the operator.
+
+        :param str text: The message, shown for a few seconds in the status bar
+        """
+        try:
+            self.main_window.status_bar.showMessage(text, 6000)
+        except (AttributeError, KeyError):
+            # No main window (yet): fall back to a message box
+            QtWidgets.QMessageBox.information(self, UiStrings().NISp, text)
+
     def on_preview_click(self, keep_focus=False):
         """
         Preview an item by building a service item then adding that service item to the preview slide controller.
@@ -553,9 +565,7 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         :param keep_focus: Do we keep focus (False)
         """
         if not self.list_view.selectedIndexes() and not self.remote_triggered:
-            QtWidgets.QMessageBox.information(self, UiStrings().NISp,
-                                              translate('OpenLP.MediaManagerItem',
-                                                        'You must select one or more items to preview.'))
+            self.show_hint(translate('OpenLP.MediaManagerItem', 'You must select one or more items to preview.'))
         else:
             self.log_debug('{plug} Preview requested'.format(plug=self.plugin.name))
             Registry().set_flag('has doubleclick added item to service', False)
@@ -571,9 +581,7 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         Send an item live by building a service item then adding that service item to the live slide controller.
         """
         if not self.list_view.selectedIndexes():
-            QtWidgets.QMessageBox.information(self, UiStrings().NISp,
-                                              translate('OpenLP.MediaManagerItem',
-                                                        'You must select one or more items to send live.'))
+            self.show_hint(translate('OpenLP.MediaManagerItem', 'You must select one or more items to send live.'))
         else:
             self.go_live()
 
@@ -620,9 +628,7 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         Add a selected item to the current service
         """
         if not self.list_view.selectedIndexes():
-            QtWidgets.QMessageBox.information(self, UiStrings().NISp,
-                                              translate('OpenLP.MediaManagerItem',
-                                                        'You must select one or more items to add.'))
+            self.show_hint(translate('OpenLP.MediaManagerItem', 'You must select one or more items to add.'))
         else:
             if self.single_service_item:
                 self.log_debug('{plugin} Add requested'.format(plugin=self.plugin.name))
@@ -662,9 +668,7 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         Add a selected item to an existing item in the current service.
         """
         if not self.list_view.selectedIndexes() and not self.remote_triggered:
-            QtWidgets.QMessageBox.information(self, UiStrings().NISp,
-                                              translate('OpenLP.MediaManagerItem',
-                                                        'You must select one or more items.'))
+            self.show_hint(translate('OpenLP.MediaManagerItem', 'You must select one or more items.'))
         else:
             self.log_debug('{plugin} Add requested'.format(plugin=self.plugin.name))
             item = self.service_manager.find_service_item()[0]

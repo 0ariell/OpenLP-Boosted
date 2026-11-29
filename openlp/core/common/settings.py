@@ -757,10 +757,12 @@ class Settings(QtCore.QSettings):
             'shortcuts/addToService': [],
             'shortcuts/audioPauseItem': [],
             'shortcuts/displayTagItem': [],
-            'shortcuts/blankScreen': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Period)],
+            # Escape blanks the screen (black). It used to show the desktop, which is the last thing you want to
+            # happen when pressing the key you use to "get out" of something in a hurry.
+            'shortcuts/blankScreen': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Period),
+                                      QtGui.QKeySequence(QtCore.Qt.Key.Key_Escape)],
             'shortcuts/collapse': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Minus)],
-            'shortcuts/desktopScreen': [QtGui.QKeySequence(QtCore.Qt.Key.Key_D),
-                                        QtGui.QKeySequence(QtCore.Qt.Key.Key_Escape)],
+            'shortcuts/desktopScreen': [QtGui.QKeySequence(QtCore.Qt.Key.Key_D)],
             'shortcuts/delete': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/serviceUndo': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Undo)],
             'shortcuts/down': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Down)],

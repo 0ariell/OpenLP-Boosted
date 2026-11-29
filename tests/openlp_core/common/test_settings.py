@@ -484,3 +484,11 @@ def test_presentations_check_state_settings_round_trip(settings):
     settings.setValue('presentations/override app', QtCore.Qt.CheckState.Checked)
     settings.sync()
     assert settings.value('presentations/override app') == QtCore.Qt.CheckState.Checked
+
+
+def test_escape_blanks_the_screen_by_default(settings):
+    """Escape must black out the screen and never show the desktop"""
+    blank = [sequence.toString() for sequence in settings.value('shortcuts/blankScreen')]
+    desktop = [sequence.toString() for sequence in settings.value('shortcuts/desktopScreen')]
+    assert 'Esc' in blank
+    assert 'Esc' not in desktop
