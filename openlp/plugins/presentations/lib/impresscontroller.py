@@ -36,6 +36,7 @@ import time
 from PySide6 import QtCore
 
 from openlp.core.common import delete_file, get_uno_command, get_uno_instance, trace_error_handler
+from openlp.core.common.i18n import translate
 from openlp.core.common.platform import is_win
 from openlp.core.common.registry import Registry
 from openlp.core.display.screens import ScreenList
@@ -96,6 +97,17 @@ class ImpressController(PresentationController):
         self.manager = None
         self.conf_provider = None
         self.presenter_screen_disabled_by_openlp = False
+
+    def unavailable_reason(self):
+        """
+        Explain what is missing for LibreOffice / OpenOffice presentations.
+        """
+        if not is_win() and not uno_available:
+            return translate('PresentationPlugin.ImpressController',
+                             'LibreOffice\'s Python bridge ("uno") is not available to OpenLP. Install LibreOffice '
+                             'and, on Linux, the python3-uno package; or save presentations as PDF.')
+        return translate('PresentationPlugin.ImpressController',
+                         'LibreOffice or OpenOffice was not found. Install LibreOffice, or save presentations as PDF.')
 
     def check_available(self):
         """

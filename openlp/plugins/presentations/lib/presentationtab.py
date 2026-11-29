@@ -121,6 +121,8 @@ class PresentationTab(SettingsTab):
         else:
             checkbox.setText(translate('PresentationPlugin.PresentationTab',
                                        '{name} (unavailable)').format(name=controller.display_name))
+            # Say why, and what to do about it
+            checkbox.setToolTip(controller.unavailable_reason())
 
     def load(self):
         """

@@ -67,6 +67,14 @@ class PowerpointController(PresentationController):
         self.process = None
         self.com_obj_name = None
 
+    def unavailable_reason(self):
+        """
+        Explain what is needed for PowerPoint presentations.
+        """
+        return translate('PresentationPlugin.PowerpointController',
+                         'Microsoft PowerPoint (Windows) was not found. Install PowerPoint, use LibreOffice, or save '
+                         'presentations as PDF.')
+
     def check_available(self):
         """
         PowerPoint is able to run on this machine.

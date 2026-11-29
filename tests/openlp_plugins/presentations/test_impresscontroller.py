@@ -289,3 +289,15 @@ def _get_page_shape_side_effect(*args):
     else:
         page_shape.getString.return_value = 'String'
     return page_shape
+
+
+def test_unavailable_reason_explains_missing_uno(settings):
+    """Without the uno bridge the reason says what to install"""
+    from unittest.mock import MagicMock, patch
+    from openlp.plugins.presentations.lib.impresscontroller import ImpressController
+    controller = ImpressController(plugin=MagicMock())
+    with patch('openlp.plugins.presentations.lib.impresscontroller.uno_available', False), \
+            patch('openlp.plugins.presentations.lib.impresscontroller.is_win', return_value=False):
+        reason = controller.unavailable_reason()
+    assert 'python3-uno' in reason
+    assert 'PDF' in reason

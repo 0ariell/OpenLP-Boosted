@@ -27,6 +27,7 @@ from PySide6 import QtCore
 from openlp.core.common import Singleton, sha256_file_hash
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.path import create_paths
+from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
 from openlp.core.lib import create_thumb
 
@@ -518,6 +519,14 @@ class PresentationController(object):
         if self.available is None:
             self.available = self.check_available()
         return self.available
+
+    def unavailable_reason(self):
+        """
+        Why the controller cannot be used on this computer, in words the user can act on. Controllers override it.
+        """
+        return translate('PresentationPlugin.PresentationController',
+                         'The program needed for {name} was not found on this computer. PDF files always work: save '
+                         'the presentation as PDF to show it.').format(name=self.display_name)
 
     def check_available(self):
         """
