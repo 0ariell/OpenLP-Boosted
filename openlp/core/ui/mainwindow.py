@@ -65,6 +65,7 @@ from openlp.core.ui.style import PROGRESSBAR_STYLE, get_library_stylesheet, is_b
 from openlp.core.ui.thememanager import ThemeManager
 from openlp.core.version import get_version
 from openlp.core.widgets.dialogs import FileDialog
+from openlp.core.widgets.escapeguard import install_escape_guard
 from openlp.core.widgets.librarysearch import LibrarySearchPanel
 from openlp.core.widgets.toast import Toast
 from openlp.core.widgets.docks import MediaDockManager, OpenLPDockWidget
@@ -633,6 +634,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         if is_boosted_theme():
             self.command_bar = build_command_bar(self, self.live_controller)
         self.update_screen_status()
+        # Escape in a text field (e.g. a library search box) must not black out the screen
+        install_escape_guard(self)
         self.load_settings()
         self.restore_current_media_manager_item()
         Registry().execute('theme_change_global')
