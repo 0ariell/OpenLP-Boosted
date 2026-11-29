@@ -764,6 +764,24 @@ QLabel#shortcuts_hint {{
     color: {t.text_muted};
 }}
 
+/* ---------- First service checklist ---------- */
+QFrame#onboarding_card {{
+    background: {t.surface_raised};
+    border: 1px solid {t.border_strong};
+    border-top: 3px solid {t.accent};
+    border-radius: 10px;
+}}
+QLabel#onboarding_title {{
+    font-weight: 700;
+}}
+QLabel#onboarding_step {{
+    color: {t.text_muted};
+    padding: 2px 0;
+}}
+QLabel#onboarding_step[done="true"] {{
+    color: {t.success};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};

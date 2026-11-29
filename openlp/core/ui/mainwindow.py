@@ -57,6 +57,7 @@ from openlp.core.ui.pluginform import PluginForm
 from openlp.core.ui.printserviceform import PrintServiceForm
 from openlp.core.ui.boosted import repolish
 from openlp.core.ui.commandbar import build_command_bar, describe_save_state, describe_screen
+from openlp.core.ui.onboarding import start_onboarding_if_needed
 from openlp.core.ui.quicksearch import QuickSearchDialog
 from openlp.core.ui.shortcutsoverlay import ShortcutsOverlay
 from openlp.core.ui.servicemanager import ServiceManager
@@ -734,6 +735,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             pass
         elif self.settings.value('core/auto open'):
             self.service_manager_contents.load_last_file()
+        if is_boosted_theme():
+            self.onboarding_card = start_onboarding_if_needed(self)
         # This will store currently used layout preset so it remains enabled on next startup.
         # If any panel is enabled/disabled after preset is set, this setting is not saved.
         view_mode = self.settings.value('core/view mode')

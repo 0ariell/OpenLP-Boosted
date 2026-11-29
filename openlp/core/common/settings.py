@@ -394,6 +394,7 @@ class Settings(QtCore.QSettings):
         'advanced/autosave interval': 2,
         'advanced/large controls': False,
         'advanced/ui font scale': 100,
+        'advanced/onboarding done': False,
         'advanced/quick search recents': '',
         'advanced/delete service item confirmation': False,
         'advanced/hidpi mode': HiDPIMode.Default,
