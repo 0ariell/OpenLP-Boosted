@@ -553,6 +553,11 @@ QLabel#controller_next {{
     padding-left: 34px;
     font-style: italic;
 }}
+QLabel#controller_timer {{
+    color: {t.text_muted};
+    font-family: "DejaVu Sans Mono", "Consolas", "Menlo", monospace;
+    padding: 0 4px;
+}}
 QLabel#controller_notes {{
     background: {t.warning_soft};
     color: {t.text};

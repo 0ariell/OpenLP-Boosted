@@ -25,6 +25,7 @@ from collections import namedtuple
 import datetime
 from time import perf_counter
 
+import pytest
 from unittest.mock import MagicMock, patch, sentinel
 
 from PySide6 import QtCore, QtGui
@@ -1955,3 +1956,10 @@ def test_update_notes_shows_and_hides(settings):
     controller.service_item = MagicMock(notes='')
     controller.update_notes()
     controller.notes_label.setVisible.assert_called_with(False)
+
+
+@pytest.mark.parametrize('seconds,expected', [(0, '0:00'), (65, '1:05'), (3725, '1:02:05'), (-3, '0:00')])
+def test_format_elapsed(seconds, expected):
+    import datetime
+    from openlp.core.ui.slidecontroller import format_elapsed
+    assert format_elapsed(datetime.timedelta(seconds=seconds)) == expected

@@ -77,6 +77,20 @@ NON_TEXT_MENU = [
 ]
 
 
+def format_elapsed(delta):
+    """
+    Format a time span as m:ss (or h:mm:ss for an hour or more).
+
+    :param datetime.timedelta delta: The time span
+    """
+    seconds = max(int(delta.total_seconds()), 0)
+    hours, seconds = divmod(seconds, 3600)
+    minutes, seconds = divmod(seconds, 60)
+    if hours:
+        return '{h}:{m:02d}:{s:02d}'.format(h=hours, m=minutes, s=seconds)
+    return '{m}:{s:02d}'.format(m=minutes, s=seconds)
+
+
 def html_to_plain(text):
     """
     Remove the HTML tags OpenLP puts in the text of a slide, and turn line breaks into new lines.
@@ -283,6 +297,17 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.top_label_horizontal.addWidget(self.type_label)
         self.top_label_horizontal.addWidget(self.info_label, stretch=1)
         self.top_label_horizontal.addWidget(self.status_label)
+        # How long the current item has been on screen, and the time of day (live controller only)
+        self.timer_label = QtWidgets.QLabel(self.panel)
+        self.timer_label.setObjectName('controller_timer')
+        self.timer_label.setVisible(False)
+        self.top_label_horizontal.addWidget(self.timer_label)
+        self.item_live_since = None
+        if self.is_live:
+            self.clock_timer = QtCore.QTimer(self)
+            self.clock_timer.setInterval(1000)
+            self.clock_timer.timeout.connect(self.update_timer_label)
+            self.clock_timer.start()
         # What comes next, so that the operator never has to guess (live controller only)
         self.next_label = InfoLabel(self.panel)
         self.next_label.setObjectName('controller_next')
@@ -983,6 +1008,9 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         else:
             self._set_theme(self.service_item)
         self.info_label.setText(self.service_item.title)
+        if self.is_live:
+            self.item_live_since = datetime.datetime.now()
+            self.update_timer_label()
         self.update_notes()
         self.update_next_hint()
         self.slide_list = {}
@@ -1227,6 +1255,21 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.update_preview()
         # Update loop state
         self.on_toggle_loop()
+
+    def update_timer_label(self):
+        """
+        Show for how long the current item has been live, next to the time of day.
+        """
+        if not hasattr(self, 'timer_label'):
+            return
+        now = datetime.datetime.now()
+        text = now.strftime('%H:%M')
+        if self.item_live_since is not None and self.service_item is not None:
+            text = '{elapsed}  ·  {clock}'.format(elapsed=format_elapsed(now - self.item_live_since), clock=text)
+        self.timer_label.setText(text)
+        self.timer_label.setToolTip(translate('OpenLP.SlideController',
+                                              'Time the current item has been live, and the time of day'))
+        self.timer_label.setVisible(True)
 
     def update_notes(self):
         """
