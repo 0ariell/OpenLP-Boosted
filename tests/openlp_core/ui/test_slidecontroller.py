@@ -1900,3 +1900,44 @@ def test_close_displays(registry: Registry):
     mocked_display.setParent.assert_called_once_with(None)
     mocked_display.close.assert_called_once()
     assert live_controller.displays == []
+
+
+def _hint_item(identifier='a', title='Item', text_slides=None):
+    item = MagicMock()
+    item.unique_identifier = identifier
+    item.is_text.return_value = text_slides is not None
+    item.get_display_title.return_value = title
+    if text_slides is not None:
+        item.get_rendered_frame.side_effect = lambda row, clean=False: text_slides[row]
+    return item
+
+
+def test_get_next_hint_next_slide():
+    """The next slide's text is shown, without HTML, on one line"""
+    from openlp.core.ui.slidecontroller import get_next_hint
+    item = _hint_item(text_slides=['one', '<strong>two</strong><br>and more'])
+    assert get_next_hint(item, 0, 2, []) == 'Next: two / and more'
+
+
+def test_get_next_hint_long_text_is_shortened():
+    from openlp.core.ui.slidecontroller import get_next_hint
+    item = _hint_item(text_slides=['one', 'x' * 300])
+    hint = get_next_hint(item, 0, 2, [])
+    assert hint.endswith('…') and len(hint) < 110
+
+
+def test_get_next_hint_non_text_slide():
+    """Images and other slides without text are described by their number"""
+    from openlp.core.ui.slidecontroller import get_next_hint
+    item = _hint_item()
+    assert get_next_hint(item, 0, 3, []) == 'Next: slide 2'
+
+
+def test_get_next_hint_next_item_and_end_of_service():
+    """On the last slide the next item of the service is named; the last item says so"""
+    from openlp.core.ui.slidecontroller import get_next_hint
+    first, second = _hint_item('a', 'First'), _hint_item('b', 'Second')
+    entries = [{'service_item': first}, {'service_item': second}]
+    assert get_next_hint(first, 1, 2, entries) == 'Next item: Second'
+    assert get_next_hint(second, 1, 2, entries) == 'Last item of the service'
+    assert get_next_hint(_hint_item('zzz'), 0, 1, entries) == ''

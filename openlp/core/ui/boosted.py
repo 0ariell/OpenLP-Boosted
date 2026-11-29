@@ -548,6 +548,11 @@ QLabel#controller_title {{
     font-weight: 600;
     padding-left: 6px;
 }}
+QLabel#controller_next {{
+    color: {t.text_muted};
+    padding-left: 34px;
+    font-style: italic;
+}}
 QLabel#controller_status {{
     color: {t.warning};
     font-weight: 600;

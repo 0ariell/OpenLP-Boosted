@@ -21,6 +21,7 @@ The :mod:`slidecontroller` module contains the most important part of OpenLP - t
 """
 import copy
 import datetime
+import re
 from collections import deque
 from pathlib import Path, PurePath
 from threading import Lock
@@ -51,6 +52,7 @@ from openlp.core.widgets.views import ListPreviewWidget
 
 # Threshold which has to be trespassed to toggle.
 HIDE_MENU_THRESHOLD = 80
+NEXT_HINT_LENGTH = 90
 
 NARROW_MENU = [
     'hide_menu'
@@ -72,6 +74,45 @@ NON_TEXT_MENU = [
     'blank_screen_button',
     'desktop_screen_button'
 ]
+
+
+def html_to_plain(text):
+    """
+    Remove the HTML tags OpenLP puts in the text of a slide, and turn line breaks into new lines.
+    """
+    text = re.sub(r'<br\s*/?>', '\n', text or '')
+    return re.sub(r'<[^>]+>', '', text)
+
+
+def get_next_hint(service_item, row, slide_count, service_items):
+    """
+    Work out the text that tells the operator what comes after the current slide.
+
+    :param ServiceItem service_item: The item that is live
+    :param int row: The number of the current slide
+    :param int slide_count: The number of slides in the item
+    :param list service_items: The items of the service, as kept by the service manager
+    :return str: The hint, or an empty string when there is nothing to say
+    """
+    if row + 1 < slide_count:
+        text = ''
+        if service_item.is_text():
+            try:
+                text = html_to_plain(service_item.get_rendered_frame(row + 1, clean=True))
+            except (IndexError, KeyError):
+                text = ''
+        text = ' / '.join(line.strip() for line in text.splitlines() if line.strip())
+        if len(text) > NEXT_HINT_LENGTH:
+            text = text[:NEXT_HINT_LENGTH - 1] + '…'
+        return translate('OpenLP.SlideController', 'Next: {text}').format(
+            text=text or translate('OpenLP.SlideController', 'slide {number}').format(number=row + 2))
+    for index, entry in enumerate(service_items):
+        if entry['service_item'].unique_identifier == service_item.unique_identifier:
+            if index + 1 < len(service_items):
+                return translate('OpenLP.SlideController', 'Next item: {title}').format(
+                    title=service_items[index + 1]['service_item'].get_display_title())
+            return translate('OpenLP.SlideController', 'Last item of the service')
+    return ''
 
 
 class InfoLabel(QtWidgets.QLabel):
@@ -208,9 +249,12 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         # Header at the top of the slide controller: a mode badge, the title of the current item and a status
         self.controller_header = QtWidgets.QWidget(self.panel)
         self.controller_header.setObjectName('controller_header')
-        self.top_label_horizontal = QtWidgets.QHBoxLayout(self.controller_header)
-        self.top_label_horizontal.setContentsMargins(8, 6, 8, 6)
+        header_layout = QtWidgets.QVBoxLayout(self.controller_header)
+        header_layout.setContentsMargins(8, 6, 8, 6)
+        header_layout.setSpacing(2)
+        self.top_label_horizontal = QtWidgets.QHBoxLayout()
         self.top_label_horizontal.setSpacing(6)
+        header_layout.addLayout(self.top_label_horizontal)
         self.panel_layout.addWidget(self.controller_header)
         if self.is_live:
             icon = UiIcons().live
@@ -238,6 +282,12 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.top_label_horizontal.addWidget(self.type_label)
         self.top_label_horizontal.addWidget(self.info_label, stretch=1)
         self.top_label_horizontal.addWidget(self.status_label)
+        # What comes next, so that the operator never has to guess (live controller only)
+        self.next_label = InfoLabel(self.panel)
+        self.next_label.setObjectName('controller_next')
+        self.next_label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
+        self.next_label.setVisible(False)
+        header_layout.addWidget(self.next_label)
         # Splitter
         self.splitter = QtWidgets.QSplitter(self.panel)
         self.splitter.setOrientation(QtCore.Qt.Orientation.Vertical)
@@ -925,6 +975,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         else:
             self._set_theme(self.service_item)
         self.info_label.setText(self.service_item.title)
+        self.update_next_hint()
         self.slide_list = {}
         # if the old item was text or images (ie doesn't provide its own display) and the new item provides its own
         # display then clear out the old item so that it doesn't flash momentarily when next showing text/image
@@ -1168,6 +1219,23 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         # Update loop state
         self.on_toggle_loop()
 
+    def update_next_hint(self):
+        """
+        Show what follows the current slide in the live controller: the next slide, or the next item in the service.
+        """
+        if not self.is_live or not hasattr(self, 'next_label'):
+            return
+        text = ''
+        if self.service_item:
+            try:
+                service_items = Registry().get('service_manager').service_items
+            except KeyError:
+                service_items = []
+            text = get_next_hint(self.service_item, self.preview_widget.current_slide_number(),
+                                 self.preview_widget.slide_count(), service_items)
+        self.next_label.setText(text)
+        self.next_label.setVisible(bool(text))
+
     def update_header_mode(self):
         """
         Update the header badge, status text and preview frame so that the operator can see at a glance whether the
@@ -1253,6 +1321,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
             self.selected_row = row
             self.update_preview()
             self.preview_widget.change_slide(row)
+            self.update_next_hint()
         # TODO: self.display.setFocus()
         # Release lock
         self.slide_selected_lock.release()
