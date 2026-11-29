@@ -49,7 +49,9 @@ from openlp.core.lib.serviceitem import ServiceItem
 from openlp.core.lib.ui import create_widget_action, critical_error_message_box, find_and_set_in_combo_box
 from openlp.core.state import State
 from openlp.core.ui.autosave import get_autosave_path, has_autosave, remove_autosave, write_autosave
+from openlp.core.ui.boosted import get_tokens
 from openlp.core.ui.icons import UiIcons
+from openlp.core.ui.style import is_boosted_theme, is_ui_theme_dark
 from openlp.core.ui.media import get_supported_media_suffix
 from openlp.core.ui.serviceitemeditform import ServiceItemEditForm
 from openlp.core.ui.servicenoteform import ServiceNoteForm
@@ -63,6 +65,82 @@ from openlp.core.widgets.toolbar import OpenLPToolbar
 UNDO_LIMIT = 30
 # How often (ms) it is checked whether the recovery copy of the service needs to be written
 AUTOSAVE_CHECK_INTERVAL_MS = 30 * 1000
+
+
+ITEM_STATE_ROLE = QtCore.Qt.ItemDataRole.UserRole + 1
+
+
+class ServiceItemDelegate(QtWidgets.QStyledItemDelegate):
+    """
+    Paints the state of each service item: a coloured bar and a badge for the item that is live and the next one, and
+    dimmed text for the items that are done.
+    """
+    def sizeHint(self, option, index):
+        size = super().sizeHint(option, index)
+        if not index.parent().isValid():
+            size.setHeight(max(size.height(), 30))
+        return size
+
+    def paint(self, painter, option, index):
+        state = index.data(ITEM_STATE_ROLE)
+        option = QtWidgets.QStyleOptionViewItem(option)
+        if state == 'done':
+            option.palette.setColor(QtGui.QPalette.ColorRole.Text,
+                                    option.palette.color(QtGui.QPalette.ColorGroup.Disabled,
+                                                         QtGui.QPalette.ColorRole.Text))
+        if state not in ('live', 'next'):
+            super().paint(painter, option, index)
+            return
+        text = translate('OpenLP.ServiceManager', 'LIVE') if state == 'live' else \
+            translate('OpenLP.ServiceManager', 'NEXT')
+        font = QtGui.QFont(option.font)
+        font.setPointSizeF(max(font.pointSizeF() - 2, 6))
+        font.setBold(True)
+        width = QtGui.QFontMetrics(font).horizontalAdvance(text) + 12
+        badge = QtCore.QRect(option.rect.right() - width - 6, option.rect.center().y() - 8, width, 16)
+        # Leave room for the badge, so that the title is elided instead of hidden under it
+        full_rect = QtCore.QRect(option.rect)
+        option.rect.setRight(badge.left() - 4)
+        super().paint(painter, option, index)
+        colour = QtGui.QColor(get_state_colours()[state])
+        painter.save()
+        painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+        painter.fillRect(QtCore.QRect(full_rect.left(), full_rect.top() + 2, 3, full_rect.height() - 4), colour)
+        painter.setFont(font)
+        painter.setPen(QtCore.Qt.PenStyle.NoPen)
+        painter.setBrush(colour)
+        painter.drawRoundedRect(badge, 4, 4)
+        painter.setPen(QtGui.QColor('#ffffff'))
+        painter.drawText(badge, QtCore.Qt.AlignmentFlag.AlignCenter, text)
+        painter.restore()
+
+
+def get_state_colours():
+    """
+    The colours used for the live and the next item, following the interface theme.
+    """
+    tokens = get_tokens(is_ui_theme_dark()) if is_boosted_theme() else get_tokens(False)
+    return {'live': tokens.live, 'next': tokens.accent}
+
+
+def compute_item_states(service_items, live_identifier):
+    """
+    Work out the state of each service item from the item that is live.
+
+    :param list service_items: The service items, as kept by the service manager
+    :param live_identifier: The unique identifier of the item that is live, or None
+    :return list[str]: 'done', 'live', 'next' or '' for each item
+    """
+    states = ['' for _ in service_items]
+    for index, entry in enumerate(service_items):
+        if live_identifier is not None and entry['service_item'].unique_identifier == live_identifier:
+            for done in range(index):
+                states[done] = 'done'
+            states[index] = 'live'
+            if index + 1 < len(states):
+                states[index + 1] = 'next'
+            break
+    return states
 
 
 class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
@@ -215,8 +293,14 @@ class Ui_ServiceManager(object):
         self.service_manager_list.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.service_manager_list.customContextMenuRequested.connect(self.context_menu)
         self.service_manager_list.setObjectName('service_manager_list')
+        self.service_manager_list.setItemDelegate(ServiceItemDelegate(self.service_manager_list))
         # enable drop
         self.service_manager_list.dropEvent = self.drop_event
+        # Where we are in the service, e.g. "Item 3 of 7"
+        self.progress_label = QtWidgets.QLabel(widget)
+        self.progress_label.setObjectName('service_progress_label')
+        self.progress_label.setVisible(False)
+        self.layout.addWidget(self.progress_label)
         self.layout.addWidget(self.service_manager_list)
         # Add the bottom toolbar
         self.order_toolbar = OpenLPToolbar(widget)
@@ -1742,7 +1826,33 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                     return True
             tree_widget_item.setExpanded(item['expanded'])
         self.is_running_repaint = False
+        self.update_item_states()
         return False
+
+    def update_item_states(self):
+        """
+        Mark which item is live, which is next and which are done, and show the progress through the service.
+        """
+        if not hasattr(self, 'progress_label'):
+            return
+        try:
+            live_item = self.live_controller.service_item
+            live_identifier = getattr(live_item, 'unique_identifier', None) if live_item else None
+        except (AttributeError, KeyError):
+            live_identifier = None
+        states = compute_item_states(self.service_items, live_identifier)
+        for index, state in enumerate(states):
+            tree_item = self.service_manager_list.topLevelItem(index)
+            if tree_item is not None:
+                tree_item.setData(0, ITEM_STATE_ROLE, state)
+        if 'live' in states:
+            position = states.index('live') + 1
+            self.progress_label.setText(translate('OpenLP.ServiceManager', 'Item {position} of {count}').format(
+                position=position, count=len(states)))
+            self.progress_label.setVisible(True)
+        else:
+            self.progress_label.setVisible(False)
+        self.service_manager_list.viewport().update()
 
     def clean_up(self):
         """

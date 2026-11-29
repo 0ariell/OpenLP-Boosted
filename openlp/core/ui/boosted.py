@@ -667,6 +667,13 @@ QLabel#screen_status_label[state="ok"], QLabel#save_status_label[state="saved"] 
     color: {t.text_muted};
 }}
 
+/* ---------- Service ---------- */
+QLabel#service_progress_label {{
+    color: {t.text_muted};
+    padding: 4px 8px;
+    font-weight: 600;
+}}
+
 /* ---------- Library search ---------- */
 QToolButton#library_chip {{
     border: 1px solid {t.border_strong};

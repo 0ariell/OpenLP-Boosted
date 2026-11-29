@@ -1019,6 +1019,10 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         if self.is_live:
             self.item_live_since = datetime.datetime.now()
             self.update_timer_label()
+            try:
+                Registry().get('service_manager').update_item_states()
+            except (KeyError, AttributeError):
+                pass
         self.update_notes()
         self.update_next_hint()
         self.slide_list = {}

@@ -293,3 +293,29 @@ def test_templates_menu_lists_templates(service_manager, settings, tmp_path):  #
         service_manager.populate_templates_menu()
     texts = [action.text() for action in service_manager.templates_menu.actions() if action.text()]
     assert texts[:2] == ['a service', 'B service']
+
+
+def test_compute_item_states():
+    from openlp.core.ui.servicemanager import compute_item_states
+    items = [{'service_item': MagicMock(unique_identifier=uid)} for uid in ('a', 'b', 'c', 'd')]
+    assert compute_item_states(items, 'b') == ['done', 'live', 'next', '']
+    assert compute_item_states(items, 'd') == ['done', 'done', 'done', 'live']
+    assert compute_item_states(items, None) == ['', '', '', '']
+    assert compute_item_states(items, 'zzz') == ['', '', '', '']
+
+
+def test_update_item_states_shows_progress(service_manager, settings, registry):  # noqa: F811
+    for title in ('one', 'two', 'three'):
+        _add_titled_item(service_manager, title)
+    service_manager._repaint_service_list()
+    live = MagicMock()
+    live.service_item = service_manager.service_items[1]['service_item']
+    service_manager._live_controller = live
+
+    service_manager.update_item_states()
+
+    from openlp.core.ui.servicemanager import ITEM_STATE_ROLE
+    states = [service_manager.service_manager_list.topLevelItem(i).data(0, ITEM_STATE_ROLE) for i in range(3)]
+    assert states == ['done', 'live', 'next']
+    assert service_manager.progress_label.text() == 'Item 2 of 3'
+    assert not service_manager.progress_label.isHidden()
