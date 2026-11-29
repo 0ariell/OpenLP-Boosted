@@ -101,13 +101,39 @@ LIGHT = BoostedTokens(
 )
 
 
-def get_tokens(is_dark):
+HIGH_CONTRAST = BoostedTokens(
+    is_dark=True,
+    window='#000000',
+    surface='#000000',
+    surface_raised='#0d0d0d',
+    surface_hover='#262626',
+    border='#8c8c8c',
+    border_strong='#ffffff',
+    text='#ffffff',
+    text_muted='#e0e0e0',
+    text_disabled='#9e9e9e',
+    accent='#ffd60a',
+    accent_text='#000000',
+    accent_soft='rgba(255, 214, 10, 0.30)',
+    live='#ff4d4d',
+    live_soft='rgba(255, 77, 77, 0.30)',
+    warning='#ffd60a',
+    warning_soft='rgba(255, 214, 10, 0.25)',
+    success='#3dff8c',
+    icon='#ffffff',
+)
+
+
+def get_tokens(is_dark, high_contrast=False):
     """
     Return the token set for the requested variant.
 
     :param bool is_dark: Whether the dark variant is wanted
+    :param bool high_contrast: Whether the high contrast variant is wanted (always dark)
     :rtype: BoostedTokens
     """
+    if high_contrast:
+        return HIGH_CONTRAST
     return DARK if is_dark else LIGHT
 
 
@@ -625,6 +651,14 @@ QFrame#preview_frame[mode="hidden"] {{
     border: 2px dashed {t.warning};
 }}
 
+/* ---------- Keyboard focus: always visible ---------- */
+QToolButton:focus, QPushButton:focus, QCheckBox:focus, QRadioButton:focus {{
+    border: 1px solid {t.accent};
+}}
+QListView:focus, QTreeView:focus, QTableView:focus {{
+    border: 1px solid {t.accent};
+}}
+
 /* ---------- Command bar ---------- */
 QToolBar#command_bar {{
     background: {t.window};
@@ -802,20 +836,24 @@ QLabel#quick_search_hint {{
 """
 
 
-def apply_boosted_theme(app, is_dark):
+def apply_boosted_theme(app, is_dark, high_contrast=False, font_scale=100):
     """
-    Apply the Boosted theme (style, palette) to the application.
+    Apply the Boosted theme (style, palette, text size) to the application.
 
     :param QtWidgets.QApplication app: The application
     :param bool is_dark: Use the dark variant
+    :param bool high_contrast: Use the high contrast variant
+    :param int font_scale: Size of the interface text, in percent
     """
-    tokens = get_tokens(is_dark)
+    tokens = get_tokens(is_dark, high_contrast)
     app.setStyle('Fusion')
     app.setPalette(build_palette(tokens))
     font = app.font()
-    if font.pointSizeF() < 10:
-        font.setPointSizeF(10)
-        app.setFont(font)
+    size = max(font.pointSizeF(), 10)
+    if font_scale and font_scale != 100:
+        size = size * max(min(font_scale, 200), 70) / 100
+    font.setPointSizeF(size)
+    app.setFont(font)
     return tokens
 
 

@@ -393,6 +393,7 @@ class Settings(QtCore.QSettings):
         'advanced/ui_theme_name': UiThemes.BoostedAutomatic,
         'advanced/autosave interval': 2,
         'advanced/large controls': False,
+        'advanced/ui font scale': 100,
         'advanced/quick search recents': '',
         'advanced/delete service item confirmation': False,
         'advanced/hidpi mode': HiDPIMode.Default,

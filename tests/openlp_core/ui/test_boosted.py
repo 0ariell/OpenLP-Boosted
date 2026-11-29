@@ -106,4 +106,35 @@ def test_set_default_theme_boosted(mocked_apply, mock_settings):
     mock_settings.value.return_value = UiThemes.BoostedLight
     app = MagicMock()
     set_default_theme(app)
-    mocked_apply.assert_called_once_with(app, False)
+    mocked_apply.assert_called_once()
+    assert mocked_apply.call_args.args[:3] == (app, False, False)
+
+
+@patch('openlp.core.ui.style.apply_boosted_theme')
+def test_set_default_theme_high_contrast(mocked_apply, mock_settings):
+    """The high contrast variant is dark and asks for the high contrast tokens"""
+    mock_settings.value.return_value = UiThemes.BoostedHighContrast
+    app = MagicMock()
+    set_default_theme(app)
+    assert mocked_apply.call_args.args[:3] == (app, True, True)
+
+
+def test_high_contrast_stylesheet(mock_settings):
+    from openlp.core.ui.boosted import HIGH_CONTRAST
+    mock_settings.value.return_value = UiThemes.BoostedHighContrast
+    assert get_application_stylesheet() == build_stylesheet(HIGH_CONTRAST)
+    assert get_icon_color() == HIGH_CONTRAST.icon
+
+
+def test_apply_boosted_theme_scales_font(qapp):
+    from PySide6 import QtWidgets
+    from openlp.core.ui.boosted import apply_boosted_theme
+    app = QtWidgets.QApplication.instance()
+    original = app.font()
+    try:
+        apply_boosted_theme(app, True, font_scale=100)
+        base = app.font().pointSizeF()
+        apply_boosted_theme(app, True, font_scale=150)
+        assert abs(app.font().pointSizeF() - base * 1.5) < 0.01
+    finally:
+        app.setFont(original)

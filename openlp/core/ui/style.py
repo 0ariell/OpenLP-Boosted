@@ -89,6 +89,7 @@ class UiThemes(Enum):
     BoostedDark = 'dark:boosted'
     BoostedLight = 'light:boosted'
     BoostedAutomatic = 'auto:boosted'
+    BoostedHighContrast = 'dark:boosted-high-contrast'
 
 
 def is_ui_theme_dark():
@@ -179,7 +180,14 @@ def is_boosted_theme():
     Is one of the Boosted interface themes selected?
     """
     return is_ui_theme(UiThemes.BoostedDark) or is_ui_theme(UiThemes.BoostedLight) or \
-        is_ui_theme(UiThemes.BoostedAutomatic)
+        is_ui_theme(UiThemes.BoostedAutomatic) or is_ui_theme(UiThemes.BoostedHighContrast)
+
+
+def get_boosted_tokens():
+    """
+    The colour tokens of the Boosted variant in use.
+    """
+    return get_tokens(is_ui_theme_dark(), is_ui_theme(UiThemes.BoostedHighContrast))
 
 
 def get_icon_color():
@@ -187,7 +195,7 @@ def get_icon_color():
     Return the colour that should be used for monochrome icons, or None to use the qtawesome default.
     """
     if is_boosted_theme():
-        return get_tokens(is_ui_theme_dark()).icon
+        return get_boosted_tokens().icon
     return 'white' if is_ui_theme_dark() else None
 
 
@@ -197,7 +205,7 @@ def get_selected_icon_color():
     """
     if is_boosted_theme():
         # Boosted uses soft, translucent backgrounds for checked buttons, so the normal text colour reads best
-        return get_tokens(is_ui_theme_dark()).text
+        return get_boosted_tokens().text
     return None
 
 
@@ -206,7 +214,8 @@ def set_default_theme(app):
     Setup theme
     """
     if is_boosted_theme():
-        apply_boosted_theme(app, is_ui_theme_dark())
+        apply_boosted_theme(app, is_ui_theme_dark(), is_ui_theme(UiThemes.BoostedHighContrast),
+                            Registry().get('settings').value('advanced/ui font scale'))
     elif is_ui_theme(UiThemes.DefaultDark) or (is_ui_theme(UiThemes.Automatic) and is_ui_theme_dark()):
         set_default_darkmode(app)
     elif is_ui_theme(UiThemes.DefaultLight):
@@ -276,7 +285,7 @@ def get_application_stylesheet():
     """
     stylesheet = ''
     if is_boosted_theme():
-        return build_stylesheet(get_tokens(is_ui_theme_dark()))
+        return build_stylesheet(get_boosted_tokens())
     if is_ui_theme(UiThemes.QDarkStyle):
         stylesheet = qdarkstyle.load_stylesheet_pyqt()
     else:

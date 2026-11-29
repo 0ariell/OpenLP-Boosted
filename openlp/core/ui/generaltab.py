@@ -36,6 +36,8 @@ from openlp.core.widgets.edits import PathEdit
 
 log = logging.getLogger(__name__)
 
+FONT_SCALES = [90, 100, 115, 130, 150]
+
 
 class GeneralTab(SettingsTab):
     """
@@ -184,6 +186,12 @@ class GeneralTab(SettingsTab):
         self.ui_theme_style_combo_box.setObjectName('theme_style_combo_box')
         self.ui_layout.addRow(self.ui_theme_style_label)
         self.ui_layout.addRow(self.ui_theme_style_combo_box)
+        self.font_scale_label = QtWidgets.QLabel(self.ui_group_box)
+        self.font_scale_combo_box = QtWidgets.QComboBox(self.ui_group_box)
+        self.font_scale_combo_box.setObjectName('font_scale_combo_box')
+        for scale in FONT_SCALES:
+            self.font_scale_combo_box.addItem('{scale} %'.format(scale=scale), scale)
+        self.ui_layout.addRow(self.font_scale_label, self.font_scale_combo_box)
         self.right_layout.addWidget(self.ui_group_box)
         # Push everything in both columns to the top
         self.left_layout.addStretch()
@@ -263,11 +271,13 @@ class GeneralTab(SettingsTab):
         self.new_service_message_check_box.setText(translate('OpenLP.AdvancedTab',
                                                              'Alert if New clicked on blank service'))
         self.search_as_type_check_box.setText(translate('SongsPlugin.GeneralTab', 'Enable search as you type'))
+        self.font_scale_label.setText(translate('OpenLP.GeneralTab', 'Interface text size (needs restart):'))
         self.ui_theme_style_label.setText(translate('OpenLP.AdvancedTab', 'Interface Theme (needs restart):'))
         theme_labels = {
             UiThemes.BoostedAutomatic: translate('OpenLP.AdvancedTab', 'Boosted (automatic)'),
             UiThemes.BoostedDark: translate('OpenLP.AdvancedTab', 'Boosted Dark'),
             UiThemes.BoostedLight: translate('OpenLP.AdvancedTab', 'Boosted Light'),
+            UiThemes.BoostedHighContrast: translate('OpenLP.AdvancedTab', 'Boosted High Contrast'),
             UiThemes.Automatic: translate('OpenLP.AdvancedTab', 'Classic: use system theme'),
             UiThemes.DefaultLight: translate('OpenLP.AdvancedTab', 'Classic Light'),
             UiThemes.DefaultDark: translate('OpenLP.AdvancedTab', 'Classic Dark'),
@@ -320,6 +330,8 @@ class GeneralTab(SettingsTab):
         self.new_service_message_check_box.setChecked(self.settings.value('advanced/new service message'))
         self.hide_mouse_check_box.setChecked(self.settings.value('advanced/hide mouse'))
         self.large_controls_check_box.setChecked(self.settings.value('advanced/large controls'))
+        scale_index = self.font_scale_combo_box.findData(self.settings.value('advanced/ui font scale'))
+        self.font_scale_combo_box.setCurrentIndex(scale_index if scale_index >= 0 else FONT_SCALES.index(100))
         self.is_search_as_you_type_enabled = self.settings.value('advanced/search as type')
         self.search_as_type_check_box.setChecked(self.is_search_as_you_type_enabled)
 
@@ -328,7 +340,7 @@ class GeneralTab(SettingsTab):
         """
         The interface themes that can be selected, in the order they are shown to the user.
         """
-        themes = [UiThemes.BoostedAutomatic, UiThemes.BoostedDark, UiThemes.BoostedLight,
+        themes = [UiThemes.BoostedAutomatic, UiThemes.BoostedDark, UiThemes.BoostedLight, UiThemes.BoostedHighContrast,
                   UiThemes.Automatic, UiThemes.DefaultLight, UiThemes.DefaultDark]
         if has_ui_theme(UiThemes.QDarkStyle):
             themes.append(UiThemes.QDarkStyle)
@@ -393,6 +405,7 @@ class GeneralTab(SettingsTab):
         self.settings.setValue('advanced/new service message', self.new_service_message_check_box.isChecked())
         self.settings.setValue('advanced/hide mouse', self.hide_mouse_check_box.isChecked())
         self.settings.setValue('advanced/large controls', self.large_controls_check_box.isChecked())
+        self.settings.setValue('advanced/ui font scale', self.font_scale_combo_box.currentData())
         self.settings.setValue('advanced/search as type', self.is_search_as_you_type_enabled)
         theme_name = GeneralTab.get_ui_theme_name(self.ui_theme_style_combo_box.currentIndex())
         self.settings.setValue('advanced/ui_theme_name', theme_name)
