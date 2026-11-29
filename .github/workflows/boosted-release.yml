@@ -1,0 +1,24 @@
+name: Build OpenLP Boosted
+on:
+  push:
+    tags: ['v*-boosted.*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - shell: pwsh
+        run: ./scripts/build-boosted-windows.ps1
+      - name: Attach the Windows installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload $env:GITHUB_REF_NAME (Get-Item dist/*-Setup.exe).FullName
