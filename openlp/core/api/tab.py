@@ -29,6 +29,7 @@ from time import sleep
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
+from openlp.core.common.utils import is_checked
 from openlp.core.api.deploy import download_and_install, download_version_info, get_installed_version
 from openlp.core.common import get_network_interfaces
 from openlp.core.common.i18n import translate
@@ -372,7 +373,7 @@ class ApiTab(SettingsTab):
         """
         self.twelve_hour = False
         # we have a set value convert to True/False
-        if check_state == QtCore.Qt.CheckState.Checked:
+        if is_checked(check_state):
             self.twelve_hour = True
 
     def on_thumbnails_check_box_changed(self, check_state):
@@ -381,7 +382,7 @@ class ApiTab(SettingsTab):
         """
         self.thumbnails = False
         # we have a set value convert to True/False
-        if check_state == QtCore.Qt.CheckState.Checked:
+        if is_checked(check_state):
             self.thumbnails = True
 
     def on_check_for_updates_button_clicked(self):

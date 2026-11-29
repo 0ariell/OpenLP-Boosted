@@ -27,6 +27,7 @@ import html
 import lxml.html
 from PySide6 import QtCore, QtGui, QtPrintSupport, QtWidgets
 
+from openlp.core.common.utils import is_checked, is_unchecked
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.i18n import UiStrings, translate
 from openlp.core.common.mixins import RegistryProperties
@@ -376,7 +377,7 @@ class PrintServiceForm(QtWidgets.QDialog, Ui_PrintServiceDialog, RegistryPropert
         """
         Called when html copy check box is selected.
         """
-        if value == QtCore.Qt.CheckState.Checked:
+        if is_checked(value):
             self.copyTextButton.setText(UiStrings().CopyToHtml)
         else:
             self.copyTextButton.setText(UiStrings().CopyToText)
@@ -386,7 +387,7 @@ class PrintServiceForm(QtWidgets.QDialog, Ui_PrintServiceDialog, RegistryPropert
         Disable or enable the ``page_break_after_text`` checkbox  as it should only
         be enabled, when the ``slide_text_check_box`` is enabled.
         """
-        self.page_break_after_text.setDisabled(state == QtCore.Qt.CheckState.Unchecked)
+        self.page_break_after_text.setDisabled(is_unchecked(state))
 
     def save_options(self):
         """

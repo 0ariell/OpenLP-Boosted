@@ -24,8 +24,9 @@ The general tab of the configuration dialog.
 import logging
 from pathlib import Path
 
-from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6 import QtGui, QtWidgets
 
+from openlp.core.common.utils import is_checked
 from openlp.core.common import get_images_filter
 from openlp.core.common.i18n import UiStrings, translate
 from openlp.core.lib.settingstab import SettingsTab
@@ -403,6 +404,6 @@ class GeneralTab(SettingsTab):
         self.logo_background_color = color
 
     def on_search_as_type_check_box_changed(self, check_state):
-        self.is_search_as_you_type_enabled = (check_state == QtCore.Qt.CheckState.Checked)
+        self.is_search_as_you_type_enabled = is_checked(check_state)
         self.settings_form.register_post_process('songs_config_updated')
         self.settings_form.register_post_process('custom_config_updated')

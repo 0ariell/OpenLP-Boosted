@@ -461,3 +461,26 @@ def test_convert_pickled_variants_refuses_other_classes(tmp_path):
 
     # THEN: Nothing is converted
     assert converted == 0
+
+
+def test_default_shortcuts_are_valid_key_sequences(settings):
+    """Shortcuts combining a modifier with a key must be real sequences ("Shift+Return", not "Shift+$")"""
+    # GIVEN: The default shortcuts (settings fixture initialises them)
+    expected = {
+        'shortcuts/listViewSongsLiveItem': 'Shift+Return',
+        'shortcuts/aboutItem': 'Ctrl+F1',
+        'shortcuts/settingsPluginListItem': 'Alt+F7',
+        'shortcuts/quickSearchItem': 'Ctrl+K',
+    }
+
+    # THEN: They read back as the expected key sequences
+    for key, text in expected.items():
+        sequences = [sequence.toString() for sequence in settings.value(key)]
+        assert text in sequences, key
+
+
+def test_presentations_check_state_settings_round_trip(settings):
+    """Check state settings are stored as plain values and still compare equal to the Qt enum"""
+    settings.setValue('presentations/override app', QtCore.Qt.CheckState.Checked)
+    settings.sync()
+    assert settings.value('presentations/override app') == QtCore.Qt.CheckState.Checked

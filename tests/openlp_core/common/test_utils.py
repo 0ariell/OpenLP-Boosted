@@ -102,3 +102,12 @@ def test_is_not_image_with_none_image_file():
 
     # THEN the result is false
     assert result is True, 'The file is not an image file so the test should return True'
+
+
+def test_is_checked_accepts_enum_and_int():
+    """The stateChanged signal sends an int, which must be recognised as well as the enum"""
+    from PySide6 import QtCore
+    from openlp.core.common.utils import is_checked, is_unchecked
+    assert is_checked(QtCore.Qt.CheckState.Checked) and is_checked(2)
+    assert not is_checked(QtCore.Qt.CheckState.Unchecked) and not is_checked(0)
+    assert is_unchecked(0) and is_unchecked(QtCore.Qt.CheckState.Unchecked) and not is_unchecked(2)

@@ -750,8 +750,9 @@ class Settings(QtCore.QSettings):
 
     def init_default_shortcuts(self):
         # Add shortcuts here so QKeySequence has a QApplication instance to use.
+        ctrl, shift, alt = QtCore.Qt.Modifier.CTRL, QtCore.Qt.Modifier.SHIFT, QtCore.Qt.Modifier.ALT
         Settings.__default_settings__.update({
-            'shortcuts/aboutItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Control + QtCore.Qt.Key.Key_F1)],
+            'shortcuts/aboutItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_F1)],
             'shortcuts/addToService': [],
             'shortcuts/audioPauseItem': [],
             'shortcuts/displayTagItem': [],
@@ -776,29 +777,29 @@ class Settings(QtCore.QSettings):
             'shortcuts/listViewBiblesDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/listViewBiblesPreviewItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Enter)],
-            'shortcuts/listViewBiblesLiveItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Return),
-                                                 QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Enter)],
+            'shortcuts/listViewBiblesLiveItem': [QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Return),
+                                                 QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Enter)],
             'shortcuts/listViewBiblesServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/listViewCustomDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/listViewCustomPreviewItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Enter)],
-            'shortcuts/listViewCustomLiveItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Return),
-                                                 QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Enter)],
+            'shortcuts/listViewCustomLiveItem': [QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Return),
+                                                 QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Enter)],
             'shortcuts/listViewCustomServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/listViewImagesDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/listViewImagesPreviewItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Enter)],
-            'shortcuts/listViewImagesLiveItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Return),
-                                                 QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Enter)],
+            'shortcuts/listViewImagesLiveItem': [QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Return),
+                                                 QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Enter)],
             'shortcuts/listViewImagesServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                     QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/listViewMediaDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/listViewMediaPreviewItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),
                                                    QtGui.QKeySequence(QtCore.Qt.Key.Key_Enter)],
-            'shortcuts/listViewMediaLiveItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Return),
-                                                QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Enter)],
+            'shortcuts/listViewMediaLiveItem': [QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Return),
+                                                QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Enter)],
             'shortcuts/listViewMediaServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                    QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/listViewPresentationsDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
@@ -813,8 +814,8 @@ class Settings(QtCore.QSettings):
             'shortcuts/listViewSongsDeleteItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Delete)],
             'shortcuts/listViewSongsPreviewItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),
                                                    QtGui.QKeySequence(QtCore.Qt.Key.Key_Enter)],
-            'shortcuts/listViewSongsLiveItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Return),
-                                                QtGui.QKeySequence(QtCore.Qt.Key.Key_Shift + QtCore.Qt.Key.Key_Enter)],
+            'shortcuts/listViewSongsLiveItem': [QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Return),
+                                                QtGui.QKeySequence(shift | QtCore.Qt.Key.Key_Enter)],
             'shortcuts/listViewSongsServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                    QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/lockPanel': [],
@@ -850,10 +851,10 @@ class Settings(QtCore.QSettings):
             'shortcuts/songExportItem': [],
             'shortcuts/songUsageStatus': [QtGui.QKeySequence(QtCore.Qt.Key.Key_F4)],
             'shortcuts/searchShortcut': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Find)],
-            'shortcuts/quickSearchItem': [QtGui.QKeySequence(QtCore.Qt.Modifier.CTRL | QtCore.Qt.Key.Key_K)],
+            'shortcuts/quickSearchItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_K)],
             'shortcuts/settingsShortcutsItem': [],
             'shortcuts/settingsImportItem': [],
-            'shortcuts/settingsPluginListItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Alt + QtCore.Qt.Key.Key_F7)],
+            'shortcuts/settingsPluginListItem': [QtGui.QKeySequence(alt | QtCore.Qt.Key.Key_F7)],
             'shortcuts/songUsageDelete': [],
             'shortcuts/settingsConfigureItem': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Preferences)],
             'shortcuts/shortcutAction_B': [QtGui.QKeySequence(QtCore.Qt.Key_B)],
@@ -1032,7 +1033,7 @@ class Settings(QtCore.QSettings):
         if isinstance(default_value, Enum) and not isinstance(default_value, int) and \
                 not isinstance(setting, type(default_value)):
             with suppress(ValueError, TypeError):
-                return type(default_value)(setting)
+                return type(default_value)(int(setting) if isinstance(default_value.value, int) else setting)
         # Convert the setting to the correct type.
         if isinstance(default_value, bool):
             if isinstance(setting, bool):

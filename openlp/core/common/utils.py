@@ -25,9 +25,28 @@ import logging
 import re
 import time
 
+from PySide6 import QtCore
+
 from openlp.core.common.registry import Registry
 
 log = logging.getLogger(__name__)
+
+
+def is_checked(check_state) -> bool:
+    """
+    Is the given check state "checked"? The ``stateChanged`` signal of a check box sends a plain integer, which is not
+    equal to the ``Qt.CheckState`` enum in PySide6, so this accepts both.
+
+    :param check_state: A ``Qt.CheckState`` or its integer value
+    """
+    return getattr(check_state, 'value', check_state) == QtCore.Qt.CheckState.Checked.value
+
+
+def is_unchecked(check_state) -> bool:
+    """
+    Is the given check state "unchecked"? See :func:`is_checked`.
+    """
+    return getattr(check_state, 'value', check_state) == QtCore.Qt.CheckState.Unchecked.value
 
 
 def wait_for(check_func, error_message='Timed out waiting for completion', timeout=10):
