@@ -859,6 +859,7 @@ class Settings(QtCore.QSettings):
             'shortcuts/songUsageStatus': [QtGui.QKeySequence(QtCore.Qt.Key.Key_F4)],
             'shortcuts/searchShortcut': [QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Find)],
             'shortcuts/quickSearchItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_K)],
+            'shortcuts/shortcutsOverlayItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_Slash)],
             'shortcuts/settingsShortcutsItem': [],
             'shortcuts/settingsImportItem': [],
             'shortcuts/settingsPluginListItem': [QtGui.QKeySequence(alt | QtCore.Qt.Key.Key_F7)],

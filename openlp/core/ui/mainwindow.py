@@ -58,6 +58,7 @@ from openlp.core.ui.printserviceform import PrintServiceForm
 from openlp.core.ui.boosted import repolish
 from openlp.core.ui.commandbar import build_command_bar, describe_save_state, describe_screen
 from openlp.core.ui.quicksearch import QuickSearchDialog
+from openlp.core.ui.shortcutsoverlay import ShortcutsOverlay
 from openlp.core.ui.servicemanager import ServiceManager
 from openlp.core.ui.settingsform import SettingsForm
 from openlp.core.ui.shortcutlistform import ShortcutListForm
@@ -338,6 +339,9 @@ class Ui_MainWindow(object):
                                                     'searchShortcut', can_shortcuts=True,
                                                     category=translate('OpenLP.MainWindow', 'General'),
                                                     triggers=self.on_search_shortcut_triggered)
+        self.shortcuts_overlay_item = create_action(main_window, 'shortcutsOverlayItem', icon=UiIcons().shortcuts,
+                                                    can_shortcuts=True, category=UiStrings().Help,
+                                                    triggers=self.on_shortcuts_overlay_triggered)
         self.quick_search_item = create_action(main_window, 'quickSearchItem', icon=UiIcons().search,
                                                can_shortcuts=True, category=UiStrings().Tools,
                                                triggers=self.on_quick_search_triggered)
@@ -375,7 +379,8 @@ class Ui_MainWindow(object):
         add_actions(self.tools_menu, (self.tools_open_data_folder, None))
         add_actions(self.tools_menu, (self.tools_first_time_wizard, None))
         add_actions(self.tools_menu, [self.update_theme_images])
-        add_actions(self.help_menu, (self.user_manual_item, None, self.web_site_item, self.about_item))
+        add_actions(self.help_menu, (self.user_manual_item, self.shortcuts_overlay_item, None, self.web_site_item,
+                                     self.about_item))
         add_actions(self.menu_bar, (self.file_menu.menuAction(), self.view_menu.menuAction(),
                     self.tools_menu.menuAction(), self.settings_menu.menuAction(), self.help_menu.menuAction()))
         add_actions(self, [self.search_shortcut_action, self.quick_search_item])
@@ -480,6 +485,8 @@ class Ui_MainWindow(object):
             translate('OpenLP.MainWindow', 'Jump to the search box of the current active plugin.'))
         self.web_site_item.setText(translate('OpenLP.MainWindow', '&Web Site'))
         self.quick_search_item.setText(translate('OpenLP.MainWindow', '&Quick Search'))
+        self.shortcuts_overlay_item.setText(translate('OpenLP.MainWindow', '&Keyboard Shortcuts'))
+        self.shortcuts_overlay_item.setStatusTip(translate('OpenLP.MainWindow', 'Show all the keyboard shortcuts.'))
         self.quick_search_item.setToolTip(
             translate('OpenLP.MainWindow', 'Search songs, Bibles, slides and media from anywhere (Ctrl+K).'))
         for item in self.language_group.actions():
@@ -649,6 +656,14 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             saved_plugin_id = self.settings.value('advanced/current media plugin')
             if saved_plugin_id != -1:
                 self.media_tool_box.setCurrentIndex(saved_plugin_id)
+
+    def on_shortcuts_overlay_triggered(self, checked=None):
+        """
+        Show every keyboard shortcut.
+        """
+        if getattr(self, 'shortcuts_overlay', None) is None:
+            self.shortcuts_overlay = ShortcutsOverlay(self)
+        self.shortcuts_overlay.show_shortcuts()
 
     def on_quick_search_triggered(self, checked=None):
         """

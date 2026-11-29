@@ -717,6 +717,19 @@ QLabel#library_card_subtitle, QLabel#library_results_status {{
     color: {t.text_muted};
 }}
 
+/* ---------- Shortcuts overlay ---------- */
+QLabel#shortcut_key {{
+    background: {t.surface_raised};
+    border: 1px solid {t.border_strong};
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: "DejaVu Sans Mono", "Consolas", "Menlo", monospace;
+}}
+QLabel#shortcuts_hint {{
+    color: {t.text_muted};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};
