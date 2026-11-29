@@ -41,6 +41,7 @@ from PySide6 import QtCore, QtGui, QtWebEngineCore, QtWidgets  # noqa
 
 from openlp.core.api.deploy import check_for_remote_update
 from openlp.core.common.applocation import AppLocation
+from openlp.core.common.enum import PluginStatus
 from openlp.core.common.enum import HiDPIMode
 from openlp.core.common.i18n import LanguageManager, UiStrings, translate
 from openlp.core.common.mixins import LogMixin
@@ -113,11 +114,12 @@ class OpenLP(QtCore.QObject, LogMixin):
         if not has_run_wizard:
             ftw = FirstTimeForm()
             ftw.initialize(screens)
-            if ftw.exec() == QtWidgets.QDialog.DialogCode.Accepted:
-                self.settings.setValue('core/has run wizard', True)
-            else:
-                QtCore.QCoreApplication.exit()
-                sys.exit()
+            if ftw.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                # Cancelling the wizard no longer quits: start with the usual plugins, everything else can be done
+                # later (Tools > Re-run First Time Wizard, Settings)
+                log.info('First time wizard cancelled, starting with the default plugins')
+                apply_first_run_defaults(self.settings)
+            self.settings.setValue('core/has run wizard', True)
         can_show_splash = self.settings.value('core/show splash')
         if can_show_splash:
             self.splash = SplashScreen()
@@ -366,6 +368,18 @@ def set_up_web_engine_cache(web_cache_path):
     web_engine_profile = QtWebEngineCore.QWebEngineProfile.defaultProfile()
     web_engine_profile.setCachePath(str(web_cache_path))
     web_engine_profile.setPersistentStoragePath(str(web_cache_path))
+
+
+# The plugins that are switched on when the first time wizard is skipped
+DEFAULT_PLUGINS = ['songs', 'bibles', 'presentations', 'images', 'media', 'custom', 'alerts']
+
+
+def apply_first_run_defaults(settings):
+    """
+    Switch on the plugins most churches use, for when the first time wizard is skipped.
+    """
+    for name in DEFAULT_PLUGINS:
+        settings.setValue('{name}/status'.format(name=name), PluginStatus.Active)
 
 
 def is_version_older(version, other):
@@ -622,9 +636,8 @@ def main():
     # First time checks in settings
     if not settings.value('core/has run wizard'):
         if not FirstTimeLanguageForm().exec():
-            # if cancel then stop processing
-            server.close_server()
-            sys.exit()
+            # Cancelling the language choice keeps the system language instead of quitting
+            log.info('Language selection cancelled, using the system language')
     # i18n Set Language
     language = LanguageManager.get_language()
     translators = LanguageManager.get_translators(language)

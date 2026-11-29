@@ -605,3 +605,12 @@ def test_hook_exception_does_not_recurse(MockExceptionForm: MagicMock, mocked_qa
     app.hook_exception(ValueError, ValueError('first'), None)
 
     assert form.exec.call_count == 1
+
+
+def test_apply_first_run_defaults(settings):
+    """Skipping the first time wizard switches the usual plugins on"""
+    from openlp.core.app import DEFAULT_PLUGINS, apply_first_run_defaults
+    from openlp.core.common.enum import PluginStatus
+    apply_first_run_defaults(settings)
+    assert all(settings.value(name + '/status') == PluginStatus.Active for name in DEFAULT_PLUGINS)
+    assert settings.value('songusage/status') == PluginStatus.Inactive
