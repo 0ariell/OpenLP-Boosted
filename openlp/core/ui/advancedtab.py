@@ -42,6 +42,9 @@ class AdvancedTab(SettingsTab):
     The :class:`AdvancedTab` manages the advanced settings tab including the UI
     and the loading and saving of the displayed settings.
     """
+    # Hidden in the settings unless "Show advanced settings" is on (or a search finds something in it)
+    is_advanced = True
+
     def __init__(self, parent):
         """
         Initialise the settings tab
@@ -172,6 +175,21 @@ class AdvancedTab(SettingsTab):
             translate('OpenLP.AdvancedTab', 'Prefer window capture instead of screen capture'))
         self.misc_workaround_group_box.setTitle(translate('OpenLP.AdvancedTab', 'Miscellaneous Workarounds'))
         self.hidpi_mode_label.setText(translate('OpenLP.AdvancedTab', 'HiDPI Mode:'))
+        # Say when each workaround helps: these names mean nothing to most people
+        self.ignore_aspect_ratio_check_box.setToolTip(translate(
+            'OpenLP.AdvancedTab', 'Stretch slides to fill the screen even when the screen has another shape. Use it if '
+            'there are black bars around the slides on the projector.'))
+        self.x11_bypass_check_box.setToolTip(translate(
+            'OpenLP.AdvancedTab', 'Linux only: use it if the projection window does not stay on top or shows window '
+            'borders.'))
+        self.allow_transparent_display_check_box.setToolTip(translate(
+            'OpenLP.AdvancedTab', 'Use it if the projected screen flickers or shows the desktop behind the slides.'))
+        self.prefer_windowed_capture_check_box.setToolTip(translate(
+            'OpenLP.AdvancedTab', 'Use it if the live preview in OpenLP stays black while the projector shows the '
+            'slides.'))
+        self.hidpi_mode_combobox.setToolTip(translate(
+            'OpenLP.AdvancedTab', 'Change it only if OpenLP looks too small, too big or blurry on a high resolution '
+            'screen. Needs a restart.'))
         self.hidpi_mode_combobox.setItemText(0, translate('OpenLP.AdvancedTab', 'Default'))
         self.hidpi_mode_combobox.setItemText(1, translate('OpenLP.AdvancedTab', 'Legacy'))
         self.hidpi_mode_combobox.setItemText(2, translate('OpenLP.AdvancedTab', 'DPI Unaware (Windows only)'))

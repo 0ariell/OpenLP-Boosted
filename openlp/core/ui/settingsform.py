@@ -22,6 +22,7 @@
 The :mod:`settingsform` provides a user interface for the OpenLP settings
 """
 import logging
+import unicodedata
 
 from PySide6 import QtCore, QtWidgets, QtGui
 
@@ -32,6 +33,7 @@ from openlp.core.common.registry import Registry
 from openlp.core.lib import build_icon
 from openlp.core.projectors.tab import ProjectorTab
 from openlp.core.ui.advancedtab import AdvancedTab
+from openlp.core.ui.boosted import repolish
 from openlp.core.ui.generaltab import GeneralTab
 from openlp.core.ui.servicetab import ServiceTab
 from openlp.core.ui.screenstab import ScreensTab
@@ -41,6 +43,46 @@ from openlp.core.ui.settingsdialog import Ui_SettingsDialog
 
 
 log = logging.getLogger(__name__)
+
+
+SEARCHABLE_WIDGETS = (QtWidgets.QLabel, QtWidgets.QAbstractButton, QtWidgets.QGroupBox)
+
+
+def normalise_search_text(text):
+    """
+    Lower case text without accents, mnemonics and surrounding spaces, for searching settings.
+    """
+    text = unicodedata.normalize('NFKD', (text or '').replace('&', ''))
+    return ''.join(char for char in text if not unicodedata.combining(char)).lower().strip()
+
+
+def widget_search_text(widget):
+    """
+    The text of a setting widget that a search should look at: its label and its tool tip.
+    """
+    if isinstance(widget, QtWidgets.QGroupBox):
+        text = widget.title()
+    else:
+        text = widget.text()
+    return normalise_search_text('{text} {tip}'.format(text=text, tip=widget.toolTip()))
+
+
+def highlight_matches(tab_widget, query):
+    """
+    Mark the widgets of a settings tab that match the query (and clear the marks of the others).
+
+    :return int: The number of matching widgets
+    """
+    matches = 0
+    for widget in tab_widget.findChildren(QtWidgets.QWidget):
+        if not isinstance(widget, SEARCHABLE_WIDGETS):
+            continue
+        matched = bool(query) and query in widget_search_text(widget)
+        if bool(widget.property('search_match')) != matched:
+            widget.setProperty('search_match', matched)
+            repolish(widget)
+        matches += matched
+    return matches
 
 
 class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
@@ -60,6 +102,8 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
         self.processes = []
         self.setup_ui(self)
         self.setting_list_widget.currentRowChanged.connect(self.list_item_changed)
+        self.search_edit.textChanged.connect(self.filter_settings)
+        self.show_advanced_check_box.toggled.connect(self.on_show_advanced_toggled)
         self.general_tab = None
         self.service_tab = None
         self.themes_tab = None
@@ -90,6 +134,10 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
             if plugin.settings_tab:
                 self.insert_tab(plugin.settings_tab, plugin.is_active())
         self.setting_list_widget.blockSignals(False)
+        self.show_advanced_check_box.blockSignals(True)
+        self.show_advanced_check_box.setChecked(self.settings.value('advanced/show advanced settings'))
+        self.show_advanced_check_box.blockSignals(False)
+        self.search_edit.clear()
         starting_tab_row = 0
         for index in range(self.setting_list_widget.count()):
             item = self.setting_list_widget.item(index)
@@ -97,6 +145,7 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
                 starting_tab_row = index
                 break
         self.setting_list_widget.setCurrentRow(starting_tab_row)
+        self.filter_settings()
         return QtWidgets.QDialog.exec(self)
 
     def insert_tab(self, tab_widget, is_visible=True):
@@ -114,6 +163,42 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
             list_item.setData(QtCore.Qt.ItemDataRole.UserRole, tab_widget.tab_title)
             self.setting_list_widget.addItem(list_item)
             tab_widget.load()
+
+    def tab_for_item(self, list_item):
+        """
+        The settings tab that a list item stands for.
+        """
+        for tab_index in range(self.stacked_layout.count()):
+            tab_widget = self.stacked_layout.widget(tab_index)
+            if tab_widget.tab_title == list_item.data(QtCore.Qt.ItemDataRole.UserRole):
+                return tab_widget
+        return None
+
+    def on_show_advanced_toggled(self, checked):
+        self.settings.setValue('advanced/show advanced settings', checked)
+        self.filter_settings(self.search_edit.text())
+
+    def filter_settings(self, text=''):
+        """
+        Show only the tabs that contain the searched text and highlight the matching settings. Advanced tabs are hidden
+        unless "Show advanced settings" is on, or they contain what is searched.
+        """
+        show_advanced = self.show_advanced_check_box.isChecked()
+        query = normalise_search_text(text)
+        first_visible = None
+        for row in range(self.setting_list_widget.count()):
+            list_item = self.setting_list_widget.item(row)
+            tab_widget = self.tab_for_item(list_item)
+            if tab_widget is None:
+                continue
+            matches = highlight_matches(tab_widget, query)
+            visible = bool(matches) if query else (show_advanced or not getattr(tab_widget, 'is_advanced', False))
+            list_item.setHidden(not visible)
+            if visible and first_visible is None:
+                first_visible = row
+        current = self.setting_list_widget.currentItem()
+        if (current is None or current.isHidden()) and first_visible is not None:
+            self.setting_list_widget.setCurrentRow(first_visible)
 
     def accept(self):
         """

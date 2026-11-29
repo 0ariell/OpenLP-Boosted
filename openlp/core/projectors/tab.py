@@ -40,6 +40,9 @@ class ProjectorTab(SettingsTab):
     """
     Openlp Settings -> Projector settings
     """
+    # Hidden in the settings unless "Show advanced settings" is on (or a search finds something in it)
+    is_advanced = True
+
     def __init__(self, parent):
         """
         ProjectorTab initialization

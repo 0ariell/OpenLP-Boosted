@@ -796,6 +796,15 @@ QListWidget#verse_order_chip_list::item:selected {{
     background: {t.accent_soft};
 }}
 
+/* ---------- Settings search ---------- */
+QLabel[search_match="true"], QAbstractButton[search_match="true"] {{
+    background: {t.warning_soft};
+    border-radius: 4px;
+}}
+QGroupBox[search_match="true"] {{
+    border-color: {t.warning};
+}}
+
 /* ---------- Toasts ---------- */
 QFrame#toast {{
     background: {t.surface_raised};

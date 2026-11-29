@@ -42,12 +42,24 @@ class Ui_SettingsDialog(object):
         self.dialog_layout = QtWidgets.QGridLayout(settings_dialog)
         self.dialog_layout.setObjectName('dialog_layout')
         self.dialog_layout.setContentsMargins(8, 8, 8, 8)
+        # Left column: search box, list of tabs and the "show advanced" switch
+        self.side_layout = QtWidgets.QVBoxLayout()
+        self.side_layout.setSpacing(6)
+        self.search_edit = QtWidgets.QLineEdit(settings_dialog)
+        self.search_edit.setObjectName('settings_search_edit')
+        self.search_edit.setClearButtonEnabled(True)
+        self.search_edit.addAction(UiIcons().search, QtWidgets.QLineEdit.ActionPosition.LeadingPosition)
+        self.side_layout.addWidget(self.search_edit)
         self.setting_list_widget = QtWidgets.QListWidget(settings_dialog)
         self.setting_list_widget.setUniformItemSizes(True)
         self.setting_list_widget.setMinimumSize(QtCore.QSize(150, 0))
         self.setting_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setting_list_widget.setObjectName('setting_list_widget')
-        self.dialog_layout.addWidget(self.setting_list_widget, 0, 0, 1, 1)
+        self.side_layout.addWidget(self.setting_list_widget, stretch=1)
+        self.show_advanced_check_box = QtWidgets.QCheckBox(settings_dialog)
+        self.show_advanced_check_box.setObjectName('show_advanced_check_box')
+        self.side_layout.addWidget(self.show_advanced_check_box)
+        self.dialog_layout.addLayout(self.side_layout, 0, 0, 1, 1)
         self.stacked_layout = QtWidgets.QStackedLayout()
         self.stacked_layout.setObjectName('stacked_layout')
         self.dialog_layout.addLayout(self.stacked_layout, 0, 1, 1, 1)
@@ -60,3 +72,8 @@ class Ui_SettingsDialog(object):
         Translate the UI on the fly
         """
         settings_dialog.setWindowTitle(translate('OpenLP.SettingsForm', 'Configure OpenLP'))
+        self.search_edit.setPlaceholderText(translate('OpenLP.SettingsForm', 'Search settings'))
+        self.show_advanced_check_box.setText(translate('OpenLP.SettingsForm', 'Show advanced settings'))
+        self.show_advanced_check_box.setToolTip(translate('OpenLP.SettingsForm',
+                                                          'Workarounds, data location, projectors and other '
+                                                          'settings that most people never need to change.'))

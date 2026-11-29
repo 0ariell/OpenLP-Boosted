@@ -166,3 +166,52 @@ def test_help(mock_settings: MagicMock):
 
     # THEN: The Help function should be called
     mocked_help.assert_called_once()
+
+
+def test_normalise_and_highlight_settings_search(settings):
+    """Searching ignores case, accents and mnemonics, and marks the matching settings"""
+    from PySide6 import QtWidgets
+    from openlp.core.ui.settingsform import highlight_matches, normalise_search_text
+    assert normalise_search_text(' &Pantalla Ú ') == 'pantalla u'
+    tab = QtWidgets.QWidget()
+    check = QtWidgets.QCheckBox('Hide mouse cursor', tab)
+    other = QtWidgets.QLabel('Something else', tab)
+    tipped = QtWidgets.QCheckBox('Bypass X11', tab)
+    tipped.setToolTip('Use it if the window does not stay on top')
+    assert highlight_matches(tab, 'mouse') == 1
+    assert check.property('search_match') is True
+    assert not other.property('search_match')
+    assert highlight_matches(tab, 'stay on top') == 1
+    assert tipped.property('search_match') is True
+    assert highlight_matches(tab, '') == 0
+    assert not check.property('search_match')
+
+
+def test_filter_settings_hides_advanced_tabs(settings):
+    """Advanced tabs are hidden unless asked for, or found by a search"""
+    from unittest.mock import MagicMock
+    from PySide6 import QtCore, QtWidgets
+    from openlp.core.ui.settingsform import SettingsForm
+    form = SettingsForm(None)
+    basic = QtWidgets.QWidget()
+    basic.tab_title = 'basic'
+    QtWidgets.QLabel('Show the splash screen', basic)
+    advanced = QtWidgets.QWidget()
+    advanced.tab_title = 'advanced'
+    advanced.is_advanced = True
+    QtWidgets.QLabel('HiDPI mode', advanced)
+    for tab in (basic, advanced):
+        form.stacked_layout.addWidget(tab)
+        item = QtWidgets.QListWidgetItem(tab.tab_title)
+        item.setData(QtCore.Qt.ItemDataRole.UserRole, tab.tab_title)
+        form.setting_list_widget.addItem(item)
+    form.list_item_changed = MagicMock()
+
+    form.filter_settings('')
+    assert form.setting_list_widget.item(1).isHidden()
+    form.filter_settings('hidpi')
+    assert not form.setting_list_widget.item(1).isHidden()
+    assert form.setting_list_widget.item(0).isHidden()
+    form.show_advanced_check_box.setChecked(True)
+    form.filter_settings('')
+    assert not form.setting_list_widget.item(1).isHidden()
