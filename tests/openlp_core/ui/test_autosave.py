@@ -161,7 +161,7 @@ def test_undo_delete_item(service_manager, settings):  # noqa: F811
     assert _titles(service_manager) == ['one', 'two', 'three']
     assert service_manager.is_modified()
     assert not service_manager.undo_action.isEnabled()
-    service_manager.main_window.status_bar.showMessage.assert_called_once()
+    service_manager.main_window.notify.assert_called()
 
 
 def test_undo_move_item(service_manager, settings):  # noqa: F811

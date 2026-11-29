@@ -619,6 +619,31 @@ QFrame#preview_frame[mode="hidden"] {{
     border: 2px dashed {t.warning};
 }}
 
+/* ---------- Toasts ---------- */
+QFrame#toast {{
+    background: {t.surface_raised};
+    border: 1px solid {t.border_strong};
+    border-left: 3px solid {t.accent};
+    border-radius: 8px;
+}}
+QLabel#toast_label {{
+    color: {t.text};
+}}
+QPushButton#toast_action {{
+    background: transparent;
+    border: 1px solid {t.accent};
+    color: {t.accent};
+    font-weight: 600;
+    padding: 4px 12px;
+}}
+QPushButton#toast_action:hover {{
+    background: {t.accent_soft};
+}}
+QToolButton#toast_close {{
+    color: {t.text_muted};
+    border: none;
+}}
+
 /* ---------- Quick search ---------- */
 QToolButton#quick_search_button {{
     background: {t.surface};

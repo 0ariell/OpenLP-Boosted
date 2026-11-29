@@ -160,7 +160,7 @@ def test_show_hint_uses_status_bar(MockMessageBox, media_env, registry, qapp):
     mmi.show_hint('Select something')
 
     # THEN: It goes to the status bar
-    main_window.status_bar.showMessage.assert_called_once_with('Select something', 6000)
+    main_window.notify.assert_called_once_with('Select something')
     MockMessageBox.information.assert_not_called()
 
 
@@ -175,5 +175,5 @@ def test_on_live_click_without_selection_shows_hint(MockMessageBox, media_env, r
 
     mmi.on_live_click()
 
-    main_window.status_bar.showMessage.assert_called_once()
+    main_window.notify.assert_called_once()
     MockMessageBox.information.assert_not_called()

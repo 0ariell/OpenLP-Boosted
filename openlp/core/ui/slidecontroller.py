@@ -335,6 +335,14 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.controller_layout.setContentsMargins(0, 0, 0, 0)
         # Controller list view
         self.preview_widget = ListPreviewWidget(self, self.ratio)
+        if self.is_live:
+            self.preview_widget.empty_text = translate(
+                'OpenLP.SlideController', 'Nothing is live.\n\nSend an item here with "Go Live", Ctrl+Enter in the '
+                'quick search, or a double click in the service.')
+        else:
+            self.preview_widget.empty_text = translate(
+                'OpenLP.SlideController', 'Nothing to preview.\n\nClick an item in the library or the service, or '
+                'press Ctrl+K and Enter.')
         self.controller_layout.addWidget(self.preview_widget)
         # Build the full toolbar
         self.toolbar = OpenLPToolbar(self)

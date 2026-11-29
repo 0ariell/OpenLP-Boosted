@@ -63,6 +63,7 @@ from openlp.core.ui.style import PROGRESSBAR_STYLE, get_library_stylesheet
 from openlp.core.ui.thememanager import ThemeManager
 from openlp.core.version import get_version
 from openlp.core.widgets.dialogs import FileDialog
+from openlp.core.widgets.toast import Toast
 from openlp.core.widgets.docks import MediaDockManager, OpenLPDockWidget
 
 
@@ -1051,6 +1052,18 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.set_view_mode(False, True, False, False, True, False, 'live')
         self.settings.setValue('user interface/is preset layout', True)
         self.settings.setValue('projector/show after wizard', True)
+
+    def notify(self, text, action_text=None, callback=None):
+        """
+        Show a short, non blocking message over the bottom of the window, optionally with one action (e.g. "Undo").
+
+        :param str text: The message
+        :param str | None action_text: Text of the action button
+        :param callable | None callback: What the action does
+        """
+        if getattr(self, 'toast', None) is None:
+            self.toast = Toast(self)
+        self.toast.show_message(text, action_text, callback)
 
     def update_view_mode_label(self, mode):
         """

@@ -55,17 +55,17 @@ from openlp.core.ui.serviceitemeditform import ServiceItemEditForm
 from openlp.core.ui.servicenoteform import ServiceNoteForm
 from openlp.core.ui.starttimeform import StartTimeForm
 from openlp.core.widgets.dialogs import FileDialog
+from openlp.core.widgets.emptystate import EmptyStateMixin
 from openlp.core.widgets.toolbar import OpenLPToolbar
 
 
-# How many changes to the service can be undone, and how long (ms) the message about it is shown
+# How many changes to the service can be undone
 UNDO_LIMIT = 30
-UNDO_MESSAGE_MS = 6000
 # How often (ms) it is checked whether the recovery copy of the service needs to be written
 AUTOSAVE_CHECK_INTERVAL_MS = 30 * 1000
 
 
-class ServiceManagerList(QtWidgets.QTreeWidget):
+class ServiceManagerList(EmptyStateMixin, QtWidgets.QTreeWidget):
     """
     Set up key bindings and mouse behaviour for the service list
     """
@@ -81,6 +81,19 @@ class ServiceManagerList(QtWidgets.QTreeWidget):
         # Several items can be selected (Ctrl/Shift+click) to delete them in one go
         self.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
         self.service_manager = service_manager
+        self.empty_text = translate('OpenLP.ServiceManager',
+                                    'The service is empty.\n\nDrag songs, Bible passages or media here from the '
+                                    'library, or press Ctrl+K to find something and add it with Shift+Enter.')
+
+    def is_empty(self):
+        return self.topLevelItemCount() == 0
+
+    def paintEvent(self, event):
+        """
+        Draw the service, or what to do when it is empty.
+        """
+        super().paintEvent(event)
+        self.paint_empty_state_if_needed()
 
     def dragEnterEvent(self, event):
         """
@@ -438,8 +451,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.repaint_service_list(-1, -1)
         self.set_modified()
         self.servicemanager_changed.emit()
-        self.main_window.status_bar.showMessage(
-            translate('OpenLP.ServiceManager', 'Undone: {action}').format(action=label), UNDO_MESSAGE_MS)
+        self.main_window.notify(
+            translate('OpenLP.ServiceManager', 'Undone: {action}').format(action=label))
         return True
 
     def build_lite_service(self):
@@ -475,9 +488,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         :return Path | None: The template written
         """
         if not self.service_items:
-            self.main_window.status_bar.showMessage(
-                translate('OpenLP.ServiceManager', 'Add some items to the service before saving it as a template.'),
-                UNDO_MESSAGE_MS)
+            self.main_window.notify(
+                translate('OpenLP.ServiceManager', 'Add some items to the service before saving it as a template.'))
             return None
         if name is None:
             name, ok = QtWidgets.QInputDialog.getText(
@@ -495,8 +507,7 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
                     name=name)) != QtWidgets.QMessageBox.StandardButton.Yes:
             return None
         write_autosave(self.build_lite_service(), path)
-        self.main_window.status_bar.showMessage(
-            translate('OpenLP.ServiceManager', 'Template "{name}" saved.').format(name=name), UNDO_MESSAGE_MS)
+        self.main_window.notify(translate('OpenLP.ServiceManager', 'Template "{name}" saved.').format(name=name))
         return path
 
     def new_from_template(self, template_path):
@@ -1912,6 +1923,8 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         self.repaint_service_list(indexes[0] - 1, -1)
         self.set_modified()
         self.servicemanager_changed.emit()
+        self.main_window.notify(translate('OpenLP.ServiceManager', 'Done: {action}').format(action=label),
+                                translate('OpenLP.ServiceManager', 'Undo'), self.undo)
 
     def make_preview(self):
         """

@@ -825,6 +825,7 @@ class Settings(QtCore.QSettings):
             'shortcuts/listViewSongsServiceItem': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Plus),
                                                    QtGui.QKeySequence(QtCore.Qt.Key.Key_Equal)],
             'shortcuts/lockPanel': [],
+            'shortcuts/resetLayoutItem': [],
             'shortcuts/modeDefaultItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_1)],
             'shortcuts/modeLiveItem': [QtGui.QKeySequence(ctrl | QtCore.Qt.Key.Key_3)],
             'shortcuts/make_live': [QtGui.QKeySequence(QtCore.Qt.Key.Key_Return),

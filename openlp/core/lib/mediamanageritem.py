@@ -553,7 +553,7 @@ class MediaManagerItem(QtWidgets.QWidget, RegistryProperties, LogMixin):
         :param str text: The message, shown for a few seconds in the status bar
         """
         try:
-            self.main_window.status_bar.showMessage(text, 6000)
+            self.main_window.notify(text)
         except (AttributeError, KeyError):
             # No main window (yet): fall back to a message box
             QtWidgets.QMessageBox.information(self, UiStrings().NISp, text)

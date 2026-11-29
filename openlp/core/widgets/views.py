@@ -31,6 +31,7 @@ from openlp.core.common.mixins import RegistryProperties
 from openlp.core.common.platform import is_win
 from openlp.core.common.registry import Registry
 from openlp.core.lib.serviceitem import ItemCapabilities, ServiceItem
+from openlp.core.widgets.emptystate import EmptyStateMixin
 from openlp.core.widgets.layouts import AspectRatioLayout
 
 
@@ -71,7 +72,7 @@ def remove_url_prefix(filename):
     return filename.replace('file://', '')
 
 
-class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
+class ListPreviewWidget(EmptyStateMixin, QtWidgets.QTableWidget, RegistryProperties):
     """
     A special type of QTableWidget which lists the slides in the slide controller
 
@@ -89,6 +90,16 @@ class ListPreviewWidget(QtWidgets.QTableWidget, RegistryProperties):
         """
         super().__init__(parent)
         self._setup(screen_ratio)
+
+    def is_empty(self):
+        return self.rowCount() == 0
+
+    def paintEvent(self, event):
+        """
+        Draw the slides, or a short hint when there are none.
+        """
+        super().paintEvent(event)
+        self.paint_empty_state_if_needed()
 
     def _setup(self, screen_ratio):
         """
