@@ -53,6 +53,7 @@ from openlp.core.widgets.views import ListPreviewWidget
 # Threshold which has to be trespassed to toggle.
 HIDE_MENU_THRESHOLD = 80
 NEXT_HINT_LENGTH = 90
+NOTES_LENGTH = 240
 
 NARROW_MENU = [
     'hide_menu'
@@ -288,6 +289,13 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.next_label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
         self.next_label.setVisible(False)
         header_layout.addWidget(self.next_label)
+        # The notes of the item (cues such as "wait for the pastor"), visible without hovering anything
+        self.notes_label = QtWidgets.QLabel(self.panel)
+        self.notes_label.setObjectName('controller_notes')
+        self.notes_label.setWordWrap(True)
+        self.notes_label.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.notes_label.setVisible(False)
+        header_layout.addWidget(self.notes_label)
         # Splitter
         self.splitter = QtWidgets.QSplitter(self.panel)
         self.splitter.setOrientation(QtCore.Qt.Orientation.Vertical)
@@ -975,6 +983,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         else:
             self._set_theme(self.service_item)
         self.info_label.setText(self.service_item.title)
+        self.update_notes()
         self.update_next_hint()
         self.slide_list = {}
         # if the old item was text or images (ie doesn't provide its own display) and the new item provides its own
@@ -1218,6 +1227,22 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.update_preview()
         # Update loop state
         self.on_toggle_loop()
+
+    def update_notes(self):
+        """
+        Show the notes of the current item in the header, so that cues are seen without hovering the service list.
+        """
+        if not hasattr(self, 'notes_label'):
+            return
+        notes = (self.service_item.notes or '').strip() if self.service_item else ''
+        lines = [line.strip() for line in notes.splitlines() if line.strip()]
+        text = ' · '.join(lines)
+        if len(text) > NOTES_LENGTH:
+            text = text[:NOTES_LENGTH - 1] + '…'
+        self.notes_label.setText(translate('OpenLP.SlideController', 'Notes: {notes}').format(notes=text)
+                                 if text else '')
+        self.notes_label.setToolTip(notes)
+        self.notes_label.setVisible(bool(text))
 
     def update_next_hint(self):
         """

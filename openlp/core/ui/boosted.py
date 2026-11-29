@@ -553,6 +553,14 @@ QLabel#controller_next {{
     padding-left: 34px;
     font-style: italic;
 }}
+QLabel#controller_notes {{
+    background: {t.warning_soft};
+    color: {t.text};
+    border-left: 3px solid {t.warning};
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-top: 4px;
+}}
 QLabel#controller_status {{
     color: {t.warning};
     font-weight: 600;

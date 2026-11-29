@@ -1126,9 +1126,17 @@ class ServiceManager(QtWidgets.QWidget, RegistryBase, Ui_ServiceManager, LogMixi
         item = self.find_service_item()[0]
         self.service_note_form.text_edit.setPlainText(self.service_items[item]['service_item'].notes)
         if self.service_note_form.exec():
-            self.service_items[item]['service_item'].notes = self.service_note_form.text_edit.toPlainText()
+            service_item = self.service_items[item]['service_item']
+            service_item.notes = self.service_note_form.text_edit.toPlainText()
             self.repaint_service_list(item, -1)
             self.set_modified()
+            # Show the new notes straight away if the item is on screen
+            for controller in (self.live_controller, self.preview_controller):
+                current = getattr(controller, 'service_item', None)
+                if current is not None and getattr(current, 'unique_identifier', None) == \
+                        service_item.unique_identifier and hasattr(controller, 'update_notes'):
+                    current.notes = service_item.notes
+                    controller.update_notes()
 
     def on_start_time_form(self):
         """

@@ -1941,3 +1941,17 @@ def test_get_next_hint_next_item_and_end_of_service():
     assert get_next_hint(first, 1, 2, entries) == 'Next item: Second'
     assert get_next_hint(second, 1, 2, entries) == 'Last item of the service'
     assert get_next_hint(_hint_item('zzz'), 0, 1, entries) == ''
+
+
+def test_update_notes_shows_and_hides(settings):
+    """The notes of the item are shown in the header, on one line, and hidden when there are none"""
+    controller = SlideController(None)
+    controller.notes_label = MagicMock()
+    controller.service_item = MagicMock(notes='Wait for the pastor\n\nthen play the intro')
+    controller.update_notes()
+    controller.notes_label.setText.assert_called_with('Notes: Wait for the pastor · then play the intro')
+    controller.notes_label.setVisible.assert_called_with(True)
+
+    controller.service_item = MagicMock(notes='')
+    controller.update_notes()
+    controller.notes_label.setVisible.assert_called_with(False)
