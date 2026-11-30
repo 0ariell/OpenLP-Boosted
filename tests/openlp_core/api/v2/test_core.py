@@ -145,3 +145,23 @@ def test_cors_headers_are_present(flask_client: FlaskClient, settings: Settings)
     res = flask_client.get('/api/v2/core/system')
     assert 'Access-Control-Allow-Origin' in res.headers
     assert res.headers['Access-Control-Allow-Origin'] == '*'
+
+
+def test_system_information_reports_display_state(flask_client: FlaskClient, settings: Settings):
+    """The remote and the stage view learn from /system whether the screen is hidden"""
+    from unittest.mock import MagicMock
+    from openlp.core.ui import HideMode
+    Registry().register('live_controller', MagicMock(_current_hide_mode=HideMode.Blank))
+    assert flask_client.get('/api/v2/core/system').get_json()['display'] == 'blank'
+    Registry().get('live_controller')._current_hide_mode = None
+    assert flask_client.get('/api/v2/core/system').get_json()['display'] == 'show'
+
+
+def test_boosted_remote_and_stage_are_served(flask_client: FlaskClient, settings: Settings):
+    """The built in remote and stage view are served without downloading anything"""
+    remote = flask_client.get('/boosted/')
+    stage = flask_client.get('/boosted/stage')
+    assert remote.status_code == 200 and b'OpenLP Remote' in remote.data
+    assert stage.status_code == 200 and b'OpenLP Stage' in stage.data
+    remote.close()
+    stage.close()

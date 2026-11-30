@@ -21,6 +21,7 @@
 The OpenLP API library.
 """
 
+import hmac
 from functools import wraps
 from flask import request
 from openlp.core.common.registry import Registry
@@ -40,7 +41,7 @@ def login_required(f):
         if not Registry().get('settings_thread').value('api/authentication enabled'):
             return f(*args, **kwargs)
         token = request.headers.get('Authorization', '')
-        if token == Registry().get('authentication_token'):
+        if hmac.compare_digest(str(token), str(Registry().get('authentication_token'))):
             return f(*args, **kwargs)
         return '', 401
     return decorated

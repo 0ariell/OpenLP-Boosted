@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP Stage</title>
+<style>
+:root { --bg: #000000; --text: #ffffff; --muted: #a7adb8; --live: #f04848; --warning: #f5a524; --next: #4c8dff;
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+body { display: grid; grid-template-rows: auto 1fr auto; height: 100dvh; padding: 2vh 3vw; gap: 2vh; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 2vw; }
+#title { font-size: clamp(16px, 2.6vh, 32px); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#clock { font-size: clamp(28px, 7vh, 96px); font-weight: 700; font-variant-numeric: tabular-nums; }
+#elapsed { font-size: clamp(14px, 2.4vh, 28px); color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 1vw; }
+#current { font-size: clamp(24px, 7vh, 110px); line-height: 1.2; font-weight: 600; white-space: pre-line;
+           overflow: hidden; border-left: 0.6vw solid var(--live); padding-left: 2vw; align-self: center; }
+body.hidden #current { border-left-color: var(--warning); opacity: 0.55; }
+#notice { color: var(--warning); font-size: clamp(16px, 3vh, 36px); font-weight: 700; }
+footer { border-top: 2px solid #2a2f37; padding-top: 1.5vh; display: flex; gap: 2vw; align-items: baseline; }
+#next-label { color: var(--next); font-weight: 700; font-size: clamp(14px, 2.6vh, 30px); }
+#next { font-size: clamp(18px, 4vh, 56px); color: var(--muted); white-space: pre-line; overflow: hidden; max-height: 18vh; }
+</style>
+</head>
+<body>
+<header>
+  <div id="title">Connecting to OpenLP…</div>
+  <div><span id="elapsed"></span><span id="clock"></span></div>
+</header>
+<div>
+  <div id="notice" hidden>Screen hidden</div>
+  <div id="current"></div>
+</div>
+<footer><span id="next-label">Next</span><span id="next"></span></footer>
+<script>
+"use strict";
+const API = "/api/v2/";
+let itemId = null, itemSince = Date.now();
+function $(id) { return document.getElementById(id); }
+function text(slide) { return slide ? (slide.text || slide.title || "").trim() : ""; }
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function tick() {
+  const now = new Date();
+  $("clock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  const seconds = Math.floor((Date.now() - itemSince) / 1000);
+  $("elapsed").textContent = itemId ? Math.floor(seconds / 60) + ":" + pad(seconds % 60) : "";
+}
+
+async function refresh() {
+  try {
+    const [live, service, system] = await Promise.all([
+      fetch(API + "controller/live-items").then(r => r.json()),
+      fetch(API + "service/items").then(r => r.json()),
+      fetch(API + "core/system").then(r => r.json())]);
+    const hidden = system.display && system.display !== "show";
+    document.body.classList.toggle("hidden", Boolean(hidden));
+    $("notice").hidden = !hidden;
+    if (live.id !== itemId) { itemId = live.id; itemSince = Date.now(); }
+    $("title").textContent = live.title || "Nothing is live";
+    const slides = live.slides || [];
+    const index = slides.findIndex(slide => slide.selected);
+    $("current").textContent = text(slides[index]);
+    let next = text(slides[index + 1]);
+    if (!next) {
+      const position = service.findIndex(entry => entry.selected);
+      next = position >= 0 && service[position + 1] ? service[position + 1].title : "End of the service";
+      $("next-label").textContent = "Next item";
+    } else {
+      $("next-label").textContent = "Next";
+    }
+    $("next").textContent = next;
+  } catch (error) {
+    $("title").textContent = "Cannot reach OpenLP";
+  }
+}
+refresh(); tick();
+setInterval(refresh, 1000);
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

@@ -21,6 +21,7 @@
 Core API v2 endpoints.
 """
 
+import hmac
 import logging
 
 from flask import jsonify, request, abort, Blueprint
@@ -29,6 +30,7 @@ from PySide6 import QtCore
 from openlp.core.api.lib import login_required
 from openlp.core.common.i18n import LanguageManager
 from openlp.core.common.registry import Registry
+from openlp.core.ui import HideMode
 from openlp.core.lib.plugin import PluginStatus, StringContent
 from openlp.core.state import State
 
@@ -106,7 +108,19 @@ def system_information():
     data['login_required'] = Registry().get('settings_thread').value('api/authentication enabled')
     data['api_version'] = 2
     data['api_revision'] = 7
+    data['display'] = get_display_state()
     return jsonify(data)
+
+
+def get_display_state():
+    """
+    What the projection screen shows: 'show', 'blank', 'theme' or 'desktop'.
+    """
+    try:
+        hide_mode = Registry().get('live_controller')._current_hide_mode
+    except (KeyError, AttributeError):
+        return 'show'
+    return {HideMode.Blank: 'blank', HideMode.Theme: 'theme', HideMode.Screen: 'desktop'}.get(hide_mode, 'show')
 
 
 @core.route('/language')
@@ -135,8 +149,10 @@ def login():
         abort(400)
     username = data.get('username', '')
     password = data.get('password', '')
-    if username == Registry().get('settings_thread').value('api/user id') and \
-            password == Registry().get('settings_thread').value('api/password'):
+    settings = Registry().get('settings_thread')
+    # Constant time comparisons, so the answer time does not leak how much of the password was right
+    if hmac.compare_digest(str(username), str(settings.value('api/user id'))) and \
+            hmac.compare_digest(str(password), str(settings.value('api/password'))):
         return jsonify({'token': Registry().get('authentication_token')})
     log.error('Unauthorised Request for %s', username)
     return '', 401

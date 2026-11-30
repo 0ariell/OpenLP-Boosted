@@ -22,12 +22,33 @@ Main API views for OpenLP.
 """
 
 import os
+from pathlib import Path
 
 from flask import Blueprint, send_from_directory
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.mime import get_mime_type
 
 main_views = Blueprint('main', __name__)
+
+# The Boosted remote and stage view ship with OpenLP, so they work offline and always match this version's API
+BOOSTED_PATH = Path(__file__).parent / 'boosted'
+
+
+@main_views.route('/boosted/')
+@main_views.route('/boosted/remote')
+def boosted_remote():
+    """
+    Serve the built in remote control (for a phone or tablet).
+    """
+    return send_from_directory(str(BOOSTED_PATH), 'remote.html', mimetype='text/html')
+
+
+@main_views.route('/boosted/stage')
+def boosted_stage():
+    """
+    Serve the built in stage view: current slide, next slide, clock.
+    """
+    return send_from_directory(str(BOOSTED_PATH), 'stage.html', mimetype='text/html')
 
 
 @main_views.route('/', defaults={'path': ''})
