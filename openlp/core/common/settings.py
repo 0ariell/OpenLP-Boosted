@@ -231,7 +231,7 @@ def convert_pickled_variants(settings_filename):
     lines = path.read_text(encoding='utf-8', errors='surrogateescape').split('\n')
     converted = 0
     for index, line in enumerate(lines):
-        if 'PyObject' not in line or '@Variant(' not in line:
+        if 'PyObject' not in line or '=@Variant(' not in line and '="@Variant(' not in line:
             continue
         key, _, raw = line.partition('=')
         quoted = raw.startswith('"') and raw.endswith('"')
@@ -255,28 +255,16 @@ def check_for_variant_migration(settings):
     Check if the settings loaded contains PyQt5 variants from before the PySide6 migration. If so, we need to do some
     manual conversion from PyQt5 variant to PySide6 variant.
     """
-    # Check for need to upgrade variants from PyQt5 to PySide6
+    # Convert on-disk INI values before Qt loads them into its shared settings cache.
+    if is_linux() or settings.format() == Settings.IniFormat:
+        settings_filename = settings.fileName()
+        if convert_pickled_variants(settings_filename):
+            return Settings(settings_filename, Settings.IniFormat)
+        return settings
+    # The last version using PyQt5 was the 3.1.x series.
     settings_version = Version(settings.value('core/application version'))
-    if settings_version >= Version('3.1.99') and settings.format() == Settings.IniFormat and \
-            Path(settings.fileName()).exists():
-        # PySide6 itself pickled some enums too, and newer PySide6 versions cannot read those back
-        settings.sync()
-        if convert_pickled_variants(settings.fileName()):
-            return Settings(settings.fileName(), Settings.IniFormat)
-    # last version using PyQt5 was the 3.1.x series
     if settings_version < Version('3.1.99'):
-        # Do OS/format specific conversion:
-        if is_linux() or settings.format() == Settings.IniFormat:
-            settings_filename = settings.fileName()
-            if not Path(settings_filename).exists():
-                return settings
-            # Convert the pickled enums written by PyQt5 into plain values that any PySide6 can read
-            settings.sync()
-            convert_pickled_variants(settings_filename)
-            # reload migrated settings
-            settings = Settings(settings_filename, Settings.IniFormat)
-            return settings
-        elif is_win():
+        if is_win():
             # search through OpenLP windows registry keys for variants and do a search and replace.
             key_val = r'SOFTWARE\OpenLP\OpenLP'
             for key in _wingreg_subkeys(key_val):

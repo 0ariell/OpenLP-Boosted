@@ -863,26 +863,26 @@ class BibleMediaItem(MediaManagerItem):
         Displays the search results in the media manager. All data needed for further action is saved for/in each row.
         """
         verse_separator = get_reference_separators()['verse']
-        version = self.plugin.manager.get_meta_data(self.bible.name, 'name').value
-        copyright = self.plugin.manager.get_meta_data(self.bible.name, 'copyright').value
-        permissions = self.plugin.manager.get_meta_data(self.bible.name, 'permissions').value
+        version = self.plugin.manager.get_meta_data(bible.name, 'name').value
+        copyright = self.plugin.manager.get_meta_data(bible.name, 'copyright').value
+        permissions = self.plugin.manager.get_meta_data(bible.name, 'permissions').value
         second_name = ''
         second_version = ''
         second_copyright = ''
         second_permissions = ''
         if second_bible:
             second_name = second_bible.name
-            second_version = self.plugin.manager.get_meta_data(self.second_bible.name, 'name').value
-            second_copyright = self.plugin.manager.get_meta_data(self.second_bible.name, 'copyright').value
-            second_permissions = self.plugin.manager.get_meta_data(self.second_bible.name, 'permissions').value
+            second_version = self.plugin.manager.get_meta_data(second_bible.name, 'name').value
+            second_copyright = self.plugin.manager.get_meta_data(second_bible.name, 'copyright').value
+            second_permissions = self.plugin.manager.get_meta_data(second_bible.name, 'permissions').value
         items = []
-        language_selection = self.plugin.manager.get_language_selection(self.bible.name)
+        language_selection = self.plugin.manager.get_language_selection(bible.name)
         for count, verse in enumerate(search_results):
             data = {
                 'book': verse.book.get_name(language_selection),
                 'chapter': verse.chapter,
                 'verse': verse.verse,
-                'bible': self.bible.name,
+                'bible': bible.name,
                 'version': version,
                 'copyright': copyright,
                 'permissions': permissions,
@@ -1074,6 +1074,33 @@ class BibleMediaItem(MediaManagerItem):
         else:
             return False
 
+    def search_library(self, text, limit, references_only=False):
+        """Resolve a passage or find individual verses matching words in the selected Bible."""
+        if not self.bible or not text:
+            return []
+        if rows := self.search(text, False):
+            return [[normalise_reference_text(text), rows[0][1], self.bible.name]]
+        if references_only or self.bible.is_web_bible or not VALID_TEXT_SEARCH.search(text):
+            return []
+        verses = self.plugin.manager.verse_search(self.bible.name, text) or []
+        separator = get_reference_separators()['verse']
+        return [[f'{verse.book.name} {verse.chapter}{separator}{verse.verse}', verse.text, self.bible.name]
+                for verse in verses[:limit]]
+
+    def library_books(self):
+        """Return book names for reference completion in the unified library."""
+        if not self.bible:
+            return []
+        return [book.name for book in self.bible.get_books()]
+
+    def library_chapter_count(self, name):
+        """Return the chapter count of a book selected in the library."""
+        if self.bible:
+            for book in self.bible.get_books():
+                if book.name == name:
+                    return self.bible.get_chapter_count(book) or 0
+        return 0
+
     @QtCore.Slot(str, bool, result=list)
     def search(self, string: str, show_error: bool = True) -> list[list[Any]]:
         """
@@ -1097,9 +1124,13 @@ class BibleMediaItem(MediaManagerItem):
         """
         Create a media item from an item id.
         """
-        if self.bible is None:
+        bible = self.bible
+        if isinstance(item_id, list) and len(item_id) == 2:
+            version, item_id = item_id
+            bible = self.plugin.manager.get_bibles().get(version) if isinstance(version, str) else None
+        if bible is None or not isinstance(item_id, str):
             return []
-        reference = self.plugin.manager.parse_ref(self.bible.name, item_id)
-        search_results = self.plugin.manager.get_verses(self.bible.name, reference, False)
-        items = self.build_display_results(self.bible, None, search_results)
+        reference = self.plugin.manager.parse_ref(bible.name, normalise_reference_text(item_id))
+        search_results = self.plugin.manager.get_verses(bible.name, reference, False)
+        items = self.build_display_results(bible, None, search_results)
         return self.build_list_widget_items(items)

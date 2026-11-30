@@ -35,16 +35,55 @@ para quien opera la proyección.
 ![búsqueda rápida](documentation/boosted/busqueda-rapida.png)
 ![pantalla oculta](documentation/boosted/pantalla-oculta.png)
 
-## Hoja de ruta
+## Continuidad del proyecto
 
-- [ ] Traducción al español de los textos nuevos (archivos `.ts`).
-- [ ] Biblioteca: buscador único arriba, en lugar de pestañas apiladas; tarjetas con vista previa.
-- [ ] Servicio: arrastrar y soltar más claro, duración estimada y "siguiente ítem" visible en el panel en vivo.
-- [ ] Modo "Operador" con una sola pantalla: servicio + en vivo grande + botones de pánico (negro / logo).
-- [ ] Ajustes reorganizados en **Básico** y **Avanzado**, y un asistente de primer uso más corto.
-- [ ] Reproducción de medios: barra de transporte unificada, fundidos y cola de reproducción.
-- [ ] Arreglar la deserialización de ajustes con PySide6 6.12 (`test_settings_pyqt5_pyside6_migration_ini`,
-      también falla en el OpenLP original).
+La rama incluye la base visual de la fase 1 y los cambios posteriores en operación en vivo, interfaz, ajustes,
+rendimiento y reproducción. El botón para quitar alertas cierra el tramo documentado de la fase 6.
+
+### Fase 7 · Control móvil y escenario
+
+Con OpenLP abierto, buscá **OpenLP Boosted** en **Ajustes → API**. Abrí el enlace correspondiente desde un
+dispositivo conectado a la misma red que el equipo de proyección.
+
+- **Control móvil** (`/boosted`). Avanzá o retrocedé entre diapositivas, poné un ítem del servicio en vivo
+  y controlá la salida (mostrar, negro, tema o escritorio). Si la autenticación de la API está activada,
+  iniciá sesión para habilitar los controles.
+- **Escenario** (`/boosted/stage`). Muestra la diapositiva actual, qué sigue, las notas y la hora local del
+  dispositivo. Si se corta la conexión, la vista avisa que el contenido puede estar desactualizado.
+
+Las dos vistas vienen incluidas con OpenLP y usan su servidor y su API existentes. La vista de escenario y las
+lecturas de estado siguen el acceso de lectura de la API en la red local.
+
+### Cambios para la primera publicación
+
+- Traducciones de escritorio en el catálogo **Español** y vistas web en español según el idioma del navegador.
+- La lista del servicio marca dónde se insertará el elemento al arrastrarlo y suma la duración conocida de medios
+  recortados y diapositivas con avance automático. También cuenta los ítems cuya duración decide el operador.
+- **Usar configuración recomendada** abre OpenLP desde la primera página del asistente sin descargar ejemplos.
+- En la barra de medios de **En vivo**, el fundido baja el volumen y detiene la reproducción. La cola opcional
+  reproduce los medios consecutivos del servicio y se corta al llegar a otro tipo de ítem.
+- Los ajustes heredados en archivos INI se migran antes de que Qt cargue los valores antiguos.
+
+## Biblioteca y operación
+
+**Preparar** pone la biblioteca, la vista previa y el servicio a mano. Abrí la biblioteca con Ctrl+K y
+hacé clic en un resultado para verlo. **Agregar al servicio** lo deja listo para usar. En **Biblias** podés
+elegir la versión, hacer clic en un libro y un capítulo, o escribir una cita como `Juan 3:16-18`.
+Las Biblias descargadas también permiten buscar palabras. Si falta una Biblia, elegí **Importar Biblia**.
+
+**En vivo** muestra el servicio y el control de la proyección. Seleccioná un elemento y pulsá **Proyectar**.
+También podés proyectar desde la vista previa. Las acciones de pantalla, incluida **Poner en negro**, están
+siempre en la barra superior. **Ver → Mostrar todo** permite abrir todos los paneles.
+
+Las herramientas de edición e importación están en **Más acciones** y **Gestionar**. Escribí `>` en la
+biblioteca para encontrar comandos.
+
+## Instalación
+
+Buscá la versión más reciente en [GitHub Releases](https://github.com/0ariell/OpenLp-boosted/releases).
+Para Debian 13 de 64 bits, abrí el archivo `.deb` con el instalador de paquetes o ejecutá
+`sudo apt install ./OpenLP-Boosted-*-Debian13-amd64.deb`. Luego buscá **OpenLP Boosted** en el menú.
+Si la publicación incluye el archivo `Windows-x64-Setup.exe`, abrilo en Windows para instalar la aplicación.
 
 ## Desarrollo
 

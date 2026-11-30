@@ -827,3 +827,34 @@ def test_format_volume():
     assert format_volume(100.4) == '100 %'
     assert format_volume(-5) == '0 %'
     assert format_volume(None) == '0 %'
+
+
+def test_media_queue_plays_next_media_only(media_env, registry):
+    current = MagicMock(unique_identifier='current')
+    following = MagicMock(unique_identifier='following', is_valid=True)
+    following.name = 'media'
+    following.is_capable.return_value = False
+    playback = MediaPlayItem()
+    playback.is_playing = MediaState.Stopped
+    controller = MagicMock(service_item=current, media_play_item=playback)
+    for action in (controller.blank_screen, controller.theme_screen, controller.desktop_screen):
+        action.isChecked.return_value = False
+    registry.register('live_controller', controller)
+    manager = registry.get('service_manager')
+    manager.service_items = [{'service_item': current}, {'service_item': following}]
+
+    def check_selected_item(index):
+        assert index == 1
+        assert media_env.queued_media_id == following.unique_identifier
+
+    manager.set_item.side_effect = check_selected_item
+    media_env.play_next_media = True
+
+    media_env._advance_media_queue(current, playback)
+    manager.set_item.assert_called_once_with(1)
+    assert media_env.queued_media_id is None
+
+    manager.set_item.reset_mock()
+    following.name = 'songs'
+    media_env._advance_media_queue(current, playback)
+    manager.set_item.assert_not_called()

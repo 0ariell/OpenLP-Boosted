@@ -224,8 +224,11 @@ def test_collect_commands_walks_menus(qapp):
     from PySide6 import QtWidgets
     from openlp.core.ui.quicksearch import collect_commands
     window = QtWidgets.QMainWindow()
-    menu = window.menuBar().addMenu('&Tools')
-    sub = menu.addMenu('Export')
+    bar = window.menuBar()
+    menu = QtWidgets.QMenu('&Tools', bar)
+    sub = QtWidgets.QMenu('Export', menu)
+    bar.addMenu(menu)
+    menu.addMenu(sub)
     exported = sub.addAction('Export theme')
     plain = menu.addAction('&Open data folder')
     menu.addSeparator()

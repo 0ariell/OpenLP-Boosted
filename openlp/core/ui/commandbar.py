@@ -34,8 +34,18 @@ from PySide6 import QtCore, QtWidgets
 from openlp.core.common.i18n import translate
 from openlp.core.display.screens import ScreenList
 
-SCREEN_BUTTONS = [('show_screen', 'live'), ('theme_screen', 'theme'), ('blank_screen', 'black'),
-                  ('desktop_screen', 'desktop')]
+
+def add_menu_button(toolbar, text, actions):
+    """Group related commands while preserving their existing shortcuts."""
+    button = QtWidgets.QToolButton(toolbar)
+    button.setText(text)
+    button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextOnly)
+    button.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+    menu = QtWidgets.QMenu(button)
+    menu.addActions(actions)
+    button.setMenu(menu)
+    toolbar.addWidget(button)
+    return button
 
 
 def _add_text_button(toolbar, action, object_name=None, text=None):
@@ -74,41 +84,41 @@ def build_command_bar(main_window, live_controller):
     toolbar.setFloatable(False)
     toolbar.setIconSize(QtCore.QSize(18, 18))
     toolbar.toggleViewAction().setEnabled(False)
-    _add_text_button(toolbar, main_window.file_new_item, text=translate('OpenLP.CommandBar', 'New'))
-    _add_text_button(toolbar, main_window.file_open_item, text=translate('OpenLP.CommandBar', 'Open'))
-    _add_text_button(toolbar, main_window.file_save_item, text=translate('OpenLP.CommandBar', 'Save'))
+    service_actions = [main_window.file_new_item, main_window.file_open_item, main_window.file_save_item]
+    service_manager = getattr(main_window, 'service_manager_contents', None)
+    if service_manager is not None:
+        service_actions.append(service_manager.templates_menu.menuAction())
+        service_manager.use_compact_service_tools()
+        for name in ('newService', 'openService', 'saveService', 'templates_button'):
+            service_manager.toolbar.set_widget_visible(name, False)
+    add_menu_button(toolbar, translate('OpenLP.CommandBar', 'Service'), service_actions)
+    search = QtWidgets.QToolButton(toolbar)
+    search.setObjectName('quick_search_button')
+    search.setDefaultAction(main_window.quick_search_item)
+    search.setText(translate('OpenLP.CommandBar', 'Find content'))
+    search.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+    search_button = toolbar.addWidget(search)
+    if library := getattr(main_window, 'media_manager_dock', None):
+        search_button.setVisible(library.isHidden())
+        library.visibilityChanged.connect(lambda visible: search_button.setVisible(not visible))
     toolbar.addSeparator()
-    search = _add_text_button(toolbar, main_window.quick_search_item, 'quick_search_button',
-                              translate('OpenLP.CommandBar', 'Search everything…  Ctrl+K'))
-    if search is not None:
-        search.setMinimumWidth(240)
-    toolbar.addSeparator()
-    layout_label = QtWidgets.QLabel(translate('OpenLP.CommandBar', 'Layout'), toolbar)
-    layout_label.setObjectName('command_bar_label')
-    toolbar.addWidget(layout_label)
-    for action, text in ((main_window.mode_default_item, translate('OpenLP.CommandBar', 'All')),
-                         (main_window.mode_setup_item, translate('OpenLP.CommandBar', 'Prepare')),
-                         (main_window.mode_live_item, translate('OpenLP.CommandBar', 'Live'))):
-        button = _add_text_button(toolbar, action, 'layout_button', text)
+    for action, title in ((main_window.mode_setup_item, translate('OpenLP.CommandBar', 'Prepare')),
+                          (main_window.mode_live_item, translate('OpenLP.CommandBar', 'Live'))):
+        button = _add_text_button(toolbar, action, 'layout_button', title)
         if button is not None:
             button.setToolButtonStyle(QtCore.Qt.ToolButtonStyle.ToolButtonTextOnly)
     _spacer(toolbar)
-    screen_label = QtWidgets.QLabel(translate('OpenLP.CommandBar', 'Screen'), toolbar)
-    screen_label.setObjectName('command_bar_label')
-    toolbar.addWidget(screen_label)
-    texts = {
-        'live': translate('OpenLP.CommandBar', 'Show'),
-        'theme': translate('OpenLP.CommandBar', 'Theme'),
-        'black': translate('OpenLP.CommandBar', 'Black'),
-        'desktop': translate('OpenLP.CommandBar', 'Desktop'),
-    }
-    for attribute, mode in SCREEN_BUTTONS:
-        action = getattr(live_controller, attribute, None)
-        if action is None:
-            continue
-        button = _add_text_button(toolbar, action, 'screen_button', texts[mode])
+    for action, mode, text in (
+            (live_controller.show_screen, 'live', translate('OpenLP.CommandBar', 'Show')),
+            (live_controller.blank_screen, 'black', translate('OpenLP.CommandBar', 'Black'))):
+        button = _add_text_button(toolbar, action, 'screen_button', text)
         if button is not None:
             button.setProperty('mode', mode)
+    add_menu_button(toolbar, translate('OpenLP.CommandBar', 'Projection'),
+                    [live_controller.theme_screen, live_controller.desktop_screen])
+    settings_action = getattr(main_window, 'settings_configure_item', None)
+    if settings_action is not None:
+        _add_text_button(toolbar, settings_action, text=translate('OpenLP.CommandBar', 'Settings'))
     main_window.addToolBar(QtCore.Qt.ToolBarArea.TopToolBarArea, toolbar)
     return toolbar
 

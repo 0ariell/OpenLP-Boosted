@@ -337,12 +337,10 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.preview_widget = ListPreviewWidget(self, self.ratio)
         if self.is_live:
             self.preview_widget.empty_text = translate(
-                'OpenLP.SlideController', 'Nothing is live.\n\nSend an item here with "Go Live", Ctrl+Enter in the '
-                'quick search, or a double click in the service.')
+                'OpenLP.SlideController', 'Select an item in the service and choose Project.')
         else:
             self.preview_widget.empty_text = translate(
-                'OpenLP.SlideController', 'Nothing to preview.\n\nClick an item in the library or the service, or '
-                'press Ctrl+K and Enter.')
+                'OpenLP.SlideController', 'Select something in the library or service to preview it here.')
         self.controller_layout.addWidget(self.preview_widget)
         # Build the full toolbar
         self.toolbar = OpenLPToolbar(self)
@@ -782,12 +780,19 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                     or spare_space > 0 and not self.hide_menu.isVisible():
                 self.set_hide_mode_menu(narrow=False)
 
+    def use_command_bar_projection(self):
+        """Keep projection commands in the main toolbar when it is available."""
+        self.projection_in_command_bar = True
+        self.toolbar.set_widget_visible(NARROW_MENU + WIDE_MENU, False)
+
     def set_hide_mode_menu(self, narrow):
         """
         Set the wide or narrow hide mode menu
 
         :param compact: Use the narrow menu?
         """
+        if getattr(self, 'projection_in_command_bar', False) is True:
+            return
         self.toolbar.set_widget_visible(NARROW_MENU, narrow)
         self.toolbar.set_widget_visible(WIDE_MENU, False)
         if self.service_item and self.service_item.is_text():
@@ -1791,6 +1796,8 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
                 self.service_manager.preview_live(self.service_item.unique_identifier, row)
             else:
                 self.live_controller.add_service_manager_item(self.service_item, row)
+            if main_window := Registry().get('main_window'):
+                main_window.show_live_workspace()
             self.live_controller.preview_widget.setFocus()
 
     def on_media_start(self, item):

@@ -404,23 +404,10 @@ def test_on_search_shortcut_triggered_shows_media_manager(main_window):
         mocked_media_manager_dock.setVisible.assert_called_with(True)
 
 
-def test_on_search_shortcut_triggered_focuses_widget(main_window):
-    """
-    Test that the focus is set on the widget when the search shortcut is triggered
-    """
-    # GIVEN: A build main window set up for testing
-    with patch.object(main_window, 'media_manager_dock') as mocked_media_manager_dock, \
-            patch.object(main_window, 'media_tool_box') as mocked_media_tool_box:
-        mocked_media_manager_dock.isVisible.return_value = True
-        mocked_widget = MagicMock()
-        mocked_media_tool_box.currentWidget.return_value = mocked_widget
-
-        # WHEN: The search shortcut is triggered
+def test_on_search_shortcut_triggered_focuses_library(main_window):
+    with patch.object(main_window.library_search, 'focus_search') as focus_search:
         main_window.on_search_shortcut_triggered()
-
-        # THEN: The media manager dock is made visible
-        assert 0 == mocked_media_manager_dock.setVisible.call_count
-        mocked_widget.on_focus.assert_called_with()
+        focus_search.assert_called_once_with()
 
 
 @patch('openlp.core.ui.mainwindow.FirstTimeForm')
@@ -637,6 +624,7 @@ def test_load_settings_custom_layout(mocked_view_mode, main_window, settings):
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
     main_window.activateWindow = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'default')
     main_window.settings.setValue('user interface/is preset layout', False)
     main_window.settings.setValue('user interface/show library', True)
@@ -666,6 +654,7 @@ def test_load_settings_view_mode_default_mode(mocked_view_mode, mocked_show, mai
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
     main_window.activateWindow = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'default')
     main_window.settings.setValue('user interface/is preset layout', True)
 
@@ -674,7 +663,7 @@ def test_load_settings_view_mode_default_mode(mocked_view_mode, mocked_show, mai
 
     # THEN:
     # The default mode should have been called.
-    mocked_view_mode.assert_called_with(True, True, True, True, True, True)
+    mocked_view_mode.assert_called_with(True, True, True, True, True, True, 'default')
 
 
 @patch('openlp.core.ui.mainwindow.QtWidgets.QWidget.show')
@@ -691,6 +680,7 @@ def test_load_settings_view_mode_setup_mode(mocked_view_mode, mocked_show, main_
     main_window.control_splitter = MagicMock()
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'setup')
     main_window.settings.setValue('user interface/is preset layout', True)
 
@@ -699,7 +689,7 @@ def test_load_settings_view_mode_setup_mode(mocked_view_mode, mocked_show, main_
 
     # THEN:
     # The default mode should have been called.
-    mocked_view_mode.assert_called_with(True, True, False, True, False, True)
+    mocked_view_mode.assert_called_with(True, True, False, True, False, False, 'setup')
 
 
 @patch('openlp.core.ui.mainwindow.QtWidgets.QWidget.show')
@@ -716,6 +706,7 @@ def test_load_settings_view_mode_live_mode(mocked_view_mode, mocked_show, main_w
     main_window.control_splitter = MagicMock()
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'live')
     main_window.settings.setValue('user interface/is preset layout', True)
 
@@ -724,7 +715,7 @@ def test_load_settings_view_mode_live_mode(mocked_view_mode, mocked_show, main_w
 
     # THEN:
     # The default mode should have been called.
-    mocked_view_mode.assert_called_with(False, True, False, False, True, True)
+    mocked_view_mode.assert_called_with(False, True, False, False, True, False, 'live')
 
 
 @patch('openlp.core.ui.mainwindow.MainWindow.set_view_mode')
@@ -738,6 +729,7 @@ def test_load_settings_view_mode_preview(mocked_view_mode, main_window, settings
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
     main_window.activateWindow = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'default')
     main_window.settings.setValue('user interface/is preset layout', False)
     main_window.settings.setValue('user interface/preview panel', False)
@@ -761,6 +753,7 @@ def test_load_settings_view_mode_live(mocked_view_mode, main_window, settings):
     main_window._live_controller = MagicMock()
     main_window._preview_controller = MagicMock()
     main_window.activateWindow = MagicMock()
+    main_window.settings.setValue('user interface/main window state', QtCore.QByteArray())
     main_window.settings.setValue('core/view mode', 'default')
     main_window.settings.setValue('user interface/is preset layout', False)
     main_window.settings.setValue('user interface/live panel', False)

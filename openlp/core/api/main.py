@@ -24,11 +24,61 @@ Main API views for OpenLP.
 import os
 from pathlib import Path
 
-from flask import Blueprint, send_from_directory
+from flask import Blueprint, render_template, request, send_from_directory
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.mime import get_mime_type
 
-main_views = Blueprint('main', __name__)
+main_views = Blueprint('main', __name__, template_folder='templates')
+
+
+BOOSTED_SPANISH = {
+    'Stage': 'Escenario',
+    'Mobile Control': 'Control móvil',
+    'Local time': 'Hora local',
+    'Connecting…': 'Conectando…',
+    'Projection': 'Proyección',
+    'Show': 'Mostrar',
+    'Black': 'Negro',
+    'Theme': 'Tema',
+    'Desktop': 'Escritorio',
+    'Unlock controls': 'Habilitar controles',
+    'Username': 'Usuario',
+    'Password': 'Contraseña',
+    'Sign in': 'Iniciar sesión',
+    'Current slide': 'Diapositiva actual',
+    'Waiting for OpenLP…': 'Esperando a OpenLP…',
+    'Previous slide': 'Diapositiva anterior',
+    'Next slide': 'Diapositiva siguiente',
+    'Up next': 'A continuación',
+    'Notes': 'Notas',
+    'Service': 'Servicio',
+    'The service is empty.': 'El servicio está vacío.',
+    'Open stage view': 'Abrir vista de escenario',
+    'Slide without text': 'Diapositiva sin texto',
+    'Nothing on air.': 'No hay nada en vivo.',
+    'Connected': 'Conectado',
+    'Disconnected · content may be out of date': 'Sin conexión · el contenido puede estar desactualizado',
+    'Invalid username or password.': 'Usuario o contraseña incorrectos.',
+    'Sign in again to unlock controls.': 'Volvé a iniciar sesión para habilitar los controles.',
+    'Could not confirm the command. Check the live view before trying again.':
+        'No se pudo confirmar el comando. Comprobá la vista en vivo antes de volver a intentarlo.',
+}
+
+
+@main_views.route('/boosted', defaults={'stage': False})
+@main_views.route('/boosted/stage', defaults={'stage': True})
+def boosted_view(stage):
+    """Serve the bundled operator and stage views."""
+    language = request.accept_languages.best_match(('en', 'es'), default='en')
+    strings = BOOSTED_SPANISH if language == 'es' else {}
+    response = render_template('boosted.html', stage=stage, lang=language, strings=strings)
+    return response, {'Vary': 'Accept-Language'}
+
+
+@main_views.route('/boosted/assets/<filename>')
+def boosted_asset(filename):
+    """Serve bundled assets independently of the downloaded remote."""
+    return send_from_directory(Path(__file__).parent / 'boosted_assets', filename)
 
 # The Boosted remote and stage view ship with OpenLP, so they work offline and always match this version's API
 BOOSTED_PATH = Path(__file__).parent / 'boosted'

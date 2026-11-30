@@ -29,6 +29,7 @@ from PySide6 import QtCore, QtWidgets, QtGui
 from openlp.core.state import State
 from openlp.core.api.tab import ApiTab
 from openlp.core.common.mixins import RegistryProperties
+from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
 from openlp.core.lib import build_icon
 from openlp.core.projectors.tab import ProjectorTab
@@ -103,6 +104,7 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
         self.setup_ui(self)
         self.setting_list_widget.currentRowChanged.connect(self.list_item_changed)
         self.search_edit.textChanged.connect(self.filter_settings)
+        self.search_edit.returnPressed.connect(self.focus_matching_setting)
         self.show_advanced_check_box.toggled.connect(self.on_show_advanced_toggled)
         self.general_tab = None
         self.service_tab = None
@@ -192,13 +194,33 @@ class SettingsForm(QtWidgets.QDialog, Ui_SettingsDialog, RegistryProperties):
             if tab_widget is None:
                 continue
             matches = highlight_matches(tab_widget, query)
-            visible = bool(matches) if query else (show_advanced or not getattr(tab_widget, 'is_advanced', False))
+            visible = ((bool(matches) or query in normalise_search_text(list_item.text())) if query else
+                       (show_advanced or not getattr(tab_widget, 'is_advanced', False)))
             list_item.setHidden(not visible)
             if visible and first_visible is None:
                 first_visible = row
         current = self.setting_list_widget.currentItem()
         if (current is None or current.isHidden()) and first_visible is not None:
             self.setting_list_widget.setCurrentRow(first_visible)
+        self.search_status.setText(translate('OpenLP.SettingsForm', 'No matching settings.'))
+        self.search_status.setVisible(bool(query) and first_visible is None)
+        if tab := self.stacked_layout.currentWidget():
+            tab.setVisible(first_visible is not None)
+
+    def focus_matching_setting(self):
+        """Enter moves from the query to an editable control in the current result."""
+        tab = self.stacked_layout.currentWidget()
+        if not tab or not tab.isVisible():
+            return
+        for widget in tab.findChildren(QtWidgets.QWidget):
+            if not widget.property('search_match') or not widget.isVisible():
+                continue
+            control = widget.buddy() if isinstance(widget, QtWidgets.QLabel) else widget
+            if control and control.isEnabled() and control.focusPolicy() != QtCore.Qt.FocusPolicy.NoFocus:
+                control.setFocus()
+                break
+        else:
+            self.setting_list_widget.setFocus()
 
     def accept(self):
         """

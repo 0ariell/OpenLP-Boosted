@@ -40,7 +40,7 @@ def get_steps():
     """
     return [
         ('add', translate('OpenLP.Onboarding', 'Add a song to the service: Ctrl+K, type a title, Shift+Enter')),
-        ('live', translate('OpenLP.Onboarding', 'Send it to the screen: double click it in the service')),
+        ('live', translate('OpenLP.Onboarding', 'Open Live, select an item in the service and choose Project')),
         ('hide', translate('OpenLP.Onboarding', 'Hide the screen with "Black" (or Esc), then show it again')),
         ('save', translate('OpenLP.Onboarding', 'Save the service: Ctrl+S')),
     ]
@@ -82,7 +82,7 @@ class OnboardingCard(QtWidgets.QFrame):
         close.setObjectName('toast_close')
         close.setText('✕')
         close.setAutoRaise(True)
-        close.setToolTip(translate('OpenLP.Onboarding', 'Hide this checklist for good'))
+        close.setToolTip(translate('OpenLP.Onboarding', 'Close checklist'))
         close.clicked.connect(self.finish)
         header.addWidget(close)
         layout.addLayout(header)
@@ -101,7 +101,8 @@ class OnboardingCard(QtWidgets.QFrame):
         main_window.installEventFilter(self)
 
     def start(self):
-        self.refresh()
+        if all(self.refresh().values()):
+            return
         self._reposition()
         self.show()
         self.raise_()
@@ -147,13 +148,13 @@ class OnboardingCard(QtWidgets.QFrame):
         return False
 
 
-def start_onboarding_if_needed(main_window):
+def start_onboarding_if_needed(main_window, requested=False):
     """
     Show the checklist to users who have not done or closed it yet.
 
     :return OnboardingCard | None:
     """
-    if Registry().get('settings').value(SETTING):
+    if not requested and Registry().get('settings').value(SETTING):
         return None
     card = OnboardingCard(main_window)
     card.start()

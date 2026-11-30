@@ -18,293 +18,428 @@
 # You should have received a copy of the GNU General Public License      #
 # along with this program.  If not, see <https://www.gnu.org/licenses/>. #
 ##########################################################################
-"""
-The :mod:`~openlp.core.widgets.librarysearch` module provides one search box for the whole library.
-
-Above the per plugin views, the operator types once and gets results from songs, Bibles, custom slides, images, media
-and presentations, filtered with chips and shown as cards with direct actions (preview, go live, add to service).
-"""
-from PySide6 import QtCore, QtGui, QtWidgets
+"""The library's common browse, search and selection surface."""
+from PySide6 import QtCore, QtWidgets
 
 from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
+from openlp.core.lib.plugin import PluginStatus
 from openlp.core.ui.icons import UiIcons
-from openlp.core.ui.quicksearch import MIN_SEARCH_LENGTH, SEARCH_DELAY_MS, QuickAction, _plugin_title, \
-    remember_recent, run_action, search_all
+from openlp.core.ui.quicksearch import MIN_SEARCH_LENGTH, SEARCH_DELAY_MS, SEARCH_PLUGINS, QuickAction, _normalise, \
+    _plugin_title, collect_commands, load_recents, remember_recent, run_action, search_all, search_commands
 
-ALL_FILTER = '*'
-RESULTS_PER_PLUGIN = 25
+RESULTS_PER_PLUGIN = 40
+RESULT_ROLE = QtCore.Qt.ItemDataRole.UserRole
 
 
-class ResultCard(QtWidgets.QFrame):
-    """
-    One search result: title, subtitle and the three actions.
-    """
-    def __init__(self, result, icon, on_action, parent=None):
-        super().__init__(parent)
-        self.setObjectName('library_card')
-        self.result = result
-        layout = QtWidgets.QHBoxLayout(self)
-        layout.setContentsMargins(8, 6, 6, 6)
-        layout.setSpacing(6)
-        if isinstance(icon, QtGui.QIcon):
-            icon_label = QtWidgets.QLabel(self)
-            icon_label.setPixmap(icon.pixmap(18, 18))
-            layout.addWidget(icon_label)
-        texts = QtWidgets.QVBoxLayout()
-        texts.setSpacing(0)
-        title = QtWidgets.QLabel(result.title, self)
-        title.setObjectName('library_card_title')
-        texts.addWidget(title)
-        if result.subtitle:
-            subtitle = QtWidgets.QLabel(result.subtitle, self)
-            subtitle.setObjectName('library_card_subtitle')
-            texts.addWidget(subtitle)
-        for label in (title,) + ((subtitle,) if result.subtitle else ()):
-            label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
-            label.setToolTip(label.text())
-        layout.addLayout(texts, stretch=1)
-        self.action_buttons = []
-        for action, icon_name, tip in (
-                (QuickAction.Preview, 'preview', translate('OpenLP.LibrarySearch', 'Preview')),
-                (QuickAction.Live, 'live', translate('OpenLP.LibrarySearch', 'Go live')),
-                (QuickAction.AddToService, 'add', translate('OpenLP.LibrarySearch', 'Add to service'))):
-            button = QtWidgets.QToolButton(self)
-            button.setObjectName('library_card_' + action)
-            button.setIcon(getattr(UiIcons(), icon_name))
-            button.setToolTip(tip)
-            button.setAutoRaise(True)
-            button.clicked.connect(lambda checked=False, act=action: on_action(act, self.result))
-            layout.addWidget(button)
-            self.action_buttons.append(button)
-        # The actions appear when the pointer is over the card, so that the title has room in a narrow library
-        self._show_actions(False)
-
-    def _show_actions(self, visible):
-        for button in self.action_buttons:
-            button.setVisible(visible)
-
-    def enterEvent(self, event):
-        self._show_actions(True)
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        self._show_actions(False)
-        super().leaveEvent(event)
-
-    def mouseDoubleClickEvent(self, event):
-        # Double click previews, like everywhere else in the library
-        self.findChild(QtWidgets.QToolButton, 'library_card_' + QuickAction.Preview).click()
+def library_text(text):
+    return translate('OpenLP.LibrarySearch', text)
 
 
 class LibrarySearchPanel(QtWidgets.QWidget):
-    """
-    A search box and filter chips for the whole library, with the results as cards.
+    """Search or browse one list, then act on the selected item."""
 
-    :param QtWidgets.QWidget library_view: The per plugin library view, hidden while results are shown
-    """
     def __init__(self, library_view, parent=None):
         super().__init__(parent)
         self.setObjectName('library_search')
         self.library_view = library_view
-        self.current_filter = ALL_FILTER
+        self.plugins = {}
+        self.commands = []
+        self.bible_configuration = None
+        self.books = []
         layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        layout.setSpacing(6)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(8)
+
+        bar = QtWidgets.QHBoxLayout()
+        self.category = QtWidgets.QComboBox(self)
+        self.category.setAccessibleName(library_text('Content type'))
+        bar.addWidget(self.category, 1)
+        self.manage = QtWidgets.QPushButton(library_text('Manage'), self)
+        self.manage.setCheckable(True)
+        self.manage.toggled.connect(self.set_management_visible)
+        bar.addWidget(self.manage)
+        layout.addLayout(bar)
+
         self.search_edit = QtWidgets.QLineEdit(self)
         self.search_edit.setObjectName('library_search_edit')
+        self.search_edit.setAccessibleName(library_text('Search the whole library'))
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.addAction(UiIcons().search, QtWidgets.QLineEdit.ActionPosition.LeadingPosition)
-        self.search_edit.setPlaceholderText(translate('OpenLP.LibrarySearch', 'Search the whole library'))
         layout.addWidget(self.search_edit)
-        self.chips = QtWidgets.QWidget(self)
-        self.chips_layout = FlowLayout(self.chips)
-        layout.addWidget(self.chips)
-        self.chip_group = QtWidgets.QButtonGroup(self)
-        self.chip_group.setExclusive(True)
+
+        self.bible_controls = QtWidgets.QWidget(self)
+        bible_row = QtWidgets.QHBoxLayout(self.bible_controls)
+        bible_row.setContentsMargins(0, 0, 0, 0)
+        self.version = QtWidgets.QComboBox(self.bible_controls)
+        versions_label = QtWidgets.QLabel(library_text('Bible version'), self.bible_controls)
+        versions_label.setBuddy(self.version)
+        bible_row.addWidget(versions_label)
+        bible_row.addWidget(self.version, 1)
+        self.import_bible = QtWidgets.QPushButton(library_text('Import Bible'), self.bible_controls)
+        self.import_bible.clicked.connect(self.import_bible_clicked)
+        bible_row.addWidget(self.import_bible)
+        layout.addWidget(self.bible_controls)
+
         self.results = QtWidgets.QListWidget(self)
         self.results.setObjectName('library_results')
+        self.results.setAccessibleName(library_text('Results'))
         self.results.setVerticalScrollMode(QtWidgets.QAbstractItemView.ScrollMode.ScrollPerPixel)
-        self.results.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
-        self.results.setFocusPolicy(QtCore.Qt.FocusPolicy.NoFocus)
+        self.results.setWordWrap(True)
+        self.results.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.results.currentItemChanged.connect(self.update_selection)
+        self.results.itemActivated.connect(self.activate_item)
+        self.results.itemClicked.connect(self.preview_clicked_result)
+        self.results.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        self.results.customContextMenuRequested.connect(self.open_result_menu)
         layout.addWidget(self.results, stretch=1)
+
         self.status = QtWidgets.QLabel(self)
         self.status.setObjectName('library_results_status')
+        self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.actions = QtWidgets.QWidget(self)
+        actions_layout = QtWidgets.QHBoxLayout(self.actions)
+        actions_layout.setContentsMargins(0, 0, 0, 0)
+        self.add = QtWidgets.QPushButton(library_text('Add to service'), self.actions)
+        self.add.setObjectName('library_add_to_service')
+        self.add.clicked.connect(lambda: self.apply_action(QuickAction.AddToService))
+        actions_layout.addWidget(self.add)
+        self.result_menu = QtWidgets.QMenu(self)
+        self.preview = self.result_menu.addAction(library_text('Preview'))
+        self.preview.triggered.connect(lambda: self.apply_action(QuickAction.Preview))
+        self.live = self.result_menu.addAction(library_text('Go live'))
+        self.live.triggered.connect(lambda: self.apply_action(QuickAction.Live))
+        self.edit = self.result_menu.addAction(library_text('Edit'))
+        self.edit.triggered.connect(self.edit_selected_result)
+        self.more = QtWidgets.QToolButton(self.actions)
+        self.more.setText('…')
+        self.more.setAccessibleName(library_text('More actions'))
+        self.more.setToolTip(library_text('More actions'))
+        self.more.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.more.setMenu(self.result_menu)
+        actions_layout.addWidget(self.more)
+        layout.addWidget(self.actions)
+
         self.timer = QtCore.QTimer(self)
         self.timer.setSingleShot(True)
         self.timer.setInterval(SEARCH_DELAY_MS)
         self.timer.timeout.connect(self.run_search)
-        self.search_edit.textChanged.connect(self.timer.start)
-        self.search_edit.returnPressed.connect(self.run_search)
+        self.search_edit.textChanged.connect(self.schedule_search)
+        self.search_edit.returnPressed.connect(self.enter_search)
         self.search_edit.installEventFilter(self)
-        self._set_results_visible(False)
+        self.category.currentIndexChanged.connect(self.refresh_category)
+        self.version.activated.connect(self.change_version)
+        self.bible_controls.hide()
+        self.library_view.hide()
+        self.update_selection()
 
-    def build_chips(self):
-        """
-        Create the filter chips for the active, searchable plugins.
-        """
-        for button in self.chip_group.buttons():
-            self.chip_group.removeButton(button)
-            button.deleteLater()
-        self._add_chip(ALL_FILTER, translate('OpenLP.LibrarySearch', 'All'))
-        for plugin in self._searchable_plugins():
-            self._add_chip(plugin.name, _plugin_title(plugin))
-        first = self.chip_group.buttons()[0]
-        first.blockSignals(True)
-        first.setChecked(True)
-        first.blockSignals(False)
-        self.current_filter = ALL_FILTER
+    def refresh(self):
+        """Update the categories after plugins have registered their library views."""
+        selected = self.category.currentData()
+        manager = Registry().get('plugin_manager')
+        self.plugins = {}
+        if manager:
+            for name in SEARCH_PLUGINS:
+                plugin = manager.get_plugin_by_name(name)
+                if plugin and plugin.status == PluginStatus.Active and getattr(plugin.media_item, 'has_search', False):
+                    self.plugins[name] = plugin
+        with QtCore.QSignalBlocker(self.category):
+            self.category.clear()
+            self.category.addItem(library_text('All'), None)
+            for name, plugin in self.plugins.items():
+                self.category.addItem(_plugin_title(plugin), name)
+            index = self.category.findData(selected)
+            self.category.setCurrentIndex(max(0, index))
+        self.refresh_category()
 
-    def _add_chip(self, name, text):
-        chip = QtWidgets.QToolButton(self.chips)
-        chip.setObjectName('library_chip')
-        chip.setText(text)
-        chip.setCheckable(True)
-        chip.setProperty('filter', name)
-        chip.toggled.connect(lambda checked, key=name: checked and self.set_filter(key))
-        self.chip_group.addButton(chip)
-        self.chips_layout.addWidget(chip)
+    def refresh_category(self):
+        category = self.category.currentData()
+        self.manage.setEnabled(self.manage.isChecked() or bool(self.library_view.count()))
+        self.bible_controls.setVisible(category == 'bibles' and not self.manage.isChecked())
+        placeholders = {
+            'bibles': library_text('Passage or words, e.g. John 3:16'),
+            'songs': library_text('Song title or a line of lyrics'),
+        }
+        self.search_edit.setPlaceholderText(placeholders.get(category, library_text('Search the whole library')))
+        self.refresh_bibles()
+        if self.manage.isChecked():
+            self.select_management_category()
+        else:
+            self.run_search()
 
-    def _searchable_plugins(self):
-        from openlp.core.lib.plugin import PluginStatus
-        from openlp.core.ui.quicksearch import SEARCH_PLUGINS
-        try:
-            manager = Registry().get('plugin_manager')
-        except KeyError:
-            return []
-        plugins = []
-        for name in SEARCH_PLUGINS:
-            plugin = manager.get_plugin_by_name(name)
-            if plugin and plugin.status == PluginStatus.Active and getattr(plugin.media_item, 'has_search', False):
-                plugins.append(plugin)
-        return plugins
+    def refresh_bibles(self):
+        plugin = self.plugins.get('bibles') if self.category.currentData() == 'bibles' else None
+        if not plugin:
+            self.bible_configuration = None
+            self.books = []
+            return
+        media_item = plugin.media_item
+        option = media_item.search_options('primary bible')[0]
+        actual_bible = media_item.bible.name if media_item.bible else None
+        configuration = (tuple(option['list']), actual_bible)
+        if configuration == self.bible_configuration:
+            return
+        self.bible_configuration = configuration
+        with QtCore.QSignalBlocker(self.version):
+            self.version.clear()
+            self.version.addItems(sorted(option['list'], key=str.casefold))
+            self.version.setCurrentIndex(self.version.findText(actual_bible or ''))
+        self.version.setVisible(bool(option['list']))
+        self.version.setEnabled(bool(option['list']))
+        online = media_item.bible is not None and media_item.bible.is_web_bible is True
+        self.search_edit.setPlaceholderText(library_text('Bible reference, e.g. John 3:16') if online else
+                                            library_text('Passage or words, e.g. John 3:16'))
+        self.import_bible.setVisible(not option['list'])
+        self.books = media_item.library_books()
 
-    def set_filter(self, name):
-        self.current_filter = name
+    def change_version(self, index):
+        self.plugins['bibles'].media_item.set_search_option('primary bible', self.version.itemText(index))
+        self.refresh_bibles()
         self.run_search()
 
-    def _set_results_visible(self, visible):
-        self.results.setVisible(visible)
-        self.status.setVisible(visible)
-        self.chips.setVisible(visible)
-        if self.library_view is not None:
-            self.library_view.setVisible(not visible)
+    def import_bible_clicked(self):
+        self.plugins['bibles'].media_item.on_import_click()
+        self.refresh_bibles()
+        self.run_search()
+
+    def focus_search(self):
+        self.manage.setChecked(False)
+        self.refresh()
+        self.search_edit.setFocus()
+        self.search_edit.selectAll()
+
+    def set_management_visible(self, visible):
+        self.timer.stop()
+        self.manage.setText(library_text('Back to library') if visible else library_text('Manage'))
+        self.search_edit.setVisible(not visible)
+        self.bible_controls.setVisible(not visible and self.category.currentData() == 'bibles')
+        self.results.setVisible(not visible)
+        self.status.setVisible(not visible)
+        self.actions.setVisible(not visible)
+        self.library_view.setVisible(visible)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Preferred,
+                           QtWidgets.QSizePolicy.Policy.Maximum if visible else QtWidgets.QSizePolicy.Policy.Expanding)
+        if visible:
+            self.select_management_category()
+        else:
+            self.refresh()
+
+    def select_management_category(self):
+        plugin = self.plugins.get(self.category.currentData())
+        if plugin:
+            index = self.library_view.indexOf(plugin.media_item)
+            if index != -1:
+                self.library_view.setCurrentIndex(index)
+
+    def schedule_search(self):
+        self.results.clear()
+        self.update_selection()
+        self.status.setText(library_text('Searching…') if self.search_edit.text().strip() else '')
+        self.timer.start()
 
     def run_search(self):
-        """
-        Search the library and show the results as cards.
-        """
         self.timer.stop()
         text = self.search_edit.text().strip()
+        category = self.category.currentData()
         self.results.clear()
-        if len(text) < MIN_SEARCH_LENGTH:
-            self._set_results_visible(False)
+        self.commands = []
+        self.update_selection()
+        if text.startswith('>'):
+            self.show_commands(text[1:].strip())
             return
-        if not self.chip_group.buttons():
-            self.build_chips()
-        self._set_results_visible(True)
-        grouped = search_all(text, max_per_plugin=RESULTS_PER_PLUGIN)
-        count = 0
-        for plugin, results in grouped:
-            if self.current_filter not in (ALL_FILTER, plugin.name):
-                continue
-            if self.current_filter == ALL_FILTER:
-                header = QtWidgets.QListWidgetItem(_plugin_title(plugin))
-                header.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
-                font = header.font()
-                font.setBold(True)
-                header.setFont(font)
-                self.results.addItem(header)
-            for result in results:
-                item = QtWidgets.QListWidgetItem(self.results)
-                card = ResultCard(result, getattr(plugin, 'icon', None), self.on_card_action, self.results)
-                item.setSizeHint(card.sizeHint())
-                self.results.setItemWidget(item, card)
-                count += 1
-        if count:
-            self.status.setText(translate('OpenLP.LibrarySearch', '{count} results · Esc to go back').format(
-                count=count))
+        if category == 'bibles':
+            self.refresh_bibles()
+            if not self.version.count():
+                self.status.setText(library_text('Import a Bible to search its passages.'))
+                return
+            if self.browse_bible(text):
+                self.select_first_result()
+                return
+        if not category and len(text) < MIN_SEARCH_LENGTH:
+            recents = load_recents() if not text else []
+            for result in recents:
+                if result.plugin_name in self.plugins:
+                    self.add_result(result, _plugin_title(self.plugins[result.plugin_name]))
+            if not text and not recents:
+                for name, plugin in self.plugins.items():
+                    item = QtWidgets.QListWidgetItem(_plugin_title(plugin), self.results)
+                    item.setData(RESULT_ROLE, (name,))
+            self.status.setText(library_text('Recent items') if recents else
+                                library_text('Try a song title, a line of lyrics or a Bible reference.'))
         else:
-            self.status.setText(translate('OpenLP.LibrarySearch', 'Nothing found. Bible passages are found by '
-                                                                  'reference, e.g. "John 3:16".'))
+            for plugin, results in search_all(text, max_per_plugin=RESULTS_PER_PLUGIN,
+                                              category=category, library=True):
+                for result in results:
+                    self.add_result(result, _plugin_title(plugin) if category is None else '')
+            if self.results.count():
+                self.status.setText(library_text('Results shown: {count}').format(count=self.results.count()))
+            elif (category == 'bibles' and self.plugins[category].media_item.bible
+                  and self.plugins[category].media_item.bible.is_web_bible is True):
+                self.status.setText(library_text('This online Bible can be searched by reference only.'))
+            else:
+                self.status.setText(library_text('No matches. Try another title, phrase or reference.'))
+        self.select_first_result()
 
-    def on_card_action(self, action, result):
+    def browse_bible(self, text):
+        """Use the result list to choose a book, then a chapter, when no verse range is typed."""
+        query = _normalise(text)
+        books = [book for book in self.books if _normalise(book).startswith(query)]
+        exact = next((book for book in books if _normalise(book) == query), None)
+        if exact:
+            media_item = self.plugins['bibles'].media_item
+            count = media_item.library_chapter_count(exact)
+            for chapter in range(1, count + 1):
+                self.add_bible_location(f'{exact} {chapter}')
+            self.status.setText(library_text('Choose a chapter or type chapter:verse.') if count else
+                                library_text('No chapters available for this book.'))
+            return True
+        if books:
+            for book in books:
+                self.add_bible_location(book)
+            self.status.setText(library_text('Choose a book or type a reference.'))
+        return bool(books)
+
+    def add_bible_location(self, reference):
+        item = QtWidgets.QListWidgetItem(reference, self.results)
+        item.setData(RESULT_ROLE, reference)
+
+    def add_result(self, result, category):
+        details = ' · '.join(part for part in (category, result.subtitle) if part)
+        item = QtWidgets.QListWidgetItem(f'{result.title}\n{details}' if details else result.title, self.results)
+        item.setData(RESULT_ROLE, result)
+        item.setToolTip(item.text())
+
+    def show_commands(self, text):
+        self.commands = search_commands(text, collect_commands(self.window()))
+        for index, (action, location) in enumerate(self.commands):
+            title = action.text().replace('&', '')
+            item = QtWidgets.QListWidgetItem(f'{title}\n{location}' if location else title, self.results)
+            item.setData(RESULT_ROLE, index)
+            if not action.isEnabled():
+                item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEnabled)
+        self.status.setText(library_text('Enter runs the selected command.') if self.commands else
+                            library_text('No matches. Try another title, phrase or reference.'))
+        self.select_first_result()
+
+    def select_first_result(self):
+        for index in range(self.results.count()):
+            item = self.results.item(index)
+            if item.flags() & QtCore.Qt.ItemFlag.ItemIsEnabled:
+                self.results.setCurrentItem(item)
+                return
+
+    def update_selection(self, *_args):
+        current = self.results.currentItem()
+        result = current.data(RESULT_ROLE) if current is not None else None
+        is_location = isinstance(result, (str, tuple))
+        has_result = result is not None and not isinstance(result, (int, str, tuple))
+        for button in (self.preview, self.live):
+            button.setEnabled(has_result)
+        self.add.setEnabled(has_result or is_location)
+        self.edit.setVisible(has_result and result.plugin_name in ('songs', 'custom'))
+        self.actions.setVisible(has_result and not self.manage.isChecked())
+
+    def apply_action(self, action):
+        item = self.results.currentItem()
+        if item is None:
+            return
+        result = item.data(RESULT_ROLE)
+        if isinstance(result, int):
+            return
+        if isinstance(result, (str, tuple)):
+            if action == QuickAction.AddToService:
+                self.activate_item(item)
+            return
         if run_action(action, result):
-            remember_recent(result)
+            if action == QuickAction.Preview:
+                window = Registry().get('main_window')
+                if window and not window.preview_controller.panel.isVisible():
+                    window.set_preview_panel_visibility(True)
+            else:
+                remember_recent(result)
+                if action == QuickAction.Live and (window := Registry().get('main_window')):
+                    window.show_live_workspace()
+            if action == QuickAction.AddToService:
+                self.status.setText(library_text('Added to service: {title}').format(title=result.title))
+        else:
+            self.status.setText(library_text('This item is no longer available.'))
+
+    def preview_clicked_result(self, item):
+        """Clicking content shows its preview without changing the projected screen."""
+        result = item.data(RESULT_ROLE)
+        if isinstance(result, (str, tuple)):
+            self.activate_item(item)
+        elif result is not None and not isinstance(result, int):
+            self.apply_action(QuickAction.Preview)
+
+    def open_result_menu(self, point):
+        item = self.results.itemAt(point)
+        if item is not None:
+            self.results.setCurrentItem(item)
+            if self.more.isVisible():
+                self.result_menu.exec(self.results.viewport().mapToGlobal(point))
+
+    def edit_selected_result(self):
+        item = self.results.currentItem()
+        if item is not None and self.edit.isVisible():
+            result = item.data(RESULT_ROLE)
+            self.plugins[result.plugin_name].media_item.on_remote_edit(result.item_id)
+            self.run_search()
+
+    def activate_item(self, item):
+        result = item.data(RESULT_ROLE)
+        if isinstance(result, int):
+            self.commands[result][0].trigger()
+        elif isinstance(result, str):
+            self.choose_bible_location(result)
+        elif isinstance(result, tuple):
+            self.category.setCurrentIndex(self.category.findData(result[0]))
+            self.search_edit.setFocus()
+        else:
+            self.apply_action(QuickAction.Preview)
+
+    def choose_bible_location(self, reference):
+        self.search_edit.setText(reference)
+        self.search_edit.setFocus()
+        self.run_search()
+
+    def enter_search(self):
+        if self.timer.isActive():
+            self.run_search()
+        if item := self.results.currentItem():
+            self.activate_item(item)
 
     def eventFilter(self, obj, event):
-        """
-        Escape in the search box clears the search. It must not reach the "blank screen" shortcut while there is
-        something to clear.
-        """
-        if obj is self.search_edit and self.search_edit.text():
-            if event.type() == QtCore.QEvent.Type.ShortcutOverride and event.key() == QtCore.Qt.Key.Key_Escape:
+        if obj is self.search_edit and event.type() in (QtCore.QEvent.Type.ShortcutOverride,
+                                                        QtCore.QEvent.Type.KeyPress):
+            key = event.key()
+            if event.type() == QtCore.QEvent.Type.ShortcutOverride and key == QtCore.Qt.Key.Key_Escape:
                 event.accept()
                 return True
-            if event.type() == QtCore.QEvent.Type.KeyPress and event.key() == QtCore.Qt.Key.Key_Escape:
-                self.search_edit.clear()
-                self.run_search()
-                return True
+            if event.type() == QtCore.QEvent.Type.KeyPress:
+                if key == QtCore.Qt.Key.Key_Escape:
+                    self.search_edit.clear()
+                    self.run_search()
+                    return True
+                if key in (QtCore.Qt.Key.Key_Enter, QtCore.Qt.Key.Key_Return):
+                    modifiers = event.modifiers()
+                    if modifiers in (QtCore.Qt.KeyboardModifier.ControlModifier,
+                                     QtCore.Qt.KeyboardModifier.ShiftModifier):
+                        if self.timer.isActive():
+                            self.run_search()
+                        self.apply_action(QuickAction.Live if modifiers == QtCore.Qt.KeyboardModifier.ControlModifier
+                                          else QuickAction.AddToService)
+                        return True
+                if key in (QtCore.Qt.Key.Key_Down, QtCore.Qt.Key.Key_Up):
+                    if self.timer.isActive():
+                        self.run_search()
+                    step = 1 if key == QtCore.Qt.Key.Key_Down else -1
+                    row = self.results.currentRow() + step
+                    while 0 <= row < self.results.count():
+                        if self.results.item(row).flags() & QtCore.Qt.ItemFlag.ItemIsEnabled:
+                            self.results.setCurrentRow(row)
+                            break
+                        row += step
+                    return True
         return super().eventFilter(obj, event)
-
-
-class FlowLayout(QtWidgets.QLayout):
-    """
-    A layout that places widgets in rows, wrapping to the next row when there is no more room (for the chips).
-    """
-    def __init__(self, parent=None, spacing=4):
-        super().__init__(parent)
-        self._items = []
-        self.setSpacing(spacing)
-        self.setContentsMargins(0, 0, 0, 0)
-
-    def addItem(self, item):
-        self._items.append(item)
-
-    def count(self):
-        return len(self._items)
-
-    def itemAt(self, index):
-        return self._items[index] if 0 <= index < len(self._items) else None
-
-    def takeAt(self, index):
-        return self._items.pop(index) if 0 <= index < len(self._items) else None
-
-    def expandingDirections(self):
-        return QtCore.Qt.Orientation(0)
-
-    def hasHeightForWidth(self):
-        return True
-
-    def heightForWidth(self, width):
-        return self._do_layout(QtCore.QRect(0, 0, width, 0), True)
-
-    def setGeometry(self, rect):
-        super().setGeometry(rect)
-        self._do_layout(rect, False)
-
-    def sizeHint(self):
-        return self.minimumSize()
-
-    def minimumSize(self):
-        size = QtCore.QSize()
-        for item in self._items:
-            size = size.expandedTo(item.minimumSize())
-        return size
-
-    def _do_layout(self, rect, test_only):
-        x, y, line_height = rect.x(), rect.y(), 0
-        for item in self._items:
-            hint = item.sizeHint()
-            next_x = x + hint.width() + self.spacing()
-            if next_x - self.spacing() > rect.right() and line_height > 0:
-                x = rect.x()
-                y += line_height + self.spacing()
-                next_x = x + hint.width() + self.spacing()
-                line_height = 0
-            if not test_only:
-                item.setGeometry(QtCore.QRect(QtCore.QPoint(x, y), hint))
-            x = next_x
-            line_height = max(line_height, hint.height())
-        return y + line_height - rect.y()
