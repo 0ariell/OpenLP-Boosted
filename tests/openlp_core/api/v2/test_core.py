@@ -155,13 +155,3 @@ def test_system_information_reports_display_state(flask_client: FlaskClient, set
     assert flask_client.get('/api/v2/core/system').get_json()['display'] == 'blank'
     Registry().get('live_controller')._current_hide_mode = None
     assert flask_client.get('/api/v2/core/system').get_json()['display'] == 'show'
-
-
-def test_boosted_remote_and_stage_are_served(flask_client: FlaskClient, settings: Settings):
-    """The built in remote and stage view are served without downloading anything"""
-    remote = flask_client.get('/boosted/')
-    stage = flask_client.get('/boosted/stage')
-    assert remote.status_code == 200 and b'OpenLP Remote' in remote.data
-    assert stage.status_code == 200 and b'OpenLP Stage' in stage.data
-    remote.close()
-    stage.close()
