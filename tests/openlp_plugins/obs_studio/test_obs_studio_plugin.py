@@ -1,7 +1,9 @@
+# -*- coding: utf-8 -*-
+
 ##########################################################################
 # OpenLP - Open Source Lyrics Projection                                 #
 # ---------------------------------------------------------------------- #
-# Copyright (c) 2025 OpenLP Developers                                   #
+# Copyright (c) 2008 OpenLP Developers                                   #
 # ---------------------------------------------------------------------- #
 # This program is free software: you can redistribute it and/or modify   #
 # it under the terms of the GNU General Public License as published by   #
@@ -20,6 +22,7 @@
 Package to test the openlp.plugins.obs_studio.obs_studio_plugin package.
 """
 from unittest.mock import MagicMock, patch
+
 import pytest
 
 from openlp.core.common.registry import Registry
@@ -32,13 +35,11 @@ from openlp.plugins.obs_studio.obs_studio_plugin import ObsStudioPlugin
 @pytest.fixture
 def plugin(qapp, settings: Settings, state: State, registry: Registry):
     """
-    Fixture to provide a ObsStudioPlugin instance with mocked dependencies
+    Fixture to provide a ObsStudioPlugin instance whose link to OBS is a mock
     """
-    with patch(
-        "openlp.plugins.obs_studio.lib.message_listener.MessageListener.__init__",
-        return_value=None
-    ):
+    with patch('openlp.plugins.obs_studio.obs_studio_plugin.ObsLink') as MockLink:
         plugin_instance = ObsStudioPlugin()
+        plugin_instance.link = MockLink.return_value
     return plugin_instance
 
 
@@ -46,58 +47,36 @@ def test_class_init_defaults(plugin: ObsStudioPlugin):
     """
     Test that the plugin class is instantiated with the correct defaults
     """
-    # GIVEN: A ObsStudioPlugin Class
-    # WHEN:  the class has been through __init__
-    # THEN:
-    # icon is set correctly
     assert plugin.icon == UiIcons().obs_studio, "Init icon set to obs_studio icon"
-    # weight is -2
     assert plugin.weight == -2, "Init weight set to -2"
-    # the obs_studio module is registered active
     assert State().is_module_active('obs_studio') is True, "Init State() is active"
+    assert Registry().get('obs_link') is not None
 
 
-def test_initialise(plugin: ObsStudioPlugin):
-    """
-    Test that the initialise function can be called and it passes a call along
-    to its parent class
-    """
-    # GIVEN: A ObsStudioPlugin Class
-    # WHEN:  initialise has been called on the class
-    with patch('openlp.plugins.obs_studio.obs_studio_plugin.ObsStudioPlugin',
-               create=True):
-        return_value = plugin.initialise()
-    # THEN:
-    # the function returns and does not fail... it doesn't do much at this point, so this
-    # is mainly to improve test coverage
-    assert return_value is None, "Initialise was called on the class and it didn't crash"
+def test_initialise_connects_when_active(plugin: ObsStudioPlugin, settings: Settings):
+    """The connection starts with the saved settings and the saved (or default) rules"""
+    settings.setValue('obs_studio/host', '192.168.1.5')
+    settings.setValue('obs_studio/port', 4456)
+    plugin.is_active = MagicMock(return_value=True)
+
+    plugin.initialise()
+
+    host, port, password, rules = plugin.link.configure.call_args.args
+    assert (host, port, password) == ('192.168.1.5', 4456, '')
+    assert rules and not any(rule.enabled for rule in rules)
+    plugin.link.start.assert_called_once_with()
 
 
-def test_finalise(plugin: ObsStudioPlugin):
-    """
-    Test that the finalise function cleans up after the plugin
-    """
-    # GIVEN: A ObsStudioPlugin Class with a bunch of mocks
-    with patch('openlp.plugins.obs_studio.obs_studio_plugin.ObsStudioPlugin',
-               create=True):
-        plugin.initialise()
-    plugin.message_listener.finalise = MagicMock()
+def test_initialise_does_not_connect_when_inactive(plugin: ObsStudioPlugin):
+    plugin.is_active = MagicMock(return_value=False)
+    plugin.initialise()
+    plugin.link.start.assert_not_called()
 
-    # WHEN: finalise has been called on the class
+
+def test_finalise_closes_the_connection(plugin: ObsStudioPlugin):
     plugin.finalise()
-
-    # THEN: it cleans up after itself
-    plugin.message_listener.finalise.assert_called_once()
+    plugin.link.stop.assert_called_once_with()
 
 
 def test_about(plugin: ObsStudioPlugin):
-    """
-    Test that the finalise function cleans up after the plugin
-    """
-    # GIVEN: A ObsStudioPlugin Class
-    # WHEN: about has been called on the class
-    result = plugin.about()
-
-    # THEN: it returns the correct about text
-    assert result == '<strong>OBS Studio Plugin</strong><br/>The OBS Studio plugin uses websocket \
-messages to control scenes in OBS by using the Advanced Scene Switcher plugin.'
+    assert 'OBS Studio' in plugin.about() and 'rules' in plugin.about()

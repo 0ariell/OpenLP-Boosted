@@ -506,6 +506,8 @@ class Settings(QtCore.QSettings):
         'obs_studio/host': 'localhost',
         'obs_studio/port': 4455,
         'obs_studio/password': '',
+        # The rules (JSON) that say what OBS does when something goes live; empty: the ready-made ones
+        'obs_studio/rules': '',
         'planningcenter/status': PluginStatus.Inactive,
         'planningcenter/application_id': '',
         'planningcenter/secret': '',

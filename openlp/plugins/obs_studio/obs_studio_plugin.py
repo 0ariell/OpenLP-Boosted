@@ -21,14 +21,14 @@ The :mod:`~openlp.plugins.obs_studio.obs_studio_plugin` module contains
 the Plugin class for the OBS Studio plugin.
 """
 import logging
-from typing import Optional, Required
 
 from openlp.core.common.i18n import translate
+from openlp.core.common.registry import Registry
 from openlp.core.lib.plugin import Plugin, StringContent
 from openlp.core.state import State
 from openlp.core.ui.icons import UiIcons
-from openlp.plugins.obs_studio.lib.message_listener import MessageListener
-from openlp.plugins.obs_studio.lib.obs_studio_tab import ObsStudioTab
+from openlp.plugins.obs_studio.lib.link import ObsLink
+from openlp.plugins.obs_studio.lib.obs_studio_tab import ObsStudioTab, load_rules
 
 log = logging.getLogger(__name__)
 
@@ -47,23 +47,22 @@ class ObsStudioPlugin(Plugin):
         self.icon = UiIcons().obs_studio
         self.icon_path = self.icon
         self.weight = -2
-        self.host: Required[str] = None
-        self.port: Required[int] = None
-        self.password: Optional[str] = None
         State().add_service('obs_studio', self.weight, is_plugin=True)
         State().update_pre_conditions('obs_studio', self.check_pre_conditions())
-        self.host = self.settings.value('obs_studio/host')
-        self.port = int(self.settings.value('obs_studio/port'))
-        self.password = self.settings.value('obs_studio/password')
-        self.message_listener = MessageListener(self.host, self.port, self.password)
+        # The connection to OBS and the rules; the settings page talks to it through the Registry
+        self.link = ObsLink()
+        Registry().register('obs_link', self.link)
 
     def initialise(self):
         """
-        Initialise the plugin
+        Initialise the plugin: connect to OBS (and keep the connection) when the plugin is on.
         """
         log.info('OBS Studio Plugin Initialising')
         super().initialise()
-        self.message_listener.is_active = self.is_active()
+        self.link.configure(self.settings.value('obs_studio/host'), int(self.settings.value('obs_studio/port')),
+                            self.settings.value('obs_studio/password'), load_rules(self.settings))
+        if self.is_active():
+            self.link.start()
 
     def set_plugin_text_strings(self):
         """
@@ -102,14 +101,15 @@ class ObsStudioPlugin(Plugin):
         :return: A translatable string with some basic information about the
         OBS Studio plugin
         """
-        return '<strong>OBS Studio Plugin</strong><br/>The OBS Studio plugin uses websocket \
-messages to control scenes in OBS by using the Advanced Scene Switcher plugin.'
+        return translate('ObsStudioPlugin', '<strong>OBS Studio Plugin</strong><br/>Connects OpenLP to OBS Studio '
+                         '(28 or newer, with its WebSocket server on). When something goes live in OpenLP, OBS '
+                         'changes scene, shows the verse or the lyrics big, and goes back after the time you choose, '
+                         'following the rules you set.')
 
     def finalise(self):
         """
         Tidy up on exit.
         """
         log.info('OBS Studio Plugin Finalising')
-        self.message_listener.is_active = self.is_active()
-        self.message_listener.finalise()
+        self.link.stop()
         super().finalise()
