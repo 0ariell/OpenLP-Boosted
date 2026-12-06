@@ -88,6 +88,7 @@ def create_app(server, wsgi_app=None):
                                                'X-Accel-Buffering': 'no', 'Access-Control-Allow-Origin': '*'})
         await response.prepare(request)
         queue = server.hub.add()
+        server.streams.add(asyncio.current_task())
         try:
             while True:
                 try:
@@ -98,6 +99,7 @@ def create_app(server, wsgi_app=None):
         except (ConnectionResetError, asyncio.CancelledError):
             pass
         finally:
+            server.streams.discard(asyncio.current_task())
             server.hub.remove(queue)
         return response
 
@@ -107,6 +109,7 @@ def create_app(server, wsgi_app=None):
         socket = web.WebSocketResponse(heartbeat=20)
         await socket.prepare(request)
         queue = server.hub.add()
+        server.streams.add(asyncio.current_task())
 
         async def send():
             while True:
@@ -116,8 +119,11 @@ def create_app(server, wsgi_app=None):
         try:
             async for _ in socket:
                 pass
+        except asyncio.CancelledError:
+            pass
         finally:
             sender.cancel()
+            server.streams.discard(asyncio.current_task())
             server.hub.remove(queue)
         return socket
 
@@ -162,6 +168,7 @@ class WebServer(QtCore.QObject):
         self._loop = None
         self._stop = None
         self._ready = threading.Event()
+        self.streams = set()  # the event streams and WebSockets that are open (used only in the server's loop)
 
     def start(self, host, port):
         """
@@ -224,9 +231,9 @@ class WebServer(QtCore.QObject):
 
     async def _serve(self):
         self._stop = asyncio.Event()
-        runner = web.AppRunner(create_app(self, self.wsgi_app), access_log=None)
+        runner = web.AppRunner(create_app(self, self.wsgi_app), access_log=None, shutdown_timeout=1)
         await runner.setup()
-        site = web.TCPSite(runner, self.host, self.port, reuse_address=True)
+        site = web.TCPSite(runner, self.host, self.port)
         try:
             await site.start()
         except OSError as error:
@@ -236,6 +243,9 @@ class WebServer(QtCore.QObject):
             return
         self._ready.set()
         await self._stop.wait()
+        # Phones keep their event stream open for ever: end those first, or the shutdown waits for them
+        for task in list(self.streams):
+            task.cancel()
         await runner.cleanup()
 
 

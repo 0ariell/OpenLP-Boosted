@@ -152,6 +152,33 @@ def test_stop_and_start_again(settings, registry):
     web_server.stop()
 
 
+def test_stop_is_quick_while_a_phone_is_listening(settings, registry):
+    import threading
+    import time
+    import urllib.request
+    web_server = WebServer(wsgi_app=legacy_app())
+    port = free_port()
+    assert web_server.start('127.0.0.1', port)
+
+    def listen():
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:{port}/events'.format(port=port), timeout=10) as stream:
+                for _ in stream:
+                    pass
+        except Exception:
+            pass
+    threading.Thread(target=listen, daemon=True).start()
+    time.sleep(0.5)
+    started = time.monotonic()
+    web_server.stop()
+    assert time.monotonic() - started < 2
+    # the old server is really gone: the port can be taken again
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # on Linux this still fails if anyone listens
+        probe.bind(('127.0.0.1', port))
+        probe.listen()
+
+
 def test_explain_bind_error():
     assert 'already in use' in explain_bind_error(OSError(98, 'x'), '0.0.0.0', 4316)
     assert 'above 1024' in explain_bind_error(OSError(13, 'x'), '0.0.0.0', 80)

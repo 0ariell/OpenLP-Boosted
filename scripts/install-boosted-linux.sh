@@ -7,7 +7,8 @@
 #   ./scripts/install-boosted-linux.sh --uninstall  remove it (your songs and settings are kept)
 #
 # Environment variables (mostly for testing): PREFIX = where to install (default ~/.local/share/openlp-boosted),
-# BIN_DIR (default ~/.local/bin), APPS_DIR (default ~/.local/share/applications), PYTHON (default python3).
+# BIN_DIR (default ~/.local/bin), APPS_DIR (default ~/.local/share/applications), PYTHON (default python3),
+# NO_VOICE=1 (do not install voice following), SPEECH_DIR (where the speech model goes).
 set -euo pipefail
 
 source_dir=$(cd "$(dirname "$0")/.." && pwd)
@@ -63,6 +64,58 @@ if "$prefix/venv/bin/python" -m pip install --quiet PyICU >/dev/null 2>&1; then
     echo "Installed PyICU (better sorting of names)."
 else
     echo "Skipped PyICU (it needs: sudo apt install libicu-dev pkg-config python3-dev g++). Not required."
+fi
+
+# Voice following (optional): the offline recognizer and its Spanish model, ~40 MB. Skip with NO_VOICE=1.
+if [[ -z ${NO_VOICE:-} ]]; then
+    if "$prefix/venv/bin/python" -m pip install --quiet vosk >/dev/null 2>&1; then
+        speech_dir=${SPEECH_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openlp/speech}
+        if "$prefix/venv/bin/python" - "$speech_dir" <<'PY'
+import hashlib
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from pathlib import Path
+
+NAME = 'vosk-model-small-es-0.42'
+URL = 'https://alphacephei.com/vosk/models/{name}.zip'.format(name=NAME)
+SHA256 = '09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f'
+folder = Path(sys.argv[1])
+if (folder / NAME / 'am').is_dir():
+    sys.exit(0)
+folder.mkdir(parents=True, exist_ok=True)
+with tempfile.TemporaryDirectory() as temporary:
+    archive = Path(temporary) / 'model.zip'
+    urllib.request.urlretrieve(URL, archive)
+    if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
+        sys.exit('The downloaded speech model is not the expected file.')
+    root = folder.resolve()
+    with zipfile.ZipFile(archive) as bundle:
+        if any(not (root / name).resolve().is_relative_to(root) for name in bundle.namelist()):
+            sys.exit('Unsafe paths in the speech model archive.')
+        bundle.extractall(folder)
+PY
+        then
+            echo "Voice following is ready (Spanish model in $speech_dir)."
+        else
+            echo "Could not download the speech model; voice following will tell you how to add it." >&2
+        fi
+    else
+        echo "Skipped voice following (the vosk package could not be installed)." >&2
+    fi
+fi
+
+# Translations: OpenLP (run from this copy) reads the compiled .qm files next to the .ts ones in resources/i18n
+i18n_dir="$prefix/app/resources/i18n"
+lrelease="$prefix/venv/bin/pyside6-lrelease"
+if [[ -x $lrelease ]]; then
+    for translation in "$source_dir"/resources/i18n/*.ts; do
+        "$lrelease" -silent "$translation" -qm "$i18n_dir/$(basename "${translation%.ts}").qm" || true
+    done
+    echo "Compiled the translations (Spanish included)."
+else
+    echo "Could not compile the translations (pyside6-lrelease missing): OpenLP will be in English." >&2
 fi
 
 cat > "$bin_dir/openlp-boosted" <<LAUNCHER

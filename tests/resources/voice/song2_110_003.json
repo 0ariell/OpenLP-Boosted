@@ -1,0 +1,487 @@
+{
+"note": "Real output of the Vosk small Spanish model (restricted to the song words) for synthetic speech with noise; used to check the lyric tracker. Times in seconds.",
+"song": [
+"Señor mi Dios al contemplar los cielos\nel firmamento y las estrellas mil\nal oír tu voz en los potentes truenos\ny ver brillar al sol en su cenit",
+"Mi corazón entona la canción\ncuán grande es él cuán grande es él\nmi corazón entona la canción\ncuán grande es él cuán grande es él",
+"Al recorrer los montes y los valles\ny ver las bellas flores al pasar\nal escuchar el canto de las aves\ny el murmurar del claro manantial",
+"Mi corazón entona la canción\ncuán grande es él cuán grande es él\nmi corazón entona la canción\ncuán grande es él cuán grande es él"
+],
+"starts": [
+0.0,
+15.4,
+30.2,
+44.6
+],
+"events": [
+[
+0.6,
+"senor",
+false
+],
+[
+1.3,
+"senor dios",
+false
+],
+[
+2.0,
+"senor dios",
+true
+],
+[
+2.5,
+"la",
+false
+],
+[
+2.7,
+"claro",
+false
+],
+[
+3.0,
+"la",
+false
+],
+[
+3.2,
+"la",
+true
+],
+[
+4.7,
+"y",
+false
+],
+[
+4.9,
+"firmamento",
+false
+],
+[
+5.9,
+"firmamento",
+true
+],
+[
+6.8,
+"mi",
+false
+],
+[
+7.1,
+"brillar",
+false
+],
+[
+7.3,
+"mi",
+false
+],
+[
+7.5,
+"mi",
+true
+],
+[
+8.0,
+"oir",
+false
+],
+[
+8.7,
+"oir voz",
+false
+],
+[
+9.0,
+"oir voz en",
+false
+],
+[
+9.5,
+"oir voz en oir",
+false
+],
+[
+9.7,
+"oir voz en",
+false
+],
+[
+9.9,
+"oir tu voz en",
+true
+],
+[
+10.4,
+"truenos",
+false
+],
+[
+11.4,
+"truenos y",
+false
+],
+[
+11.9,
+"truenos y ver",
+false
+],
+[
+12.3,
+"truenos y ver brillar",
+false
+],
+[
+12.6,
+"truenos y ver",
+true
+],
+[
+13.5,
+"su",
+false
+],
+[
+13.8,
+"su cenit",
+false
+],
+[
+14.7,
+"su cenit",
+true
+],
+[
+15.7,
+"dios",
+false
+],
+[
+15.9,
+"oir",
+false
+],
+[
+16.2,
+"mi",
+false
+],
+[
+16.4,
+"mi corazon",
+false
+],
+[
+16.7,
+"mi corazon entona",
+false
+],
+[
+17.6,
+"mi corazon entona cancion",
+false
+],
+[
+18.8,
+"mi corazon entona la cancion",
+true
+],
+[
+19.5,
+"grande",
+false
+],
+[
+20.5,
+"grande",
+true
+],
+[
+21.2,
+"grande",
+false
+],
+[
+22.2,
+"grande",
+true
+],
+[
+22.7,
+"dios",
+false
+],
+[
+22.9,
+"oir",
+false
+],
+[
+23.4,
+"corazon",
+false
+],
+[
+23.6,
+"corazon entona",
+false
+],
+[
+24.3,
+"corazon entona la",
+false
+],
+[
+24.6,
+"corazon entona la cancion",
+false
+],
+[
+25.8,
+"corazon entona la cancion",
+true
+],
+[
+26.5,
+"grande",
+false
+],
+[
+27.5,
+"grande",
+true
+],
+[
+28.2,
+"grande",
+false
+],
+[
+29.1,
+"grande",
+true
+],
+[
+30.6,
+"al",
+false
+],
+[
+31.1,
+"al oir",
+false
+],
+[
+31.3,
+"al recorrer",
+false
+],
+[
+31.8,
+"al recorrer montes",
+false
+],
+[
+32.7,
+"al recorrer montes y voz",
+false
+],
+[
+33.2,
+"al recorrer montes y voz",
+true
+],
+[
+33.9,
+"y",
+false
+],
+[
+34.7,
+"y las",
+false
+],
+[
+34.9,
+"y la",
+true
+],
+[
+35.6,
+"los",
+false
+],
+[
+35.9,
+"flores",
+false
+],
+[
+36.3,
+"flores al",
+false
+],
+[
+36.8,
+"flores al",
+true
+],
+[
+37.5,
+"aves",
+false
+],
+[
+37.8,
+"aves tu",
+false
+],
+[
+38.0,
+"al escuchar",
+false
+],
+[
+38.7,
+"al escuchar",
+true
+],
+[
+40.7,
+"y",
+false
+],
+[
+41.1,
+"y",
+true
+],
+[
+42.3,
+"claro",
+false
+],
+[
+42.8,
+"claro manantial",
+false
+],
+[
+44.3,
+"claro manantial",
+true
+],
+[
+45.0,
+"mi",
+false
+],
+[
+45.7,
+"mi corazon",
+false
+],
+[
+45.9,
+"mi corazon entona",
+false
+],
+[
+46.7,
+"mi corazon entona la",
+false
+],
+[
+46.9,
+"mi corazon entona la cancion",
+false
+],
+[
+48.1,
+"mi corazon entona la cancion",
+true
+],
+[
+48.8,
+"grande",
+false
+],
+[
+49.5,
+"grande",
+true
+],
+[
+50.0,
+"cuan",
+false
+],
+[
+50.5,
+"cuan grande",
+false
+],
+[
+51.5,
+"cuan grande",
+true
+],
+[
+51.9,
+"mi",
+false
+],
+[
+52.7,
+"mi corazon",
+false
+],
+[
+52.9,
+"mi corazon entona",
+false
+],
+[
+53.6,
+"mi corazon entona la",
+false
+],
+[
+53.9,
+"mi corazon entona la cancion",
+false
+],
+[
+55.1,
+"mi corazon entona la cancion",
+true
+],
+[
+55.5,
+"las",
+false
+],
+[
+55.8,
+"grande",
+false
+],
+[
+56.7,
+"grande",
+true
+],
+[
+57.5,
+"grande",
+false
+],
+[
+58.4,
+"grande",
+true
+]
+]
+}

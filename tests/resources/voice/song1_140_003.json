@@ -1,0 +1,352 @@
+{
+"note": "Real output of the Vosk small Spanish model (restricted to the song words) for synthetic speech with noise; used to check the lyric tracker. Times in seconds.",
+"song": [
+"Sublime gracia del Señor\nque a un infeliz salvó\nfui ciego mas hoy veo yo\nperdido y él me halló",
+"Su gracia me enseñó a temer\nmis dudas ahuyentó\noh cuán precioso fue a mi ser\ncuando él me transformó",
+"En los peligros o aflicción\nque yo he tenido aquí\nsu gracia siempre me libró\ny me guiará feliz",
+"Sublime gracia del Señor\nque a un infeliz salvó\nfui ciego mas hoy veo yo\nperdido y él me halló"
+],
+"starts": [
+0.0,
+9.1,
+18.3,
+26.8
+],
+"events": [
+[
+0.3,
+"su",
+false
+],
+[
+0.6,
+"sublime",
+false
+],
+[
+1.3,
+"sublime",
+true
+],
+[
+1.8,
+"senor",
+false
+],
+[
+2.7,
+"senor",
+true
+],
+[
+3.2,
+"el",
+false
+],
+[
+3.5,
+"feliz",
+false
+],
+[
+3.9,
+"feliz salvo",
+false
+],
+[
+4.7,
+"feliz salvo fui",
+false
+],
+[
+4.9,
+"feliz salvo fui ciego",
+false
+],
+[
+5.4,
+"feliz salvo fui ciego mas",
+false
+],
+[
+5.6,
+"feliz salvo fui ciego mas hoy",
+false
+],
+[
+5.9,
+"feliz salvo fui ciego mas hoy veo",
+false
+],
+[
+6.3,
+"feliz salvo fui ciego mas hoy veo yo",
+false
+],
+[
+7.1,
+"feliz salvo fui ciego mas hoy veo yo",
+true
+],
+[
+8.0,
+"hallo",
+false
+],
+[
+8.3,
+"yo",
+false
+],
+[
+8.7,
+"yo",
+true
+],
+[
+9.5,
+"su",
+false
+],
+[
+10.2,
+"su",
+true
+],
+[
+10.7,
+"senor",
+false
+],
+[
+11.4,
+"temer",
+false
+],
+[
+11.9,
+"temer mis",
+false
+],
+[
+12.6,
+"temer mis",
+true
+],
+[
+13.1,
+"oh",
+false
+],
+[
+13.5,
+"oh oh",
+false
+],
+[
+13.8,
+"oh oh cuan",
+false
+],
+[
+14.0,
+"oh oh cuan precioso",
+false
+],
+[
+15.2,
+"oh oh cuan precioso",
+true
+],
+[
+16.2,
+"cuando",
+false
+],
+[
+16.7,
+"cuando",
+true
+],
+[
+17.1,
+"oh",
+false
+],
+[
+17.6,
+"transformo",
+false
+],
+[
+18.1,
+"transformo",
+true
+],
+[
+18.6,
+"en",
+false
+],
+[
+19.1,
+"en feliz",
+false
+],
+[
+19.3,
+"en peligros",
+false
+],
+[
+19.5,
+"en feliz",
+false
+],
+[
+19.8,
+"en feliz afliccion",
+false
+],
+[
+21.2,
+"en feliz afliccion",
+true
+],
+[
+21.7,
+"peligros",
+false
+],
+[
+22.2,
+"aqui",
+false
+],
+[
+22.7,
+"aqui su",
+false
+],
+[
+23.4,
+"aqui su gracia",
+true
+],
+[
+23.9,
+"temer",
+false
+],
+[
+24.1,
+"libro",
+false
+],
+[
+25.1,
+"libro",
+true
+],
+[
+25.5,
+"el",
+false
+],
+[
+25.8,
+"el y",
+false
+],
+[
+26.3,
+"el y",
+true
+],
+[
+27.2,
+"sublime",
+false
+],
+[
+28.2,
+"sublime",
+true
+],
+[
+28.7,
+"senor",
+false
+],
+[
+29.6,
+"senor",
+true
+],
+[
+30.3,
+"feliz",
+false
+],
+[
+30.8,
+"feliz salvo",
+false
+],
+[
+31.3,
+"feliz salvo fui",
+false
+],
+[
+31.8,
+"feliz salvo fui ciego",
+false
+],
+[
+32.0,
+"feliz salvo fui ciego mas",
+false
+],
+[
+32.3,
+"feliz salvo fui ciego mas hoy",
+false
+],
+[
+32.7,
+"feliz salvo fui ciego mas hoy veo",
+false
+],
+[
+33.2,
+"feliz salvo fui ciego mas hoy veo yo",
+false
+],
+[
+33.7,
+"feliz salvo fui ciego mas hoy veo yo perdido",
+false
+],
+[
+34.4,
+"feliz salvo fui ciego mas hoy veo yo perdido",
+true
+],
+[
+34.7,
+"hallo",
+false
+],
+[
+35.1,
+"yo",
+false
+],
+[
+35.6,
+"yo",
+true
+]
+]
+}

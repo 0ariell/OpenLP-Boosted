@@ -3445,6 +3445,46 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
         <source>First service guide</source>
         <translation>Guía del primer servicio</translation>
     </message>
+    <message>
+        <source>Voice following needs the &quot;vosk&quot; package: pip install vosk</source>
+        <translation>El seguimiento por voz necesita el paquete &quot;vosk&quot;: pip install vosk</translation>
+    </message>
+    <message>
+        <source>Voice following needs a speech model. Unpack the Spanish Vosk model into: {path}</source>
+        <translation>El seguimiento por voz necesita un modelo de voz. Descomprime el modelo Vosk en español en: {path}</translation>
+    </message>
+    <message>
+        <source>Voice: off</source>
+        <translation>Voz: apagada</translation>
+    </message>
+    <message>
+        <source>Voice: assisted</source>
+        <translation>Voz: asistida</translation>
+    </message>
+    <message>
+        <source>Voice: automatic</source>
+        <translation>Voz: automática</translation>
+    </message>
+    <message>
+        <source>Follow the song by listening to the singers. Click to change the mode.</source>
+        <translation>Sigue la canción escuchando a quienes cantan. Haz clic para cambiar el modo.</translation>
+    </message>
+    <message>
+        <source>Voice: next slide is {number}</source>
+        <translation>Voz: la siguiente diapositiva es la {number}</translation>
+    </message>
+    <message>
+        <source>OBS: {scene}</source>
+        <translation>OBS: {scene}</translation>
+    </message>
+    <message>
+        <source>OBS: not connected</source>
+        <translation>OBS: sin conexión</translation>
+    </message>
+    <message>
+        <source>The connection to OBS was lost. OpenLP keeps trying; the slides are not affected.</source>
+        <translation>Se perdió la conexión con OBS. OpenLP sigue intentando; las diapositivas no se ven afectadas.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.ServiceTab</name>
@@ -10369,6 +10409,10 @@ aparentemente contiene archivos de datos de OpenLP.  Desea reemplazar estos arch
         <source>This change will only take effect once OpenLP has been restarted.</source>
         <translation>Este cambio tendrá efecto al reiniciar OpenLP.</translation>
     </message>
+    <message>
+        <source>The old WebSocket port will only change once OpenLP has been restarted.</source>
+        <translation>El puerto WebSocket antiguo cambiará recién cuando se reinicie OpenLP.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.ServiceTab</name>
@@ -10522,6 +10566,26 @@ aparentemente contiene archivos de datos de OpenLP.  Desea reemplazar estos arch
         <source>Disabled</source>
         <comment>Server is disabled</comment>
         <translation>Deshabilitado</translation>
+    </message>
+    <message>
+        <source>Web server:</source>
+        <translation>Servidor web:</translation>
+    </message>
+    <message>
+        <source>Old WebSocket port:</source>
+        <translation>Puerto WebSocket antiguo:</translation>
+    </message>
+    <message>
+        <source>Also open the old WebSocket port ({port}), for the classic remote and other old apps (needs restart)</source>
+        <translation>Abrir también el puerto WebSocket antiguo ({port}), para el control remoto clásico y otras apps antiguas (requiere reiniciar)</translation>
+    </message>
+    <message>
+        <source>Test the server</source>
+        <translation>Probar el servidor</translation>
+    </message>
+    <message>
+        <source>Check why a phone cannot open the remote: server, address, network, firewall.</source>
+        <translation>Revisa por qué un celular no puede abrir el control remoto: servidor, dirección, red, firewall.</translation>
     </message>
 </context>
 <context>
@@ -12863,6 +12927,134 @@ creado satisfactoriamente.</translation>
         <source>Message was not sent successfully: {exception}</source>
         <translation>No se pudo enviar el mensaje: {exception}</translation>
     </message>
+    <message>
+        <source>Connected to OBS {version}</source>
+        <translation>Conectado a OBS {version}</translation>
+    </message>
+    <message>
+        <source> · scene: {scene}</source>
+        <translation> · escena: {scene}</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Sin conexión</translation>
+    </message>
+    <message>
+        <source>OBS Studio</source>
+        <translation>OBS Studio</translation>
+    </message>
+    <message>
+        <source>Connection to OBS</source>
+        <translation>Conexión con OBS</translation>
+    </message>
+    <message>
+        <source>Address:</source>
+        <translation>Dirección:</translation>
+    </message>
+    <message>
+        <source>Connect and test</source>
+        <translation>Conectar y probar</translation>
+    </message>
+    <message>
+        <source>Big verse and lyrics in OBS</source>
+        <translation>Versículo y letra en grande en OBS</translation>
+    </message>
+    <message>
+        <source>Copy the overlay address</source>
+        <translation>Copiar la dirección del overlay</translation>
+    </message>
+    <message>
+        <source>What happened</source>
+        <translation>Qué pasó</translation>
+    </message>
+    <message>
+        <source>When something goes live…</source>
+        <translation>Cuando algo pasa a en vivo…</translation>
+    </message>
+    <message>
+        <source>When</source>
+        <translation>Cuándo</translation>
+    </message>
+    <message>
+        <source>OBS does</source>
+        <translation>OBS hace</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Agregar</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>Editar…</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplicar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Try it</source>
+        <translation>Probarla</translation>
+    </message>
+    <message>
+        <source>Move up (rules are checked in order)</source>
+        <translation>Subir (las reglas se revisan en orden)</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Bajar</translation>
+    </message>
+    <message>
+        <source>Run the selected rule now with a sample verse, to see what OBS does.</source>
+        <translation>Ejecuta ahora la regla seleccionada con un versículo de ejemplo, para ver qué hace OBS.</translation>
+    </message>
+    <message>
+        <source>The first rule that applies wins. The ready-made rules are switched off: tick them once the scenes and sources exist in OBS (see &quot;Connect and test&quot; to list them).</source>
+        <translation>Gana la primera regla que se aplica. Las reglas listas vienen desactivadas: márcalas cuando las escenas y fuentes existan en OBS (usa &quot;Conectar y probar&quot; para listarlas).</translation>
+    </message>
+    <message>
+        <source>Bible verse big</source>
+        <translation>Versículo en grande</translation>
+    </message>
+    <message>
+        <source>Song lyrics</source>
+        <translation>Letra de canciones</translation>
+    </message>
+    <message>
+        <source>Full screen item</source>
+        <translation>Elemento a pantalla completa</translation>
+    </message>
+    <message>
+        <source>Screen black → waiting scene</source>
+        <translation>Pantalla en negro → escena de espera</translation>
+    </message>
+    <message>
+        <source>Screen shown again → back</source>
+        <translation>Pantalla visible otra vez → volver</translation>
+    </message>
+    <message>
+        <source>New empty rule…</source>
+        <translation>Regla vacía nueva…</translation>
+    </message>
+    <message>
+        <source>Connecting…</source>
+        <translation>Conectando…</translation>
+    </message>
+    <message>
+        <source>{name} (copy)</source>
+        <translation>{name} (copia)</translation>
+    </message>
+    <message>
+        <source>Tried &quot;{name}&quot; with a sample verse</source>
+        <translation>Se probó &quot;{name}&quot; con un versículo de ejemplo</translation>
+    </message>
+    <message>
+        <source>Add a Browser Source in OBS with this address (width 1920, height 1080) to get the verse or the lyrics with animation and a transparent background:&lt;br/&gt;&lt;b&gt;{url}&lt;/b&gt;&lt;br/&gt;Options: ?mode=lower (lower third), ?mode=full, ?size=6, ?color=ffffff, ?hide_after=10</source>
+        <translation>Agrega en OBS una fuente de Navegador con esta dirección (ancho 1920, alto 1080) para ver el versículo o la letra con animación y fondo transparente:&lt;br/&gt;&lt;b&gt;{url}&lt;/b&gt;&lt;br/&gt;Opciones: ?mode=lower (tercio inferior), ?mode=full, ?size=6, ?color=ffffff, ?hide_after=10</translation>
+    </message>
 </context>
 <context>
     <name>ObsStudioPlugin</name>
@@ -12883,6 +13075,10 @@ creado satisfactoriamente.</translation>
         <source>OBS Studio</source>
         <comment>container title</comment>
         <translation>OBS Studio</translation>
+    </message>
+    <message>
+        <source>&lt;strong&gt;OBS Studio Plugin&lt;/strong&gt;&lt;br/&gt;Connects OpenLP to OBS Studio (28 or newer, with its WebSocket server on). When something goes live in OpenLP, OBS changes scene, shows the verse or the lyrics big, and goes back after the time you choose, following the rules you set.</source>
+        <translation>&lt;strong&gt;Plugin OBS Studio&lt;/strong&gt;&lt;br/&gt;Conecta OpenLP con OBS Studio (28 o más nuevo, con su servidor WebSocket activado). Cuando algo pasa a en vivo en OpenLP, OBS cambia de escena, muestra el versículo o la letra en grande y vuelve después del tiempo que elijas, según las reglas que configures.</translation>
     </message>
 </context>
 <context>
@@ -13460,6 +13656,402 @@ creado satisfactoriamente.</translation>
     <message>
         <source>Repeat</source>
         <translation>Repetir</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.WebDiagnostics</name>
+    <message>
+        <source>Windows may ask to allow OpenLP on private networks: answer Allow. Or add an inbound rule for TCP port {port} in Windows Defender Firewall.</source>
+        <translation>Windows puede preguntar si permite OpenLP en redes privadas: responde Permitir. O agrega una regla de entrada para el puerto TCP {port} en el Firewall de Windows Defender.</translation>
+    </message>
+    <message>
+        <source>macOS may ask to allow incoming connections for OpenLP: answer Allow.</source>
+        <translation>macOS puede preguntar si permite conexiones entrantes para OpenLP: responde Permitir.</translation>
+    </message>
+    <message>
+        <source>If the phone cannot connect, open the port: sudo ufw allow {port}/tcp (or the same in firewalld).</source>
+        <translation>Si el celular no se conecta, abre el puerto: sudo ufw allow {port}/tcp (o lo mismo en firewalld).</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Servidor</translation>
+    </message>
+    <message>
+        <source>Running on port {port}</source>
+        <translation>Funcionando en el puerto {port}</translation>
+    </message>
+    <message>
+        <source>Not running</source>
+        <translation>No está funcionando</translation>
+    </message>
+    <message>
+        <source>Restart OpenLP. If it says the port is in use, close the other program that uses it.</source>
+        <translation>Reinicia OpenLP. Si dice que el puerto está en uso, cierra el otro programa que lo usa.</translation>
+    </message>
+    <message>
+        <source>Answers requests</source>
+        <translation>Responde a los pedidos</translation>
+    </message>
+    <message>
+        <source>This computer can open its own remote</source>
+        <translation>Esta computadora puede abrir su propio control remoto</translation>
+    </message>
+    <message>
+        <source>The server did not answer</source>
+        <translation>El servidor no respondió</translation>
+    </message>
+    <message>
+        <source>Restart OpenLP.</source>
+        <translation>Reinicia OpenLP.</translation>
+    </message>
+    <message>
+        <source>Reachable from other devices</source>
+        <translation>Accesible desde otros dispositivos</translation>
+    </message>
+    <message>
+        <source>The address is {host}: only this computer can connect</source>
+        <translation>La dirección es {host}: solo esta computadora puede conectarse</translation>
+    </message>
+    <message>
+        <source>Set the address to 0.0.0.0 in Settings &gt; Remote Interface.</source>
+        <translation>Pon la dirección 0.0.0.0 en Ajustes &gt; Interfaz remota.</translation>
+    </message>
+    <message>
+        <source>Listening on {host}</source>
+        <translation>Escuchando en {host}</translation>
+    </message>
+    <message>
+        <source>Addresses to try on the phone</source>
+        <translation>Direcciones para probar en el celular</translation>
+    </message>
+    <message>
+        <source>The phone must be on the same Wi-Fi as this computer. If there are several addresses, use the one of the Wi-Fi/Ethernet network (not VPN or Docker).</source>
+        <translation>El celular tiene que estar en el mismo Wi-Fi que esta computadora. Si hay varias direcciones, usa la de la red Wi-Fi/Ethernet (no la de VPN o Docker).</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>No network address found</source>
+        <translation>No se encontró ninguna dirección de red</translation>
+    </message>
+    <message>
+        <source>Connect this computer to the network.</source>
+        <translation>Conecta esta computadora a la red.</translation>
+    </message>
+    <message>
+        <source>Firewall</source>
+        <translation>Firewall</translation>
+    </message>
+    <message>
+        <source>OpenLP cannot see the firewall from the inside</source>
+        <translation>OpenLP no puede ver el firewall desde adentro</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.WebServer</name>
+    <message>
+        <source>The remote control is not available. {reason}</source>
+        <translation>El control remoto no está disponible. {reason}</translation>
+    </message>
+    <message>
+        <source>Port {port} is already in use by another program (or another OpenLP). Close it, or choose another port in Settings &gt; Remote Interface.</source>
+        <translation>El puerto {port} ya lo está usando otro programa (u otro OpenLP). Ciérralo o elige otro puerto en Ajustes &gt; Interfaz remota.</translation>
+    </message>
+    <message>
+        <source>The system does not allow OpenLP to use port {port}. Choose a port above 1024 in Settings &gt; Remote Interface.</source>
+        <translation>El sistema no permite que OpenLP use el puerto {port}. Elige un puerto mayor que 1024 en Ajustes &gt; Interfaz remota.</translation>
+    </message>
+    <message>
+        <source>The address {host} does not belong to this computer. Use 0.0.0.0 (all addresses) in Settings &gt; Remote Interface.</source>
+        <translation>La dirección {host} no pertenece a esta computadora. Usa 0.0.0.0 (todas las direcciones) en Ajustes &gt; Interfaz remota.</translation>
+    </message>
+    <message>
+        <source>The web server could not start: {error}</source>
+        <translation>El servidor web no pudo arrancar: {error}</translation>
+    </message>
+</context>
+<context>
+    <name>OpenLP.Voice</name>
+    <message>
+        <source>No microphone found.</source>
+        <translation>No se encontró ningún micrófono.</translation>
+    </message>
+    <message>
+        <source>The microphone &quot;{name}&quot; does not offer 16-bit mono audio.</source>
+        <translation>El micrófono &quot;{name}&quot; no ofrece audio mono de 16 bits.</translation>
+    </message>
+    <message>
+        <source>The speech model is not installed.</source>
+        <translation>El modelo de voz no está instalado.</translation>
+    </message>
+</context>
+<context>
+    <name>ObsStudioPlugin.Rules</name>
+    <message>
+        <source>An item goes live</source>
+        <translation>Un elemento pasa a en vivo</translation>
+    </message>
+    <message>
+        <source>The slide changes</source>
+        <translation>Cambia la diapositiva</translation>
+    </message>
+    <message>
+        <source>The screen is hidden</source>
+        <translation>Se oculta la pantalla</translation>
+    </message>
+    <message>
+        <source>The screen is shown again</source>
+        <translation>Se vuelve a mostrar la pantalla</translation>
+    </message>
+    <message>
+        <source>What was live is cleared</source>
+        <translation>Se quita lo que estaba en vivo</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Canción</translation>
+    </message>
+    <message>
+        <source>Bible verse</source>
+        <translation>Versículo bíblico</translation>
+    </message>
+    <message>
+        <source>Custom slide</source>
+        <translation>Diapositiva personalizada</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>Imagen</translation>
+    </message>
+    <message>
+        <source>Video or audio</source>
+        <translation>Video o audio</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Presentación</translation>
+    </message>
+    <message>
+        <source>Anything full screen (image, video, presentation)</source>
+        <translation>Cualquier cosa a pantalla completa (imagen, video, presentación)</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation>Negro</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Desktop</source>
+        <translation>Escritorio</translation>
+    </message>
+    <message>
+        <source>Change scene</source>
+        <translation>Cambiar de escena</translation>
+    </message>
+    <message>
+        <source>Write text in a text source</source>
+        <translation>Escribir texto en una fuente de texto</translation>
+    </message>
+    <message>
+        <source>Reload a browser source</source>
+        <translation>Recargar una fuente de navegador</translation>
+    </message>
+    <message>
+        <source>Show or hide a source in a scene</source>
+        <translation>Mostrar u ocultar una fuente en una escena</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Grabación</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>Transmisión</translation>
+    </message>
+    <message>
+        <source>(previous scene)</source>
+        <translation>(escena anterior)</translation>
+    </message>
+    <message>
+        <source>Scene &quot;{scene}&quot;</source>
+        <translation>Escena &quot;{scene}&quot;</translation>
+    </message>
+    <message>
+        <source> (preview only)</source>
+        <translation> (solo vista previa)</translation>
+    </message>
+    <message>
+        <source>Text in &quot;{source}&quot;: {template}</source>
+        <translation>Texto en &quot;{source}&quot;: {template}</translation>
+    </message>
+    <message>
+        <source>Reload &quot;{source}&quot;</source>
+        <translation>Recargar &quot;{source}&quot;</translation>
+    </message>
+    <message>
+        <source>{verb} &quot;{source}&quot; in &quot;{scene}&quot;</source>
+        <translation>{verb} &quot;{source}&quot; en &quot;{scene}&quot;</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ocultar</translation>
+    </message>
+    <message>
+        <source>title has &quot;{text}&quot;</source>
+        <translation>el título contiene &quot;{text}&quot;</translation>
+    </message>
+    <message>
+        <source>(nothing)</source>
+        <translation>(nada)</translation>
+    </message>
+    <message>
+        <source> — back after {seconds} s</source>
+        <translation> — vuelve a los {seconds} s</translation>
+    </message>
+    <message>
+        <source>OBS action</source>
+        <translation>Acción de OBS</translation>
+    </message>
+    <message>
+        <source>Do:</source>
+        <translation>Hacer:</translation>
+    </message>
+    <message>
+        <source>Scene:</source>
+        <translation>Escena:</translation>
+    </message>
+    <message>
+        <source>Source:</source>
+        <translation>Fuente:</translation>
+    </message>
+    <message>
+        <source>You can use {text}, {text_oneline}, {reference}, {title}, {version}, {notes}, {row} and {count}.</source>
+        <translation>Puedes usar {text}, {text_oneline}, {reference}, {title}, {version}, {notes}, {row} y {count}.</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation>Texto:</translation>
+    </message>
+    <message>
+        <source>Fields: {text}  {text_oneline}  {reference}  {title}  {version}  {notes}</source>
+        <translation>Campos: {text}  {text_oneline}  {reference}  {title}  {version}  {notes}</translation>
+    </message>
+    <message>
+        <source>Transition (empty: the current):</source>
+        <translation>Transición (vacío: la actual):</translation>
+    </message>
+    <message>
+        <source>as OBS has it</source>
+        <translation>como la tenga OBS</translation>
+    </message>
+    <message>
+        <source>Duration:</source>
+        <translation>Duración:</translation>
+    </message>
+    <message>
+        <source>Only put it in the preview (studio mode)</source>
+        <translation>Solo ponerla en la vista previa (modo estudio)</translation>
+    </message>
+    <message>
+        <source>Show the source (off: hide it)</source>
+        <translation>Mostrar la fuente (desmarcado: ocultarla)</translation>
+    </message>
+    <message>
+        <source>What:</source>
+        <translation>Qué:</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Start or stop</source>
+        <translation>Iniciar o detener</translation>
+    </message>
+    <message>
+        <source>Add a chapter marker</source>
+        <translation>Agregar un marcador de capítulo</translation>
+    </message>
+    <message>
+        <source>OBS rule</source>
+        <translation>Regla de OBS</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nombre:</translation>
+    </message>
+    <message>
+        <source>When</source>
+        <translation>Cuándo</translation>
+    </message>
+    <message>
+        <source>Only for (none ticked: for everything)</source>
+        <translation>Solo para (sin marcar: para todo)</translation>
+    </message>
+    <message>
+        <source>The title contains… (optional)</source>
+        <translation>El título contiene… (opcional)</translation>
+    </message>
+    <message>
+        <source>Then, in OBS</source>
+        <translation>Entonces, en OBS</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Agregar…</translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation>Editar…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>Wait before doing it:</source>
+        <translation>Esperar antes de hacerlo:</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>nunca</translation>
+    </message>
+    <message>
+        <source>Go back after:</source>
+        <translation>Volver después de:</translation>
+    </message>
+    <message>
+        <source>Empty: the scene OBS had before. If you change the scene in OBS by hand, OpenLP does not go back.</source>
+        <translation>Vacío: la escena que tenía OBS antes. Si cambias la escena en OBS a mano, OpenLP no vuelve.</translation>
+    </message>
+    <message>
+        <source>Go back to scene:</source>
+        <translation>Volver a la escena:</translation>
+    </message>
+    <message>
+        <source>If this rule applies, do not look at the rules below</source>
+        <translation>Si esta regla se aplica, no mirar las reglas de abajo</translation>
+    </message>
+    <message>
+        <source>Tick when the rule should fire.</source>
+        <translation>Marca cuándo debe activarse la regla.</translation>
+    </message>
+    <message>
+        <source>New rule</source>
+        <translation>Regla nueva</translation>
     </message>
 </context>
 </TS>

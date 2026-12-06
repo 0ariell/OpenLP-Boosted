@@ -29,13 +29,16 @@ import logging
 import queue
 import threading
 from array import array
+from collections import deque
+from dataclasses import replace
 from typing import Callable, List, Optional
 
 from PySide6 import QtCore
 
+from openlp.core.common.i18n import translate
 from openlp.core.common.registry import Registry
-from openlp.core.voice.engine import VoskEngine, find_model, vocabulary_for
-from openlp.core.voice.tracker import LyricTracker
+from openlp.core.voice.engine import SAMPLE_RATE, VoskEngine, find_model, vocabulary_for
+from openlp.core.voice.tracker import LyricTracker, Transcript
 
 log = logging.getLogger(__name__)
 
@@ -63,6 +66,7 @@ class VoiceFollower(QtCore.QObject):
         self.mode = 'off'
         self.engine_factory = engine_factory or self._default_engine
         self.switch_at = 'start'
+        self.sample_rate = SAMPLE_RATE
         self._queue = queue.Queue(maxsize=200)
         self._lock = threading.Lock()
         self._slides: List[str] = []
@@ -83,7 +87,8 @@ class VoiceFollower(QtCore.QObject):
             self._shutdown()
         else:
             self._startup()
-        self.mode_changed.emit(mode)
+        if self.mode == mode:  # starting can fail (no microphone) and switch it off again
+            self.mode_changed.emit(mode)
 
     def cycle_mode(self):
         self.set_mode(MODES[(MODES.index(self.mode) + 1) % len(MODES)])
@@ -92,15 +97,19 @@ class VoiceFollower(QtCore.QObject):
         if self._thread is not None:
             return
         self._stop.clear()
+        while not self._queue.empty():  # no stale audio from the last time
+            self._queue.get_nowait()
         self._thread = threading.Thread(target=self._work, name='openlp-voice', daemon=True)
         self._thread.start()
         self._open_microphone()
+        if self.mode == 'off':  # the microphone could not be opened (and it was all switched off again)
+            return
         bus = Registry().get('live_event_bus')
         if bus is not None:
             bus.subscribe(self.on_live_event)
             event = bus.snapshot()
-            if event is not None:
-                self.on_live_event(event)
+            if event is not None:  # a song may already be live: start from the slide that is showing
+                self.on_live_event(replace(event, kind='item'))
 
     def _shutdown(self):
         bus = Registry().get('live_event_bus')
@@ -121,11 +130,18 @@ class VoiceFollower(QtCore.QObject):
             from PySide6 import QtMultimedia
             device = QtMultimedia.QMediaDevices.defaultAudioInput()
             if device.isNull():
-                raise RuntimeError('No microphone found.')
+                raise RuntimeError(translate('OpenLP.Voice', 'No microphone found.'))
             audio_format = QtMultimedia.QAudioFormat()
-            audio_format.setSampleRate(16000)
+            audio_format.setSampleRate(SAMPLE_RATE)
             audio_format.setChannelCount(1)
             audio_format.setSampleFormat(QtMultimedia.QAudioFormat.SampleFormat.Int16)
+            if not device.isFormatSupported(audio_format):
+                # Some sound cards only work at their own rate (44.1 or 48 kHz): the recognizer can take that too
+                audio_format.setSampleRate(device.preferredFormat().sampleRate())
+                if not device.isFormatSupported(audio_format):
+                    message = translate('OpenLP.Voice', 'The microphone "{name}" does not offer 16-bit mono audio.')
+                    raise RuntimeError(message.format(name=device.description()))
+            self.sample_rate = audio_format.sampleRate()
             self._source = QtMultimedia.QAudioSource(device, audio_format, self)
             self._device = self._source.start()
             self._device.readyRead.connect(self._read_microphone)
@@ -168,16 +184,18 @@ class VoiceFollower(QtCore.QObject):
             controller.on_slide_selected_index([index])
 
     # --- worker thread -------------------------------------------------------------------------------------------
-    @staticmethod
-    def _default_engine(slides):
+    def _default_engine(self, slides):
         model = find_model()
         if model is None:
-            raise RuntimeError('The speech model is not installed.')
-        return VoskEngine(model, vocabulary_for(slides))
+            raise RuntimeError(translate('OpenLP.Voice', 'The speech model is not installed.'))
+        return VoskEngine(model, vocabulary_for(slides), sample_rate=self.sample_rate)
 
     def _work(self):
         generation = -1
         engine = tracker = None
+        last_words = None
+        transcript = Transcript()
+        requested = deque(maxlen=4)  # slides we asked for; their late "slide changed" events are not manual moves
         while not self._stop.is_set():
             try:
                 data = self._queue.get(timeout=0.2)
@@ -189,6 +207,9 @@ class VoiceFollower(QtCore.QObject):
             if current_generation != generation:
                 generation = current_generation
                 engine = tracker = None
+                last_words = None
+                transcript.clear()
+                requested.clear()
                 if slides:
                     try:
                         engine = self.engine_factory(slides)
@@ -203,15 +224,18 @@ class VoiceFollower(QtCore.QObject):
                     self.status.emit('no-song')
             if engine is None or tracker is None:
                 continue
-            if manual is not None and manual != tracker.current:
+            if manual is not None and manual != tracker.current and manual not in requested:
                 tracker.sync(manual)
-            words, final = engine.accept(data)
-            if not words:
+            phrase, final = engine.accept(data)
+            words = transcript.update(phrase, final)
+            if not phrase or words == last_words:  # the same partial result again is not new evidence
                 continue
+            last_words = words
             self.transcript.emit(' '.join(words))
             decision = tracker.feed(words)
             if decision.slide is not None:
                 if self.mode == 'auto':
+                    requested.append(decision.slide)
                     self.slide_requested.emit(decision.slide)
                 else:
                     self.suggestion.emit(decision.slide)

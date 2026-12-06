@@ -79,3 +79,50 @@ def test_off_mode_stops_the_thread(qapp, registry):
     follower.set_mode('off')
     assert follower._thread is None
     assert follower.mode == 'off'
+
+
+def test_a_song_already_live_is_picked_up_when_switching_on(qapp, registry):
+    controller = MagicMock()
+    controller.service_item = SimpleNamespace(display_slides=[{'text': text} for text in SLIDES])
+    Registry().register('live_controller', controller)
+    bus = MagicMock()
+    bus.snapshot.return_value = LiveEvent(kind='slide', item_type='song', row=0, count=2)
+    Registry().register('live_event_bus', bus)
+    follower = VoiceFollower(engine_factory=lambda slides: ScriptedEngine(['fui ciego mas hoy veo',
+                                                                           'fui ciego mas hoy veo yo']))
+    follower._open_microphone = lambda: None
+    follower.set_mode('auto')
+    try:
+        assert follower._slides == SLIDES
+        follower.feed_audio(b'\x01\x00' * 100)
+        follower.feed_audio(b'\x01\x00' * 100)
+        wait_until(lambda: controller.on_slide_selected_index.called)
+    finally:
+        follower.set_mode('off')
+
+
+def test_a_failing_microphone_leaves_the_mode_off(qapp, registry):
+    modes = []
+    follower = VoiceFollower(engine_factory=lambda slides: ScriptedEngine([]))
+    follower.mode_changed.connect(modes.append)
+    follower._open_microphone = lambda: follower.set_mode('off')
+    follower.set_mode('auto')
+    assert follower.mode == 'off'
+    assert modes == ['off']
+
+
+def test_repeated_partial_results_are_not_counted_twice(qapp, registry):
+    phrases = ['fui ciego mas hoy veo yo'] * 5
+    follower, controller = make_follower(registry, phrases, 'auto')
+    follower.switch_at = 'start'
+    try:
+        follower.feed_audio(b'\x01\x00' * 100)
+        follower.feed_audio(b'\x01\x00' * 100)
+        wait_until(lambda: follower._queue.empty())
+        QtCore.QCoreApplication.processEvents()
+        time.sleep(0.2)
+        QtCore.QCoreApplication.processEvents()
+        # a strong match (score >= 0.9) needs one vote, so this still moves once, and only once
+        assert controller.on_slide_selected_index.call_count <= 1
+    finally:
+        follower.set_mode('off')

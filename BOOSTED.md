@@ -73,12 +73,14 @@ descargó, `/` redirige a la web incluida (antes daba 404). Los errores de puert
 
 **Seguimiento por voz** (sin nube ni IA generativa): reconocedor offline Vosk limitado a las palabras de la canción en
 vivo y un seguidor de letra que alinea lo escuchado con las estrofas. Botón **Voz** en la barra de estado: apagado,
-asistido (avisa la próxima diapositiva) o automático. Requisitos: `pip install vosk` (extra `speech`) y descomprimir el
-modelo español `vosk-model-small-es-0.42` en la carpeta de datos `speech` de OpenLP (la ruta aparece en el aviso).
-Cantar es más difícil de reconocer que hablar: conviene un micrófono cerca o una línea de la mesa de sonido.
+asistido (avisa la próxima diapositiva) o automático. El instalador de Linux deja todo listo (Vosk y el modelo español
+`vosk-model-small-es-0.42`, ~40 MB, en `~/.local/share/openlp/speech`); con `NO_VOICE=1` se omite.
+Probado con el reconocedor real sobre voz sintética: cambia de estrofa entre 0,5 y 2 s después de que empieza, también
+con ruido moderado, y no mueve nada mientras alguien habla (oración o prédica). Con ruido muy fuerte llega tarde o no
+cambia: conviene un micrófono cerca o una línea de la mesa de sonido, y empezar en modo asistido.
 
-Pendiente: probar con OBS real y con grabaciones reales, descarga automática del modelo, panel de depuración de voz,
-PWA y paneles de OBS/voz en la web remota.
+Pendiente: probar con OBS real y con grabaciones reales de canto, panel de depuración de voz, PWA y paneles de OBS/voz
+en la web remota.
 
 ### Cambios para la primera publicación
 

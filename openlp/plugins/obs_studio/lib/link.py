@@ -64,12 +64,19 @@ class Executor(object):
         self._item_ids = {}
         self._last_text = {}
 
-    def submit(self, plan):
+    def submit(self, plans):
         """
-        Run a plan. A newer plan replaces one that is still waiting (its delay or its return to the old scene).
+        Run one plan, or the plans of several matching rules in order. Newer plans replace any that are still waiting
+        (their delay or their return to the old scene).
         """
+        if not isinstance(plans, (list, tuple)):
+            plans = [plans]
         self.cancel()
-        self._task = asyncio.ensure_future(self._run(plan))
+        self._task = asyncio.ensure_future(self._run_all(list(plans)))
+
+    async def _run_all(self, plans):
+        for plan in plans:
+            await self._run(plan)
 
     def cancel(self):
         if self._task is not None and not self._task.done():
@@ -88,14 +95,22 @@ class Executor(object):
             requests = await self.build_requests(plan)
             if not requests:
                 return
-            results = await self.client.batch(requests)
+            try:
+                results = await self.client.batch(requests)
+            except ObsError:
+                self._last_text.clear()  # nothing is known to have arrived: send the texts again next time
+                raise
             failed = [result for result in results if not result.get('requestStatus', {}).get('result', True)]
+            if any(result.get('requestType') == 'SetInputSettings' for result in failed):
+                self._last_text.clear()
             for result in failed:
                 self.on_log('OBS said no to {type}: {comment}'.format(
                     type=result.get('requestType'), comment=result.get('requestStatus', {}).get('comment', '')))
             if not failed:
                 self.on_log('"{rule}": {count} command(s) sent'.format(rule=plan.rule, count=len(requests)))
             if plan.revert_after_s:
+                if self._revert is not None:
+                    self._revert.cancel()
                 self._revert = asyncio.get_running_loop().call_later(
                     plan.revert_after_s, lambda: asyncio.ensure_future(self.go_back(plan.revert_scene)))
         except asyncio.CancelledError:
@@ -299,8 +314,9 @@ class ObsLink(QtCore.QObject):
         loop, executor = self._loop, self._executor
         if loop is None or executor is None or not loop.is_running():
             return
-        for plan in self.engine.plan(event):
-            loop.call_soon_threadsafe(executor.submit, plan)
+        plans = self.engine.plan(event)
+        if plans:
+            loop.call_soon_threadsafe(executor.submit, plans)
 
     def run_plan(self, plan):
         """

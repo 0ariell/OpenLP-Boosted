@@ -213,3 +213,30 @@ def test_commands_are_skipped_while_obs_is_not_connected():
         assert await wait_until(lambda: logs)
         assert 'not connected' in logs[0]
     run(go())
+
+
+def test_several_matching_rules_all_run():
+    async def go():
+        async with FakeObs() as obs:
+            client, executor, task, logs = await connected(obs)
+            lower = verse_rule(name='lower', stop=False, actions=[Action('text', source='Lower', template='{title}')])
+            executor.submit([build_plan(lower, verse_event()), build_plan(verse_rule(), verse_event())])
+            assert await wait_until(lambda: obs.scene == 'Verse')
+            sources = [data['inputName'] for name, data in obs.requests if name == 'SetInputSettings']
+            assert sources == ['Lower', 'Verse text']
+            await finish(client, task)
+    run(go())
+
+
+def test_a_refused_text_is_sent_again_next_time():
+    async def go():
+        async with FakeObs() as obs:
+            obs.failures['SetInputSettings'] = (600, 'No source was found by the name of Verse text.')
+            client, executor, task, logs = await connected(obs)
+            executor.submit(build_plan(verse_rule(), verse_event()))
+            assert await wait_until(lambda: any('No source' in line for line in logs))
+            del obs.failures['SetInputSettings']
+            executor.submit(build_plan(verse_rule(), verse_event()))
+            assert await wait_until(lambda: obs.names().count('SetInputSettings') == 2)
+            await finish(client, task)
+    run(go())
