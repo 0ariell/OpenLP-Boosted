@@ -200,3 +200,14 @@ def test_diagnostics_not_running_and_loopback_only():
 def test_format_report():
     text = format_report([Check('Server', True, 'Running'), Check('Firewall', False, 'blocked', 'open the port')])
     assert '✓ Server: Running' in text and '✗ Firewall: blocked' in text and '→ open the port' in text
+
+
+def test_obs_overlay_page_is_served(server):
+    async def go():
+        async with ClientSession() as session:
+            base = 'http://127.0.0.1:{port}'.format(port=server.test_port)
+            async with session.get(base + '/obs/overlay?mode=lower') as response:
+                body = await response.text()
+                assert response.status == 200 and response.content_type == 'text/html'
+                assert 'EventSource' in body and 'background: transparent' in body
+    run(go())

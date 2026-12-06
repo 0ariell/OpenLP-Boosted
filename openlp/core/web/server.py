@@ -26,6 +26,7 @@ import asyncio
 import hmac
 import logging
 import threading
+from pathlib import Path
 
 from aiohttp import web
 from PySide6 import QtCore
@@ -38,6 +39,7 @@ from openlp.core.web.state import StateStore
 log = logging.getLogger(__name__)
 
 START_TIMEOUT = 5
+STATIC_PATH = Path(__file__).parent / 'static'
 KEEPALIVE_SECONDS = 15
 
 
@@ -119,8 +121,13 @@ def create_app(server, wsgi_app=None):
             server.hub.remove(queue)
         return socket
 
+    async def overlay(request):
+        # The page for the Browser Source of OBS: the verse or the lyrics, big and on a transparent background
+        return web.FileResponse(STATIC_PATH / 'overlay.html', headers={'Cache-Control': 'no-cache'})
+
     app = web.Application()
     app.router.add_get('/health', health)
+    app.router.add_get('/obs/overlay', overlay)
     app.router.add_get('/events', events)
     app.router.add_get('/ws', websocket)
     # The same answers as the existing API gives for the three things every remote asks for all the time, but without

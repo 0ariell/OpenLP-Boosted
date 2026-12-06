@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenLP overlay for OBS</title>
+<style>
+/* Everything is transparent: OBS puts the page over the video. The options come from the address:
+   ?mode=verse|lower|full  ?size=5 (vw)  ?color=ffffff  ?bg=000000aa  ?font=Georgia  ?align=center|left
+   ?shadow=0  ?reference=0  ?uppercase=1  ?fade=350 (ms)  ?hide_after=10 (s)  ?types=bible,song  ?token=... */
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body { display: flex; font-family: var(--font, system-ui, "Segoe UI", Roboto, sans-serif); color: var(--color, #fff); }
+#stage { box-sizing: border-box; width: 100%; padding: 4vw; display: flex; flex-direction: column;
+         justify-content: center; align-items: var(--align-items, center); text-align: var(--align, center); gap: 1.2vw;
+         opacity: 0; transform: translateY(1.2vh); transition: opacity var(--fade, 350ms) ease, transform var(--fade, 350ms) ease; }
+#stage.visible { opacity: 1; transform: none; }
+body.lower #stage { justify-content: flex-end; padding: 0 5vw 4vh; }
+body.lower #box { background: var(--bg, rgba(0, 0, 0, .66)); border-left: .5vw solid var(--accent, #4c8dff);
+                  padding: 1.6vw 2.4vw; border-radius: .6vw; max-width: 80vw; }
+body.full #box { max-width: 88vw; }
+#text { font-size: var(--size, 5vw); line-height: 1.22; font-weight: 700; white-space: pre-line; margin: 0;
+        text-shadow: var(--shadow, 0 .15vw .5vw rgba(0, 0, 0, .85)); overflow-wrap: anywhere; }
+body.lower #text { font-size: calc(var(--size, 5vw) * .62); }
+#reference { font-size: calc(var(--size, 5vw) * .5); font-weight: 600; opacity: .88; margin: 0;
+             text-shadow: var(--shadow, 0 .15vw .5vw rgba(0, 0, 0, .85)); }
+body.noreference #reference { display: none; }
+@media (prefers-reduced-motion: reduce) { #stage { transition: opacity .01s; transform: none; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="box"><p id="text"></p><p id="reference"></p></div></div>
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const option = (name, fallback) => params.has(name) ? params.get(name) : fallback;
+const hex = value => /^[0-9a-f]{3,8}$/i.test(value) ? '#' + value : value;
+const mode = ['verse', 'lower', 'full'].includes(option('mode', 'verse')) ? option('mode', 'verse') : 'verse';
+document.body.classList.add(mode);
+if (option('reference', '1') === '0') document.body.classList.add('noreference');
+const root = document.documentElement.style;
+if (params.has('size')) root.setProperty('--size', parseFloat(option('size', 5)) + 'vw');
+if (params.has('color')) root.setProperty('--color', hex(option('color', 'ffffff')));
+if (params.has('bg')) root.setProperty('--bg', hex(option('bg', '000000aa')));
+if (params.has('accent')) root.setProperty('--accent', hex(option('accent', '4c8dff')));
+if (params.has('font')) root.setProperty('--font', option('font', ''));
+if (option('align', 'center') === 'left') { root.setProperty('--align', 'left'); root.setProperty('--align-items', 'flex-start'); }
+if (option('shadow', '1') === '0') root.setProperty('--shadow', 'none');
+const fade = Math.max(0, parseInt(option('fade', '350'), 10) || 0);
+root.setProperty('--fade', fade + 'ms');
+const hideAfter = Math.max(0, parseFloat(option('hide_after', '0')) || 0) * 1000;
+const uppercase = option('uppercase', '0') === '1';
+const plugins = {songs: 'song', bibles: 'bible', custom: 'custom', images: 'image', media: 'media', presentations: 'presentation'};
+const types = option('types', '').split(',').map(item => item.trim()).filter(Boolean);
+const stage = document.getElementById('stage');
+const textEl = document.getElementById('text');
+const referenceEl = document.getElementById('reference');
+let shownKey = null, hideTimer = null, swapTimer = null;
+
+function wanted(live) {
+    if (!live || !live.slides) return null;
+    const slide = live.slides.find(entry => entry.selected);
+    const text = slide && (slide.text || '').trim();
+    if (!text) return null;
+    const kind = plugins[live.name] || live.name;
+    if (types.length && !types.includes(kind)) return null;
+    const footer = Array.isArray(live.footer) ? live.footer : [];
+    return {text: uppercase ? text.toUpperCase() : text, reference: kind === 'bible' ? (footer[0] || live.title || '') : '',
+            key: live.id + '|' + text};
+}
+
+function hide() { stage.classList.remove('visible'); shownKey = null; }
+
+function show(content) {
+    if (content.key === shownKey) return;
+    clearTimeout(swapTimer); clearTimeout(hideTimer);
+    const apply = () => {
+        textEl.textContent = content.text; referenceEl.textContent = content.reference;
+        stage.classList.add('visible'); shownKey = content.key;
+        if (hideAfter) hideTimer = setTimeout(hide, hideAfter);
+    };
+    if (stage.classList.contains('visible') && fade) {
+        // Fade the old text out, then the new one in
+        stage.classList.remove('visible');
+        swapTimer = setTimeout(apply, fade);
+    } else {
+        apply();
+    }
+}
+
+function update(state) {
+    const content = state.display === 'show' ? wanted(state.live) : null;
+    if (content) show(content); else { clearTimeout(hideTimer); clearTimeout(swapTimer); hide(); }
+}
+
+function connect() {
+    const url = new URL('/events', location.origin);
+    if (params.has('token')) url.searchParams.set('token', params.get('token'));
+    const source = new EventSource(url);
+    source.onmessage = event => { try { update(JSON.parse(event.data)); } catch (error) { console.error(error); } };
+    // EventSource reconnects by itself; this only clears a page that has lost OpenLP for good
+    source.onerror = () => { if (source.readyState === EventSource.CLOSED) setTimeout(connect, 2000); };
+}
+connect();
+</script>
+</body>
+</html>
