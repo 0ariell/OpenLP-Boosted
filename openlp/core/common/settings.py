@@ -379,6 +379,8 @@ class Settings(QtCore.QSettings):
         'advanced/prefer windowed screen capture': False,
         'advanced/search as type': True,
         'advanced/ui_theme_name': UiThemes.BoostedAutomatic,
+        # Set once settings that came from a plain OpenLP have been moved to the Boosted interface
+        'boosted/interface adopted': False,
         'advanced/autosave interval': 2,
         'advanced/large controls': False,
         'advanced/ui font scale': 100,
@@ -917,6 +919,21 @@ class Settings(QtCore.QSettings):
         :rtype: bool
         """
         return __version__ < self.value('settings/version')
+
+    def adopt_boosted_interface(self):
+        """
+        Settings that come from a plain OpenLP keep its old look and its window layout. Move them, once, to the Boosted
+        interface and its layout; after that the operator's own choice is respected.
+        """
+        if self.value('boosted/interface adopted'):
+            return
+        boosted = (UiThemes.BoostedAutomatic, UiThemes.BoostedDark, UiThemes.BoostedLight, UiThemes.BoostedHighContrast)
+        if self.contains('advanced/ui_theme_name') and self.value('advanced/ui_theme_name') not in boosted:
+            self.setValue('advanced/ui_theme_name', UiThemes.BoostedAutomatic)
+            # The old layout was made for the old look: start from the Boosted one
+            self.remove('user interface/main window state')
+            self.remove('user interface/is preset layout')
+        self.setValue('boosted/interface adopted', True)
 
     def version_mismatched(self):
         """

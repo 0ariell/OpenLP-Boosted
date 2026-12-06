@@ -319,6 +319,48 @@ def test_load_settings_position_valid(main_window, settings):
     assert main_window.pos().x() == 10
 
 
+def _fake_screen(width, height):
+    screen = MagicMock()
+    screen.availableGeometry.return_value = QtCore.QRect(0, 0, width, height)
+    return screen
+
+
+@patch('openlp.core.ui.mainwindow.QtGui.QGuiApplication.screenAt')
+def test_fit_to_screen_shrinks_a_window_saved_on_a_bigger_monitor(mocked_screen_at, main_window):
+    """
+    A size saved on a bigger monitor would put the live controls off a small screen: the window is maximized
+    """
+    # GIVEN a 1366x768 screen and a window of 1900x1040
+    mocked_screen_at.return_value = _fake_screen(1366, 768)
+    main_window.setWindowState(QtCore.Qt.WindowState.WindowNoState)
+    main_window.setGeometry(200, 50, 1900, 1040)
+
+    # WHEN it is fitted to the screen
+    main_window._fit_to_screen()
+
+    # THEN it fits and is maximized
+    assert main_window.width() <= 1366 and main_window.height() <= 768
+    assert main_window.windowState() & QtCore.Qt.WindowState.WindowMaximized
+
+
+@patch('openlp.core.ui.mainwindow.QtGui.QGuiApplication.screenAt')
+def test_fit_to_screen_keeps_a_window_that_fits(mocked_screen_at, main_window):
+    """
+    A window that already fits is left where the operator put it
+    """
+    # GIVEN a big screen and a window inside it
+    mocked_screen_at.return_value = _fake_screen(1920, 1080)
+    main_window.setWindowState(QtCore.Qt.WindowState.WindowNoState)
+    main_window.setGeometry(100, 100, 1200, 700)
+
+    # WHEN it is fitted to the screen
+    main_window._fit_to_screen()
+
+    # THEN nothing changes
+    assert main_window.geometry() == QtCore.QRect(100, 100, 1200, 700)
+    assert not main_window.windowState() & QtCore.Qt.WindowState.WindowMaximized
+
+
 @pytest.mark.skipif(QT_QPA_PLATFORM == 'offscreen', reason='This test does not work with the offscreen backend')
 def test_load_settings_position_invalid(main_window, settings):
     """

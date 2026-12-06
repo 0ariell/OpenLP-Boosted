@@ -804,6 +804,9 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         Show the main form, as well as the display form
         """
         QtWidgets.QWidget.show(self)
+        # Without a saved size Qt makes the window as big as all the panels ask for, which can be wider than the screen
+        # (once the window system has placed it, so the real size is known)
+        QtCore.QTimer.singleShot(0, self._fit_to_screen)
         self.activateWindow()
         # We have -disable-web-security added by our code.
         # If a file is passed in we will have that as well so count of 2
@@ -1607,6 +1610,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.restoreState(self.settings.value('user interface/main window state'))
         if not self._window_position_is_valid(self.pos(), self.geometry()):
             self.move(0, 0)
+        self._fit_to_screen()
         self.live_controller.splitter.restoreState(self.settings.value('user interface/live splitter geometry'))
         self.preview_controller.splitter.restoreState(self.settings.value('user interface/preview splitter geometry'))
         self.control_splitter.restoreState(self.settings.value('user interface/main window splitter geometry'))
@@ -1627,6 +1631,30 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.set_view_mode(True, True, True, True, True, False, 'default')
         self.mode_default_item.setChecked(True)
         self.settings.setValue('user interface/is preset layout', True)
+
+    def _fit_to_screen(self):
+        """
+        Make sure the whole window fits on its screen. The saved size can come from a bigger monitor (or from an older
+        OpenLP on another computer): then the right side, with the live controls, would be off the screen. A window
+        that does not fit is maximized, which keeps it inside the screen whatever the window manager does.
+        """
+        screen = QtGui.QGuiApplication.screenAt(self.geometry().center()) or QtGui.QGuiApplication.primaryScreen()
+        if screen is None:
+            return
+        area = screen.availableGeometry()
+        geometry = self.geometry()
+        if geometry.width() <= area.width() and geometry.height() <= area.height() and area.contains(geometry):
+            return
+        # The frame (title bar and borders) has to fit too
+        extra_width = max(0, self.frameGeometry().width() - geometry.width())
+        extra_height = max(0, self.frameGeometry().height() - geometry.height())
+        width = min(geometry.width(), area.width() - extra_width)
+        height = min(geometry.height(), area.height() - extra_height)
+        left = min(max(geometry.x(), area.x()), area.x() + area.width() - width - extra_width)
+        top = min(max(geometry.y(), area.y()), area.y() + area.height() - height - extra_height)
+        self.setGeometry(left, top, width, height)
+        if geometry.width() > area.width() or geometry.height() > area.height():
+            self.setWindowState(self.windowState() | QtCore.Qt.WindowState.WindowMaximized)
 
     def _window_position_is_valid(self, position: QtCore.QPoint, geometry: QtCore.QRect):
         """

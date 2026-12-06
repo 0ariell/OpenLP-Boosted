@@ -633,6 +633,9 @@ def main():
         # Backup failed, stop before we damage data.
         server.close_server()
         sys.exit()
+    # Settings that come from a plain OpenLP move to the Boosted look (once)
+    if settings.value('core/has run wizard'):
+        settings.adopt_boosted_interface()
     # First time checks in settings
     if not settings.value('core/has run wizard'):
         if not FirstTimeLanguageForm().exec():

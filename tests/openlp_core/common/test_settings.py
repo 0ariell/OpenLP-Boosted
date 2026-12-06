@@ -513,3 +513,38 @@ def test_every_shortcut_action_has_a_default(settings):
                 if 'shortcuts/' + name not in settings.__default_settings__:
                     missing.append('{path}: {name}'.format(path=path.name, name=name))
     assert not missing, missing
+
+
+def test_adopt_boosted_interface_moves_old_settings_once(settings):
+    """
+    Settings from a plain OpenLP get the Boosted look and layout once; a later choice of the operator is kept
+    """
+    # GIVEN the look and the window layout of a plain OpenLP
+    settings.setValue('advanced/ui_theme_name', UiThemes.DefaultDark)
+    settings.setValue('user interface/main window state', QtCore.QByteArray(b'old'))
+    settings.remove('boosted/interface adopted')
+
+    # WHEN the settings are adopted
+    settings.adopt_boosted_interface()
+
+    # THEN the Boosted look is used and the old layout is forgotten
+    assert settings.value('advanced/ui_theme_name') == UiThemes.BoostedAutomatic
+    assert not settings.contains('user interface/main window state')
+    # AND when the operator goes back to the old look, it is not changed again
+    settings.setValue('advanced/ui_theme_name', UiThemes.DefaultLight)
+    settings.adopt_boosted_interface()
+    assert settings.value('advanced/ui_theme_name') == UiThemes.DefaultLight
+
+
+def test_adopt_boosted_interface_keeps_a_boosted_choice(settings):
+    """
+    A Boosted variant already chosen (e.g. light) is not replaced
+    """
+    settings.setValue('advanced/ui_theme_name', UiThemes.BoostedLight)
+    settings.setValue('user interface/main window state', QtCore.QByteArray(b'mine'))
+    settings.remove('boosted/interface adopted')
+
+    settings.adopt_boosted_interface()
+
+    assert settings.value('advanced/ui_theme_name') == UiThemes.BoostedLight
+    assert settings.contains('user interface/main window state')
