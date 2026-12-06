@@ -700,10 +700,12 @@ QToolBar#command_bar QToolButton#screen_button[mode="desktop"]:checked {{
     border-color: {t.warning};
     color: #111317;
 }}
-QLabel#screen_status_label[state="warning"], QLabel#save_status_label[state="unsaved"] {{
+QLabel#screen_status_label[state="warning"], QLabel#save_status_label[state="unsaved"],
+QLabel#obs_status_label[state="down"] {{
     color: {t.warning};
 }}
-QLabel#screen_status_label[state="ok"], QLabel#save_status_label[state="saved"] {{
+QLabel#screen_status_label[state="ok"], QLabel#save_status_label[state="saved"],
+QLabel#obs_status_label[state="ok"] {{
     color: {t.text_muted};
 }}
 

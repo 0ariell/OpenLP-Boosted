@@ -152,6 +152,11 @@ class Ui_MainWindow(object):
         self.screen_status_label = QtWidgets.QLabel(self.status_bar)
         self.screen_status_label.setObjectName('screen_status_label')
         self.status_bar.addPermanentWidget(self.screen_status_label)
+        # OBS: only shown when the OBS plugin is on
+        self.obs_status_label = QtWidgets.QLabel(self.status_bar)
+        self.obs_status_label.setObjectName('obs_status_label')
+        self.obs_status_label.setVisible(False)
+        self.status_bar.addPermanentWidget(self.obs_status_label)
         self.save_status_label = QtWidgets.QLabel(self.status_bar)
         self.save_status_label.setObjectName('save_status_label')
         self.status_bar.addPermanentWidget(self.save_status_label)
@@ -655,6 +660,10 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             if isinstance(self.live_controller, SlideController):
                 self.live_controller.use_command_bar_projection()
         self.update_screen_status()
+        link = Registry().get('obs_link')
+        if link is not None:
+            link.state_changed.connect(self.on_obs_state_changed)
+            self.on_obs_state_changed(link.state)
         # Escape in a text field (e.g. a library search box) must not black out the screen
         install_escape_guard(self)
         self.load_settings()
@@ -1334,6 +1343,28 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             title = '{title} - {name}'.format(title=UiStrings().OpenLP, name=file_name)
         self.setWindowTitle(title)
         self.update_save_status(modified)
+
+    def on_obs_state_changed(self, state):
+        """
+        Show whether OpenLP is connected to OBS, and warn (without blocking) when the connection is lost.
+        """
+        label = getattr(self, 'obs_status_label', None)
+        link = Registry().get('obs_link')
+        if not isinstance(label, QtWidgets.QLabel) or link is None:
+            return
+        was_connected = getattr(self, '_obs_was_connected', False)
+        self._obs_was_connected = state.connected
+        label.setVisible(link.running)
+        if state.connected:
+            label.setText(translate('OpenLP.MainWindow', 'OBS: {scene}').format(scene=state.scene or '✓'))
+        else:
+            label.setText(translate('OpenLP.MainWindow', 'OBS: not connected'))
+            if was_connected and link.running:
+                self.notify(translate('OpenLP.MainWindow', 'The connection to OBS was lost. OpenLP keeps trying; '
+                                                           'the slides are not affected.'))
+        label.setToolTip(state.error or '')
+        label.setProperty('state', 'ok' if state.connected else 'down')
+        repolish(label)
 
     def update_save_status(self, modified):
         """
