@@ -250,7 +250,8 @@ class WebSocketServer(RegistryBase, RegistryProperties, QtCore.QObject, LogMixin
         """
         Starts the WebSockets server
         """
-        if self.worker is None and not Registry().get_flag('no_web_server'):
+        if self.worker is None and not Registry().get_flag('no_web_server') and \
+                Registry().get('settings').value('api/legacy websocket'):
             self.worker = WebSocketWorker()
             run_thread(self.worker, 'websocket_server')
             poller.poller_changed.connect(self.handle_poller_signal)

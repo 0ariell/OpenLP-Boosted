@@ -32,8 +32,8 @@ from threading import Lock
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from openlp.core.api.http.server import HttpServer
 from openlp.core.api.websockets import WebSocketServer
+from openlp.core.web.service import WebService
 from openlp.core.common import add_actions
 from openlp.core.common.actions import ActionList, CategoryOrder
 from openlp.core.common.applocation import AppLocation
@@ -588,7 +588,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         # Reset the cursor
         self.application.set_normal_cursor()
         # Starting up web services
-        self.http_server = HttpServer(self)
+        self.web_service = WebService(self)
+        # The old WebSocket port (4317) is only for the classic remote and other old clients
         self.ws_server = WebSocketServer()
         self.screen_updating_lock = Lock()
 
@@ -1309,7 +1310,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         # Check if we need to change the data directory
         if self.new_data_path:
             self.change_data_directory()
-        # Close down WebSocketServer
+        # Close down the web servers
+        self.web_service.stop()
         self.ws_server.close()
         # Close down the display
         self.live_controller.close_displays()

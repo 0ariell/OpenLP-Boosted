@@ -83,7 +83,7 @@ dependencies = [
     "QtAwesome",
     "requests",
     "SQLAlchemy >= 1.4",
-    "waitress",
+    "aiohttp",
     "websocket-client",
     "websockets",
 ]

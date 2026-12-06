@@ -404,6 +404,8 @@ class Settings(QtCore.QSettings):
         'api/twelve hour': True,
         'api/port': 4316,
         'api/websocket port': 4317,
+        # The separate WebSocket port is only needed by the classic remote and other old clients
+        'api/legacy websocket': False,
         'api/user id': 'openlp',
         'api/password': 'password',
         'api/authentication enabled': False,

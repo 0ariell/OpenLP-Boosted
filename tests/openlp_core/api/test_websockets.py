@@ -248,12 +248,13 @@ def test_websocket_server_bootstrap_post_set_up(settings: Settings):
 
 @patch('openlp.core.api.websockets.WebSocketWorker')
 @patch('openlp.core.api.websockets.run_thread')
-def test_websocket_server_start(mocked_run_thread: MagicMock, MockWebSocketWorker: MagicMock, registry: Registry):
+def test_websocket_server_start(mocked_run_thread: MagicMock, MockWebSocketWorker: MagicMock, settings: Settings):
     """
     Test the starting of the WebSockets Server with the disabled flag set off
     """
-    # GIVEN: A new WebSocketServer
+    # GIVEN: A new WebSocketServer, with the old WebSocket port switched on
     Registry().set_flag('no_web_server', False)
+    settings.setValue('api/legacy websocket', True)
     server = WebSocketServer()
 
     # WHEN: I start the server
@@ -266,7 +267,7 @@ def test_websocket_server_start(mocked_run_thread: MagicMock, MockWebSocketWorke
 
 @patch('openlp.core.api.websockets.WebSocketWorker')
 @patch('openlp.core.api.websockets.run_thread')
-def test_websocket_server_start_not_required(mocked_run_thread, MockWebSocketWorker, registry: Registry):
+def test_websocket_server_start_not_required(mocked_run_thread, MockWebSocketWorker, settings: Settings):
     """
     Test the starting of the WebSockets Server with the disabled flag set on
     """
@@ -288,8 +289,9 @@ def test_websocket_server_connects_to_poller(mock_run_thread: MagicMock, mock_po
     """
     Test if the websocket_server connects to WebSocketPoller
     """
-    # GIVEN: A mocked poller signal and a server
+    # GIVEN: A mocked poller signal and a server, with the old WebSocket port switched on
     Registry().set_flag('no_web_server', False)
+    settings.setValue('api/legacy websocket', True)
     mock_poller.poller_changed = MagicMock()
     mock_poller.poller_changed.connect = MagicMock()
     server = WebSocketServer()
@@ -314,6 +316,7 @@ def test_websocket_worker_register_connections(mock_run_thread: MagicMock, mock_
     mock_state = {"key1": "2"}
     mock_poller.get_state.return_value = mock_state
     Registry().set_flag('no_web_server', False)
+    settings.setValue('api/legacy websocket', True)
     server = WebSocketServer()
     server.start()
 

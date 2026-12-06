@@ -37,6 +37,7 @@ from openlp.core.common.registry import Registry
 from openlp.core.lib.settingstab import SettingsTab
 from openlp.core.threading import is_thread_finished
 from openlp.core.ui.icons import UiIcons
+from openlp.core.web.diagnostics import format_report, run_diagnostics
 from openlp.core.widgets.dialogs import DownloadProgressDialog
 
 
@@ -195,9 +196,22 @@ class ApiTab(SettingsTab):
         self.server_websocket_state = QtWidgets.QLabel(self.server_state_group_box)
         self.server_websocket_state.setObjectName('server_websocket_state')
         self.server_state_layout.addRow(self.server_websocket_state_title, self.server_websocket_state)
+        self.legacy_websocket_check_box = QtWidgets.QCheckBox(self.server_state_group_box)
+        self.legacy_websocket_check_box.setObjectName('legacy_websocket_check_box')
+        self.server_state_layout.addRow(self.legacy_websocket_check_box)
+        self.diagnose_button = QtWidgets.QPushButton(self.server_state_group_box)
+        self.diagnose_button.setObjectName('diagnose_button')
+        self.server_state_layout.addRow(self.diagnose_button)
+        self.diagnose_result_label = QtWidgets.QLabel(self.server_state_group_box)
+        self.diagnose_result_label.setObjectName('diagnose_result_label')
+        self.diagnose_result_label.setWordWrap(True)
+        self.diagnose_result_label.setTextInteractionFlags(QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.diagnose_result_label.setVisible(False)
+        self.server_state_layout.addRow(self.diagnose_result_label)
         self.left_layout.addStretch()
         self.right_layout.addStretch()
 
+        self.diagnose_button.clicked.connect(self.on_diagnose_button_clicked)
         self.address_revert_button.clicked.connect(self.address_revert_button_clicked)
         self.twelve_hour_check_box.stateChanged.connect(self.on_twelve_hour_check_box_changed)
         self.thumbnails_check_box.stateChanged.connect(self.on_thumbnails_check_box_changed)
@@ -234,8 +248,14 @@ class ApiTab(SettingsTab):
         self.available_version_label.setText(translate('RemotePlugin.RemoteTab', 'Latest version:'))
         self._unknown_version = translate('RemotePlugin.RemoteTab', '(unknown)')
         self.server_state_group_box.setTitle(translate('RemotePlugin.RemoteTab', 'Server Status'))
-        self.server_http_state_title.setText(translate('RemotePlugin.RemoteTab', 'HTTP Server:'))
-        self.server_websocket_state_title.setText(translate('RemotePlugin.RemoteTab', 'Websocket Server:'))
+        self.server_http_state_title.setText(translate('RemotePlugin.RemoteTab', 'Web server:'))
+        self.server_websocket_state_title.setText(translate('RemotePlugin.RemoteTab', 'Old WebSocket port:'))
+        self.legacy_websocket_check_box.setText(translate(
+            'RemotePlugin.RemoteTab', 'Also open the old WebSocket port ({port}), for the classic remote and other '
+            'old apps (needs restart)').format(port=self.settings.value('api/websocket port')))
+        self.diagnose_button.setText(translate('RemotePlugin.RemoteTab', 'Test the server'))
+        self.diagnose_button.setToolTip(translate(
+            'RemotePlugin.RemoteTab', 'Check why a phone cannot open the remote: server, address, network, firewall.'))
         self._server_up = translate('RemotePlugin.RemoteTab', 'Active', 'Server is active')
         self._server_down = translate('RemotePlugin.RemoteTab', 'Failed', 'Server failed')
         self._server_disabled = translate('RemotePlugin.RemoteTab', 'Disabled', 'Server is disabled')
@@ -301,7 +321,8 @@ class ApiTab(SettingsTab):
         boosted_stage = translate('OpenLP.APITab', 'Stage view')
         self.boosted_remote_url.setText(f'<a href="{http_url}boosted">{boosted_remote}</a>')
         self.boosted_stage_url.setText(f'<a href="{http_url}boosted/stage">{boosted_stage}</a>')
-        qr.add_data(http_url)
+        # Straight to the remote that comes with OpenLP: it works without any download
+        qr.add_data(f'{http_url}boosted')
         img = qr.make_image(image_factory=SvgPathFillImage)
         qimg = QtGui.QImage.fromData(img.to_string())
         self.app_qr_code_label.setPixmap(QtGui.QPixmap.fromImage(qimg))
@@ -310,19 +331,34 @@ class ApiTab(SettingsTab):
         """
         Update the display with the current state of the servers
         """
-        if not is_thread_finished('http_server'):
-            self.server_http_state.setText(self._server_up)
-        elif Registry().get_flag('no_web_server'):
+        if Registry().get_flag('no_web_server'):
             self.server_http_state.setText(self._server_disabled)
-        else:
-            self.server_http_state.setText(self._server_down)
-
-        if not is_thread_finished('websocket_server'):
-            self.server_websocket_state.setText(self._server_up)
-        elif Registry().get_flag('no_web_server'):
             self.server_websocket_state.setText(self._server_disabled)
+            return
+        server = Registry().get('web_server')
+        if server is not None and server.running:
+            self.server_http_state.setText(self._server_up)
+        else:
+            error = getattr(server, 'error', '') if server is not None else ''
+            self.server_http_state.setText('{state}{error}'.format(
+                state=self._server_down, error=': {error}'.format(error=error) if error else ''))
+        if not self.settings.value('api/legacy websocket'):
+            self.server_websocket_state.setText(self._server_disabled)
+        elif not is_thread_finished('websocket_server'):
+            self.server_websocket_state.setText(self._server_up)
         else:
             self.server_websocket_state.setText(self._server_down)
+
+    def on_diagnose_button_clicked(self):
+        """
+        Find out why the remote may not open, and say what to do about it.
+        """
+        server = Registry().get('web_server')
+        host = self.address_edit.text() or self.settings.value('api/ip address')
+        port = int(self.port_spin_box.text() or self.settings.value('api/port'))
+        self.diagnose_result_label.setText(format_report(run_diagnostics(server, host, port)))
+        self.diagnose_result_label.setVisible(True)
+        self.set_server_states()
 
     def get_ip_address(self, ip_address):
         """
@@ -344,6 +380,7 @@ class ApiTab(SettingsTab):
         """
         self.port_spin_box.setText(str(self.settings.value('api/port')))
         self.address_edit.setText(self.settings.value('api/ip address'))
+        self.legacy_websocket_check_box.setChecked(self.settings.value('api/legacy websocket'))
         self.twelve_hour = self.settings.value('api/twelve hour')
         self.twelve_hour_check_box.setChecked(self.twelve_hour)
         self.thumbnails = self.settings.value('api/thumbnails')
@@ -363,18 +400,26 @@ class ApiTab(SettingsTab):
         """
         Save the configuration and update the server configuration if necessary
         """
-        if self.settings.value('api/ip address') != self.address_edit.text():
+        address_changed = self.settings.value('api/ip address') != self.address_edit.text()
+        if self.settings.value('api/legacy websocket') != self.legacy_websocket_check_box.isChecked():
             QtWidgets.QMessageBox.information(self, translate('OpenLP.RemoteTab', 'Restart Required'),
                                               translate('OpenLP.RemoteTab',
-                                                        'This change will only take effect once OpenLP '
+                                                        'The old WebSocket port will only change once OpenLP '
                                                         'has been restarted.'))
-            self.settings_form.register_post_process('remotes_config_updated')
+        self.settings.setValue('api/legacy websocket', self.legacy_websocket_check_box.isChecked())
         self.settings.setValue('api/ip address', self.address_edit.text())
         self.settings.setValue('api/twelve hour', self.twelve_hour)
         self.settings.setValue('api/thumbnails', self.thumbnails)
         self.settings.setValue('api/authentication enabled', self.user_login_group_box.isChecked())
         self.settings.setValue('api/user id', self.user_id.text())
         self.settings.setValue('api/password', self.password.text())
+        if address_changed:
+            # The new address applies at once: no restart needed
+            self.settings_form.register_post_process('remotes_config_updated')
+            service = Registry().get('web_service')
+            if service is not None:
+                service.restart()
+                self.set_server_states()
 
     def address_revert_button_clicked(self):
         self.address_edit.setText(self.settings.get_default_value('api/ip address'))

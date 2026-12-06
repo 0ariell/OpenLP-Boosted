@@ -105,7 +105,7 @@ def main_window_reduced(settings, state):
             patch('openlp.core.ui.mainwindow.ServiceManager'), \
             patch('openlp.core.ui.mainwindow.ThemeManager'), \
             patch('openlp.core.ui.mainwindow.ProjectorManager'), \
-            patch('openlp.core.ui.mainwindow.HttpServer'), \
+            patch('openlp.core.ui.mainwindow.WebService'), \
             patch('openlp.core.ui.mainwindow.WebSocketServer'), \
             patch('openlp.core.ui.mainwindow.PluginForm'), \
             patch('openlp.core.ui.mainwindow.create_action'), \
@@ -364,8 +364,8 @@ def test_mainwindow_configuration(main_window):
 
     # THEN: the following registry functions should have been registered
     expected_service_list = ['settings', 'settings_thread', 'application', 'main_window', 'settings_form',
-                             'service_manager', 'theme_manager', 'projector_manager', 'http_server',
-                             'authentication_token', 'web_socket_server']
+                             'service_manager', 'theme_manager', 'projector_manager', 'web_service',
+                             'authentication_token', 'web_server', 'web_socket_server']
     expected_functions_list = ['bootstrap_post_set_up', 'bootstrap_initialise', 'bootstrap_completion',
                                'config_screen_changed', 'theme_change_global']
     assert list(Registry().service_list.keys()) == expected_service_list, \

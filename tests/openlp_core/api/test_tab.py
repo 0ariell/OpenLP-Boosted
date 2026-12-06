@@ -147,6 +147,8 @@ def test_save(mocked_information, api_tab, registry, settings):
     mocked_settings_form = MagicMock()
     registry.remove('settings_form')
     registry.register('settings_form', mocked_settings_form)
+    mocked_service = MagicMock()
+    registry.register('web_service', mocked_service)
     settings.setValue('api/ip address', '0.0.0.0')
     api_tab.address_edit.setText('192.168.1.1')
     api_tab.twelve_hour = True
@@ -158,9 +160,9 @@ def test_save(mocked_information, api_tab, registry, settings):
     # WHEN: save is called
     api_tab.save()
 
-    # THEN: The text should have been changed to the default value
-    mocked_information.assert_called_once_with(api_tab, 'Restart Required',
-                                               'This change will only take effect once OpenLP has been restarted.')
+    # THEN: The new address is applied at once (the web server restarts), no restart of OpenLP is asked for
+    mocked_information.assert_not_called()
+    mocked_service.restart.assert_called_once_with()
     mocked_settings_form.register_post_process.assert_called_once_with('remotes_config_updated')
     assert settings.value('api/twelve hour') is True
     assert settings.value('api/thumbnails') is True
@@ -260,8 +262,10 @@ def test_validate_available_version(api_tab):
 @patch('openlp.core.api.tab.is_thread_finished')
 def test_set_server_states_up(mock_is_thread_finished, registry, settings, api_tab):
     """Test getting the server states when the servers are up"""
-    # GIVEN: An API tab and some mocks
+    # GIVEN: An API tab, a running web server and the old WebSocket port switched on
     mock_is_thread_finished.return_value = False
+    registry.register('web_server', MagicMock(running=True, error=''))
+    settings.setValue('api/legacy websocket', True)
 
     # WHEN: set_server_states() is called
     api_tab.set_server_states()
@@ -288,16 +292,18 @@ def test_set_server_states_disabled(mock_is_thread_finished, registry, settings,
 
 @patch('openlp.core.api.tab.is_thread_finished')
 def test_set_server_states_down(mock_is_thread_finished, registry, settings, api_tab):
-    """Test getting the server states when the servers are down"""
-    # GIVEN: An API tab and some mocks
+    """Test getting the server states when the servers are down: the reason is shown"""
+    # GIVEN: An API tab, a web server that could not start and the old WebSocket port switched on
     mock_is_thread_finished.return_value = True
     registry.set_flag('no_web_server', False)
+    registry.register('web_server', MagicMock(running=False, error='Port 4316 is already in use'))
+    settings.setValue('api/legacy websocket', True)
 
     # WHEN: set_server_states() is called
     api_tab.set_server_states()
 
-    # THEN: The servers should all be "up"
-    assert api_tab.server_http_state.text() == 'Failed'
+    # THEN: The servers should say they failed, and why
+    assert api_tab.server_http_state.text() == 'Failed: Port 4316 is already in use'
     assert api_tab.server_websocket_state.text() == 'Failed'
 
 

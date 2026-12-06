@@ -24,7 +24,7 @@ Main API views for OpenLP.
 import os
 from pathlib import Path
 
-from flask import Blueprint, render_template, request, send_from_directory
+from flask import Blueprint, redirect, render_template, request, send_from_directory
 from openlp.core.common.applocation import AppLocation
 from openlp.core.common.mime import get_mime_type
 
@@ -96,6 +96,10 @@ def index(path):
     if os.path.isfile(directory / path):
         return send_from_directory(str(directory),
                                    path, mimetype=get_mime_type(path))
+    if not (directory / 'index.html').is_file():
+        # The classic remote is a separate download. Without it this address used to be an empty 404 page, which is
+        # what "the remote does not load" looked like: send people to the remote that comes with OpenLP instead
+        return redirect('/boosted')
     return send_from_directory(str(directory),
                                'index.html', mimetype='text/html')
 

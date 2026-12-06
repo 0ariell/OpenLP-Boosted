@@ -93,28 +93,77 @@ function renderLive(item, items) {
     byId('notes-panel').hidden = !notes;
 }
 
+const POLL_MS = 1250;
+const PUSH_FRESH_MS = 20000;
+let lastPush = 0;
+let pushSource = null;
+
+function showConnection() {
+    byId('connection').textContent = online ? t('Connected') : t('Disconnected · content may be out of date');
+    byId('connection').dataset.state = online ? 'online' : 'offline';
+    if (!stage) {
+        updateControls();
+    }
+}
+
+function applyState(live, items) {
+    online = true;
+    renderLive(live, items);
+    if (!stage) {
+        renderService(items);
+    }
+    showConnection();
+}
+
+async function refreshSystem() {
+    try {
+        requiresLogin = (await request('core/system')).login_required;
+        updateControls();
+    } catch {
+        // The next poll or push shows the connection state
+    }
+}
+
+/**
+ * OpenLP pushes every change as it happens (server-sent events), so the page updates at once and the phone does
+ * not ask all the time. The browser reconnects by itself when the connection drops.
+ */
+function connectPush() {
+    if (!window.EventSource) {
+        return;
+    }
+    pushSource?.close();
+    const url = new URL('../../events', api);
+    if (token) {
+        url.searchParams.set('token', token);
+    }
+    pushSource = new EventSource(url);
+    pushSource.onmessage = event => {
+        lastPush = Date.now();
+        const state = JSON.parse(event.data);
+        applyState(state.live, state.service);
+    };
+    pushSource.onerror = () => {
+        online = Date.now() - lastPush < PUSH_FRESH_MS && online;
+        showConnection();
+    };
+}
+
+/**
+ * The fallback: ask for the state now and then. It only runs while no push has arrived lately, for example on
+ * a browser without server-sent events or while the remote asks for a login the stream cannot carry.
+ */
 async function poll() {
     try {
-        const [live, items, system] = await Promise.all([
-            request('controller/live-items'),
-            request('service/items'),
-            stage ? null : request('core/system')
-        ]);
-        online = true;
-        renderLive(live, items);
-        if (!stage) {
-            requiresLogin = system.login_required;
-            renderService(items);
+        if (Date.now() - lastPush >= PUSH_FRESH_MS) {
+            const [live, items] = await Promise.all([request('controller/live-items'), request('service/items')]);
+            applyState(live, items);
         }
     } catch {
         online = false;
+        showConnection();
     } finally {
-        byId('connection').textContent = online ? t('Connected') : t('Disconnected · content may be out of date');
-        byId('connection').dataset.state = online ? 'online' : 'offline';
-        if (!stage) {
-            updateControls();
-        }
-        window.setTimeout(poll, 1250);
+        window.setTimeout(poll, POLL_MS);
     }
 }
 
@@ -156,6 +205,7 @@ if (stage) {
         command('core/login', Object.fromEntries(data), result => {
             token = result.token;
             form.reset();
+            connectPush();
         });
     });
     byId('display-controls').addEventListener('click', event => {
@@ -178,4 +228,6 @@ if (stage) {
     });
 }
 
+refreshSystem();
+connectPush();
 poll();

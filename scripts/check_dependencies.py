@@ -88,7 +88,7 @@ MODULES = [
     'bs4',
     'mako',
     'websockets',
-    'waitress',
+    'aiohttp',
     'requests',
     'qtawesome',
     'qrcode',

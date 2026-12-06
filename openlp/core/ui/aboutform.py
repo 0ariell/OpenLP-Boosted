@@ -156,7 +156,7 @@ class AboutForm(QtWidgets.QDialog):
                       '<li><a href="https://github.com/spyder-ide/qtawesome">QtAwesome</a> (MIT)</li>'
                       '<li><a href="https://2.python-requests.org/en/master/">Requests</a> (Apache 2.0)</li>'
                       '<li><a href="https://www.sqlalchemy.org">SQLAlchemy</a> (MIT)</li>'
-                      '<li><a href="https://github.com/Pylons/waitress">Waitress</a> (ZPL)</li>'
+                      '<li><a href="https://github.com/aio-libs/aiohttp">aiohttp</a> (Apache 2.0)</li>'
                       '<li><a href="https://github.com/aaugustin/websockets">websockets</a> (BSD)</li>'
                       '<li><a href="https://mkleehammer.github.io/pyodbc/">pyodbc</a> (MIT)</li>'
                       '<li><a href="http://initd.org/psycopg/">psycopg2</a> (LGPL3+)</li>'
