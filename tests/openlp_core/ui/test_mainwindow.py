@@ -364,6 +364,7 @@ def test_mainwindow_configuration(main_window):
 
     # THEN: the following registry functions should have been registered
     expected_service_list = ['settings', 'settings_thread', 'application', 'main_window', 'settings_form',
+                             'voice_follower',
                              'service_manager', 'theme_manager', 'projector_manager', 'web_service',
                              'authentication_token', 'web_server', 'web_socket_server']
     expected_functions_list = ['bootstrap_post_set_up', 'bootstrap_initialise', 'bootstrap_completion',

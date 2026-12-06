@@ -49,6 +49,8 @@ from openlp.core.lib.plugin import PluginStatus
 from openlp.core.lib.ui import create_action
 from openlp.core.projectors.manager import ProjectorManager
 from openlp.core.state import State
+from openlp.core.voice.engine import models_folder
+from openlp.core.voice.follower import VoiceFollower
 from openlp.core.ui.aboutform import AboutForm
 from openlp.core.ui.firsttimeform import FirstTimeForm
 from openlp.core.ui.formattingtagform import FormattingTagForm
@@ -157,6 +159,19 @@ class Ui_MainWindow(object):
         self.obs_status_label.setObjectName('obs_status_label')
         self.obs_status_label.setVisible(False)
         self.status_bar.addPermanentWidget(self.obs_status_label)
+        # Voice following: click to cycle off / assisted / automatic
+        self.voice_button = QtWidgets.QPushButton(self.status_bar)
+        self.voice_button.setObjectName('voice_button')
+        self.voice_button.setFlat(True)
+        self.voice_button.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
+        self.voice_button.clicked.connect(self.on_voice_button_clicked)
+        self.status_bar.addPermanentWidget(self.voice_button)
+        self.voice_follower = VoiceFollower(self)
+        Registry().register('voice_follower', self.voice_follower)
+        self.voice_follower.mode_changed.connect(self.update_voice_button)
+        self.voice_follower.error.connect(self.notify)
+        self.voice_follower.suggestion.connect(self.on_voice_suggestion)
+        self.update_voice_button('off')
         self.save_status_label = QtWidgets.QLabel(self.status_bar)
         self.save_status_label.setObjectName('save_status_label')
         self.status_bar.addPermanentWidget(self.save_status_label)
@@ -1321,6 +1336,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             self.change_data_directory()
         # Close down the web servers
         self.web_service.stop()
+        self.voice_follower.set_mode('off')
         self.ws_server.close()
         # Close down the display
         self.live_controller.close_displays()
@@ -1343,6 +1359,33 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
             title = '{title} - {name}'.format(title=UiStrings().OpenLP, name=file_name)
         self.setWindowTitle(title)
         self.update_save_status(modified)
+
+    def on_voice_button_clicked(self):
+        """
+        Cycle the voice following mode, explaining what is missing when the speech engine is not ready.
+        """
+        if self.voice_follower.mode == 'off':
+            from openlp.core.voice.engine import find_model, vosk_available
+            if not vosk_available():
+                self.notify(translate('OpenLP.MainWindow', 'Voice following needs the "vosk" package: '
+                                                           'pip install vosk'))
+                return
+            if find_model() is None:
+                self.notify(translate('OpenLP.MainWindow', 'Voice following needs a speech model. Unpack the Spanish '
+                                                           'Vosk model into: {path}').format(path=models_folder()))
+                return
+        self.voice_follower.cycle_mode()
+
+    def update_voice_button(self, mode):
+        labels = {'off': translate('OpenLP.MainWindow', 'Voice: off'),
+                  'assisted': translate('OpenLP.MainWindow', 'Voice: assisted'),
+                  'auto': translate('OpenLP.MainWindow', 'Voice: automatic')}
+        self.voice_button.setText(labels.get(mode, labels['off']))
+        self.voice_button.setToolTip(translate('OpenLP.MainWindow', 'Follow the song by listening to the singers. '
+                                                                    'Click to change the mode.'))
+
+    def on_voice_suggestion(self, index):
+        self.notify(translate('OpenLP.MainWindow', 'Voice: next slide is {number}').format(number=index + 1))
 
     def on_obs_state_changed(self, state):
         """
