@@ -3485,6 +3485,30 @@ Elegí un ítem de la biblioteca o del servicio, o pulsá Ctrl+K y Enter.</trans
         <source>The connection to OBS was lost. OpenLP keeps trying; the slides are not affected.</source>
         <translation>Se perdió la conexión con OBS. OpenLP sigue intentando; las diapositivas no se ven afectadas.</translation>
     </message>
+    <message>
+        <source>The speech model is still downloading…</source>
+        <translation>El modelo de voz todavía se está descargando…</translation>
+    </message>
+    <message>
+        <source>Voice following</source>
+        <translation>Seguimiento por voz</translation>
+    </message>
+    <message>
+        <source>Voice following needs the Spanish speech model (about 40 MB, it works offline afterwards). Download it now?</source>
+        <translation>El seguimiento por voz necesita el modelo de voz en español (unos 40 MB; después funciona sin internet). ¿Descargarlo ahora?</translation>
+    </message>
+    <message>
+        <source>Downloading the speech model… You can keep working.</source>
+        <translation>Descargando el modelo de voz… Puedes seguir trabajando.</translation>
+    </message>
+    <message>
+        <source>The speech model could not be downloaded: {error}. You can also unpack the Spanish Vosk model into: {path}</source>
+        <translation>No se pudo descargar el modelo de voz: {error}. También puedes descomprimir el modelo Vosk en español en: {path}</translation>
+    </message>
+    <message>
+        <source>Voice following is ready. Click &quot;Voice&quot; to start.</source>
+        <translation>El seguimiento por voz está listo. Haz clic en &quot;Voz&quot; para empezar.</translation>
+    </message>
 </context>
 <context>
     <name>OpenLP.ServiceTab</name>

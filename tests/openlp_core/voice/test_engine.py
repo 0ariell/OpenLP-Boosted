@@ -52,3 +52,17 @@ def test_install_model_refuses_paths_that_escape(tmp_path):
     with pytest.raises(ValueError):
         install_model(archive, tmp_path / 'speech')
     assert not (tmp_path / 'evil.txt').exists()
+
+
+def test_download_model_checks_the_file_and_unpacks_it(tmp_path):
+    from openlp.core.voice.engine import download_model
+    archive = tmp_path / 'model.zip'
+    with zipfile.ZipFile(str(archive), 'w') as bundle:
+        bundle.writestr('vosk-model-x/am/final.mdl', 'data')
+    import hashlib
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    model = download_model(tmp_path / 'speech', url=archive.as_uri(), sha256=digest)
+    assert model.name == 'vosk-model-x'
+    with pytest.raises(ValueError):
+        download_model(tmp_path / 'other', url=archive.as_uri(), sha256='0' * 64)
+    assert find_model(tmp_path / 'other') is None

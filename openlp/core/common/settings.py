@@ -413,7 +413,8 @@ class Settings(QtCore.QSettings):
         'api/thumbnails': True,
         'api/download version': None,
         'api/last version test': '',
-        'api/update check': True,
+        # Boosted bundles its own web remote: do not offer the classic one from get.openlp.org
+        'api/update check': False,
         'bibles/db type': 'sqlite',
         'bibles/db username': '',
         'bibles/db password': '',
@@ -469,7 +470,8 @@ class Settings(QtCore.QSettings):
         'core/logo hide on startup': False,
         'core/songselect password': '',
         'core/songselect username': '',
-        'core/update check': True,
+        # The upstream version check would offer to "update" to the official OpenLP, which is not this fork
+        'core/update check': False,
         'core/view mode': 'default',
         # The other display settings (display position and dimensions) are defined in the ScreenList class due to a
         # circular dependency.

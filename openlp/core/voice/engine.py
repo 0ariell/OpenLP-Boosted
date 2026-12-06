@@ -37,6 +37,7 @@ log = logging.getLogger(__name__)
 SAMPLE_RATE = 16000
 MODEL_NAME = 'vosk-model-small-es-0.42'
 MODEL_URL = 'https://alphacephei.com/vosk/models/{name}.zip'.format(name=MODEL_NAME)
+MODEL_SHA256 = '09b239888f633ef2f0b4e09736e3d9936acfd810bc65d53fad45261762c6511f'
 
 
 _MODELS = {}
@@ -79,6 +80,28 @@ def install_model(archive: Path, folder: Optional[Path] = None) -> Path:
     if model is None:
         raise ValueError('The archive does not contain a speech model.')
     return model
+
+
+def download_model(folder: Optional[Path] = None, url: str = MODEL_URL, sha256: str = MODEL_SHA256) -> Path:
+    """
+    Download the Spanish speech model (~40 MB), check it and unpack it. Slow: call it from a worker thread.
+    """
+    import hashlib
+    import tempfile
+    import urllib.request
+    with tempfile.TemporaryDirectory() as temporary:
+        archive = Path(temporary) / 'model.zip'
+        with urllib.request.urlopen(url, timeout=30) as response, open(archive, 'wb') as output:
+            digest = hashlib.sha256()
+            while True:
+                block = response.read(1 << 16)
+                if not block:
+                    break
+                digest.update(block)
+                output.write(block)
+        if sha256 and digest.hexdigest() != sha256:
+            raise ValueError('The downloaded speech model is not the expected file.')
+        return install_model(archive, folder)
 
 
 def vocabulary_for(slides: List[str]) -> List[str]:

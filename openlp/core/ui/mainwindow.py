@@ -23,6 +23,7 @@ This is the main window, where all the action happens.
 """
 import json
 import shutil
+import threading
 import webbrowser
 from contextlib import contextmanager
 from datetime import datetime, date
@@ -552,6 +553,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
     """
     The main window.
     """
+    speech_model_downloaded = QtCore.Signal(str)
+
     def __init__(self):
         """
         This constructor sets up the interface, the various managers, and the plugins.
@@ -570,6 +573,8 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
         self.shortcut_form = ShortcutListForm(self)
         # Set up the interface
         self.setup_ui(self)
+        self._speech_download = None
+        self.speech_model_downloaded.connect(self.on_speech_model_downloaded)
         # Define the media Dock Manager
         self.media_dock_manager = MediaDockManager(self.media_tool_box)
         # Load settings after setup_ui so default UI sizes are overwritten
@@ -1371,10 +1376,44 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow, LogMixin, RegistryPropert
                                                            'pip install vosk'))
                 return
             if find_model() is None:
-                self.notify(translate('OpenLP.MainWindow', 'Voice following needs a speech model. Unpack the Spanish '
-                                                           'Vosk model into: {path}').format(path=models_folder()))
+                self.offer_speech_model_download()
                 return
         self.voice_follower.cycle_mode()
+
+    def offer_speech_model_download(self):
+        """
+        Voice following needs a speech model the first time: offer to download it (in the background).
+        """
+        if getattr(self, '_speech_download', None) is not None:
+            self.notify(translate('OpenLP.MainWindow', 'The speech model is still downloading…'))
+            return
+        answer = QtWidgets.QMessageBox.question(
+            self, translate('OpenLP.MainWindow', 'Voice following'),
+            translate('OpenLP.MainWindow', 'Voice following needs the Spanish speech model (about 40 MB, it works '
+                                           'offline afterwards). Download it now?'))
+        if answer != QtWidgets.QMessageBox.StandardButton.Yes:
+            return
+        self.notify(translate('OpenLP.MainWindow', 'Downloading the speech model… You can keep working.'))
+
+        def download():
+            from openlp.core.voice.engine import download_model
+            try:
+                download_model(models_folder())
+                self.speech_model_downloaded.emit('')
+            except Exception as error:
+                self.log_exception('The speech model could not be downloaded')
+                self.speech_model_downloaded.emit(str(error) or error.__class__.__name__)
+        self._speech_download = threading.Thread(target=download, name='speech_model', daemon=True)
+        self._speech_download.start()
+
+    def on_speech_model_downloaded(self, error):
+        self._speech_download = None
+        if error:
+            self.notify(translate('OpenLP.MainWindow', 'The speech model could not be downloaded: {error}. You can '
+                                                       'also unpack the Spanish Vosk model into: {path}'
+                                  ).format(error=error, path=models_folder()))
+        else:
+            self.notify(translate('OpenLP.MainWindow', 'Voice following is ready. Click "Voice" to start.'))
 
     def update_voice_button(self, mode):
         labels = {'off': translate('OpenLP.MainWindow', 'Voice: off'),
