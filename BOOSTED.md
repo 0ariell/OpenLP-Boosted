@@ -133,10 +133,17 @@ sudo apt install python3-venv libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 l
 Para presentaciones de LibreOffice (`.pptx`, `.odp`) instalá además `libreoffice-impress python3-uno`; los PDF
 funcionan siempre.
 
-### Paquete `.deb` (Debian 13)
+### Paquete `.deb` (Ubuntu 24.04+, Linux Mint 22+, Debian 13)
 
-`./scripts/build-boosted-linux.sh v4.0.0-boosted.N` arma `dist/OpenLP-Boosted-…-Debian13-amd64.deb` (hace falta
-`pyinstaller` y `pyside6-lrelease`). Los releases de GitHub todavía no incluyen archivos adjuntos.
+Descargá `OpenLP-Boosted-…-amd64.deb` de la última versión en
+[Releases](https://github.com/0ariell/OpenLP-Boosted/releases) e instalalo con:
+
+```bash
+sudo apt install ./OpenLP-Boosted-v4.0.0-boosted.4-amd64.deb
+```
+
+Al subir una etiqueta `v*-boosted.N`, GitHub Actions arma el `.deb` y lo publica en esa versión. Para armarlo a mano:
+`./scripts/build-boosted-linux.sh v4.0.0-boosted.N` (hace falta `pyinstaller` y `pyside6-lrelease`).
 
 ### Windows
 
