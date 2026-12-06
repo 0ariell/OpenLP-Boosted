@@ -80,10 +80,40 @@ biblioteca para encontrar comandos.
 
 ## Instalación
 
-Buscá la versión más reciente en [GitHub Releases](https://github.com/0ariell/OpenLp-boosted/releases).
-Para Debian 13 de 64 bits, abrí el archivo `.deb` con el instalador de paquetes o ejecutá
-`sudo apt install ./OpenLP-Boosted-*-Debian13-amd64.deb`. Luego buscá **OpenLP Boosted** en el menú.
-Si la publicación incluye el archivo `Windows-x64-Setup.exe`, abrilo en Windows para instalar la aplicación.
+### Linux (cualquier distribución)
+
+Necesitás Python 3.10 o más nuevo y `git`. En una terminal:
+
+```bash
+git clone --branch ccr-8e5d36c9-au3y7l https://github.com/0ariell/OpenLP-Boosted.git
+cd OpenLP-Boosted
+./scripts/install-boosted-linux.sh
+```
+
+El script crea un entorno privado en `~/.local/share/openlp-boosted`, agrega el comando `openlp-boosted` y la
+entrada **OpenLP Boosted** del menú de aplicaciones. No hace falta ser administrador. Para actualizar, hacé
+`git pull` y volvé a ejecutarlo; para quitarlo, `./scripts/install-boosted-linux.sh --uninstall` (tus canciones
+y ajustes no se tocan).
+
+Si la ventana no abre, instalá las bibliotecas de Qt (Debian/Ubuntu):
+
+```bash
+sudo apt install python3-venv libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
+    libxcb-image0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libnss3 libasound2t64
+```
+
+Para presentaciones de LibreOffice (`.pptx`, `.odp`) instalá además `libreoffice-impress python3-uno`; los PDF
+funcionan siempre.
+
+### Paquete `.deb` (Debian 13)
+
+`./scripts/build-boosted-linux.sh v4.0.0-boosted.N` arma `dist/OpenLP-Boosted-…-Debian13-amd64.deb` (hace falta
+`pyinstaller` y `pyside6-lrelease`). Los releases de GitHub todavía no incluyen archivos adjuntos.
+
+### Windows
+
+`scripts/build-boosted-windows.ps1` arma el instalador; el flujo de GitHub Actions que lo publica todavía falla y
+hay que revisarlo.
 
 ## Desarrollo
 
