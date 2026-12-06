@@ -270,3 +270,56 @@ def test_start_server_removes_stale_socket(MockLocalServer: MagicMock, server: S
 
     # THEN: removeServer is called
     MockLocalServer.removeServer.assert_called_once_with(server.id)
+
+
+def _start_real_pair(name):
+    running = Server()
+    running.id = name
+    running.start_server()
+    second = Server()
+    second.id = name
+    return running, second
+
+
+def _pump(milliseconds):
+    """Let the running instance (same thread in a test) handle the connection"""
+    timer = QtCore.QElapsedTimer()
+    timer.start()
+    while timer.elapsed() < milliseconds:
+        QtCore.QCoreApplication.processEvents(QtCore.QEventLoop.ProcessEventsFlag.AllEvents, 20)
+
+
+def test_second_start_brings_the_running_window_to_front(registry: Registry, qapp):
+    """Starting OpenLP again shows the window that is already open instead of an error"""
+    # GIVEN a running OpenLP with its window minimized
+    main_window = MagicMock(**{'isVisible.return_value': True,
+                               'windowState.return_value': QtCore.Qt.WindowState.WindowMinimized})
+    Registry().register('main_window', main_window)
+    running, second = _start_real_pair('OpenLPBoostedTest-front')
+    try:
+        # WHEN OpenLP is started again
+        assert second.is_another_instance_running()
+        _pump(300)
+
+        # THEN the running window is brought to the front and the second start is told so
+        assert second.wait_until_shown(500) is True
+        main_window.raise_.assert_called_once_with()
+        main_window.activateWindow.assert_called_once_with()
+        main_window.setWindowState.assert_called_once_with(QtCore.Qt.WindowState.WindowNoState)
+    finally:
+        running.close_server()
+
+
+def test_second_start_is_told_when_the_running_one_has_no_window_yet(registry: Registry, qapp):
+    """While the first OpenLP is still starting (no window), the second start gets no answer and warns"""
+    # GIVEN a running OpenLP without a main window yet
+    running, second = _start_real_pair('OpenLPBoostedTest-starting')
+    try:
+        # WHEN OpenLP is started again
+        assert second.is_another_instance_running()
+        _pump(300)
+
+        # THEN it is not shown
+        assert second.wait_until_shown(200) is False
+    finally:
+        running.close_server()

@@ -28,6 +28,8 @@ from openlp.core.common.registry import Registry
 
 # The maximum amount of time to wait before giving up, 120s
 MAX_WAIT_TIME_MS = 120000
+# The running instance answers this to a new connection once its window is in front
+SHOWN = b'shown\n'
 
 
 class Server(QtCore.QObject, LogMixin):
@@ -51,6 +53,18 @@ class Server(QtCore.QObject, LogMixin):
         # Is there another instance running?
         self.out_socket.connectToServer(self.id)
         return self.out_socket.waitForConnected()
+
+    def wait_until_shown(self, timeout_ms: int = 2000) -> bool:
+        """
+        Ask the running instance to bring its window to the front (it does on every connection) and wait for its answer.
+
+        :return: True when the window of the running instance is now in front. False when it did not answer: it can be
+            still starting, or waiting for a question the operator has not seen.
+        """
+        received = bytes(self.out_socket.readAll())  # the answer may be here already
+        while b'\n' not in received and self.out_socket.waitForReadyRead(timeout_ms):
+            received += bytes(self.out_socket.readAll())
+        return received.startswith(SHOWN)
 
     def post_to_server(self, args: list):
         """
@@ -102,6 +116,25 @@ class Server(QtCore.QObject, LogMixin):
         self.in_stream = QtCore.QTextStream(self.in_socket)
         self.in_stream.setEncoding(QtCore.QStringConverter.Encoding.Utf8)
         self.in_socket.readyRead.connect(self._on_ready_read)
+        # Someone tried to start OpenLP again: show this one instead
+        if self._bring_to_front():
+            self.in_socket.write(SHOWN)
+            self.in_socket.flush()
+
+    def _bring_to_front(self) -> bool:
+        """
+        Show the main window, even when it is minimized or behind other windows. False while there is none yet.
+        """
+        try:
+            main_window = Registry().get('main_window')
+        except KeyError:
+            main_window = None
+        if main_window is None or not main_window.isVisible():
+            return False
+        main_window.setWindowState(main_window.windowState() & ~QtCore.Qt.WindowState.WindowMinimized)
+        main_window.raise_()
+        main_window.activateWindow()
+        return True
 
     @QtCore.Slot()
     def _on_ready_read(self):

@@ -618,8 +618,11 @@ def main():
     # Check if an instance of OpenLP is already running. Quit if there is a running instance and the user only wants one
     server = Server()
     if server.is_another_instance_running():
-        app.is_already_running()
+        # The running OpenLP comes to the front; only when it cannot (still starting) is the operator told
+        is_shown = server.wait_until_shown()
         server.post_to_server(qt_args)
+        if not is_shown:
+            app.is_already_running()
         sys.exit()
     else:
         server.start_server()
