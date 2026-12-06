@@ -1272,6 +1272,9 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.update_preview()
         # Update loop state
         self.on_toggle_loop()
+        if self.is_live:
+            # Tell OBS, the web remote and the others (see openlp.core.live_events)
+            Registry().execute('slidecontroller_live_hide_mode_changed', hide_mode)
 
     def update_timer_label(self):
         """
@@ -1753,6 +1756,7 @@ class SlideController(QtWidgets.QWidget, LogMixin, RegistryProperties):
         self.service_item = None
         if self.is_live:
             self.mediabar.setVisible(False)
+            Registry().execute('slidecontroller_live_cleared')
         else:
             self.toolbar.set_widget_visible('editSong', False)
             self.toolbar.set_widget_visible('clear', False)

@@ -23,6 +23,7 @@ The :mod:`~openlp.core.loader` module provides a bootstrap for the singleton cla
 """
 
 from openlp.core.display.render import Renderer
+from openlp.core.live_events import LiveEventBus
 from openlp.core.lib.pluginmanager import PluginManager
 from openlp.core.state import State
 from openlp.core.ui.media.mediacontroller import MediaController
@@ -41,6 +42,8 @@ def loader():
     PluginManager()
     # Set up the path with plugins
     Renderer(window_title='Renderer')
+    # The live events (item live, slide, hidden, cleared) for OBS, the web remote and the voice follower
+    LiveEventBus()
     # Create slide controllers
     PreviewController()
     LiveController()

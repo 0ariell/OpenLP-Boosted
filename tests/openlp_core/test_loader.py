@@ -26,6 +26,7 @@ from unittest.mock import MagicMock, patch
 from openlp.core.loader import loader
 
 
+@patch('openlp.core.loader.LiveEventBus', autospec=True)
 @patch('openlp.core.loader.Renderer', autospec=True)
 @patch('openlp.core.loader.PluginManager', autospec=True)
 @patch('openlp.core.loader.State', autospec=True)
@@ -34,7 +35,7 @@ from openlp.core.loader import loader
 @patch('openlp.core.loader.PreviewController', autospec=True)
 def test_loader(MockPreviewController: MagicMock, MockLiveController: MagicMock,
                 MockMediaController: MagicMock, MockState: MagicMock, MockPluginManager: MagicMock,
-                MockRenderer: MagicMock):
+                MockRenderer: MagicMock, MockLiveEventBus: MagicMock):
     # GIVEN: A bunch of mocks
     # WHEN: loader() is called
     loader()
@@ -43,5 +44,6 @@ def test_loader(MockPreviewController: MagicMock, MockLiveController: MagicMock,
     MockMediaController.assert_called_once_with()
     MockPluginManager.assert_called_once_with()
     MockRenderer.assert_called_once_with(window_title='Renderer')
+    MockLiveEventBus.assert_called_once_with()
     MockPreviewController.assert_called_once_with()
     MockLiveController.assert_called_once_with()
