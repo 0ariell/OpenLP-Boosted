@@ -54,6 +54,32 @@ dispositivo conectado a la misma red que el equipo de proyección.
 Las dos vistas vienen incluidas con OpenLP y usan su servidor y su API existentes. La vista de escenario y las
 lecturas de estado siguen el acceso de lectura de la API en la red local.
 
+### Fase 8 · OBS, servidor web nuevo y seguimiento por voz
+
+**OBS integrado** (plugin *OBS Studio*, reescrito). Se conecta a OBS (28 o más, obs-websocket v5) en segundo plano:
+la interfaz nunca espera a OBS y reconecta sola. En **Ajustes → OBS Studio** configurás la conexión y las **reglas**:
+según lo que se pone en vivo (canción, versículo, diapositiva, imagen, medio, presentación, pantalla completa,
+pantalla en negro) OBS cambia de escena, actualiza un texto, muestra u oculta un elemento, graba o transmite, con
+retraso y **vuelta automática a la escena anterior** pasados N segundos. Funciona con modo estudio. La barra de estado
+muestra la escena actual y avisa si se pierde la conexión.
+Para mostrar el versículo o la letra grande agregá en OBS una fuente de **Navegador** con la dirección
+`http://<ip-del-equipo>:4316/obs/overlay` (opciones por URL: `mode`, `size`, `color`, `align`, `fade`, `hide_after`,
+`types`…).
+
+**Servidor web** (`openlp/core/web/`, aiohttp, un solo puerto 4316): sirve el control móvil `/boosted`, el escenario,
+`/health`, push por SSE (`/events`) y WebSocket (`/ws`), y mantiene las rutas `/api/v2/*`. Si la web clásica no se
+descargó, `/` redirige a la web incluida (antes daba 404). Los errores de puerto se muestran en pantalla y
+**Ajustes → Interfaz remota → Probar servidor** diagnostica el problema.
+
+**Seguimiento por voz** (sin nube ni IA generativa): reconocedor offline Vosk limitado a las palabras de la canción en
+vivo y un seguidor de letra que alinea lo escuchado con las estrofas. Botón **Voz** en la barra de estado: apagado,
+asistido (avisa la próxima diapositiva) o automático. Requisitos: `pip install vosk` (extra `speech`) y descomprimir el
+modelo español `vosk-model-small-es-0.42` en la carpeta de datos `speech` de OpenLP (la ruta aparece en el aviso).
+Cantar es más difícil de reconocer que hablar: conviene un micrófono cerca o una línea de la mesa de sonido.
+
+Pendiente: probar con OBS real y con grabaciones reales, descarga automática del modelo, panel de depuración de voz,
+PWA y paneles de OBS/voz en la web remota.
+
 ### Cambios para la primera publicación
 
 - Traducciones de escritorio en el catálogo **Español** y vistas web en español según el idioma del navegador.
